@@ -1,0 +1,189 @@
+# <CPU address> <UniqueName> ; comment    (names of routines in C are the same as in c/loader*.c, c/sound.c)
+89FF00 SampleTable                ; 70 * 3 bytes
+8AA342 SoundLoaderCode            ; $28 bytes for the sound CPU
+8AA372 SoundDriverCode            ; $D7B bytes for the sound CPU
+8AB15E SongTable                  ; 27 * 3 bytes
+8AB1AF SendSoundCommand           ; c/sound.c
+8AB1CB UploadSong                 ; c/sound.c
+8AB212 SampleListTable            ; 28 words
+8AB24A CommonSampleList           ; 29 samples
+8AB3F6 UploadCommonSamples        ; c/sound.c
+8AB414 UploadSongSamples          ; c/sound.c
+8AB429 UploadFirstSamples         ; c/sound.c
+8AB43C UploadFurtherSamples       ; c/sound.c
+8AB4EB SendBlockWithHead          ; c/sound.c
+8AB504 SendBlock                  ; c/sound.c
+B8982F UnpackFar                  ; c/loader.c
+B89833 Unpack                     ; c/loader.c
+B98000 LoadLevelPictures          ; c/loader_level.c
+B98010 SetLevelEffects            ; c/loader_level.c
+B98017 PlayLevelSong              ; c/loader_level.c
+B9801E PicturesOfLevel            ; 230 words
+B981EA EffectsOfLevel             ; 230 words
+B983B6 SongOfLevel                ; 230 words
+B9859E SetUpLook0                 ; what $B98590 and $B98597 share
+B98649 StartStorm                 ; the flags for $80AF61
+B98659 SetUpSkyHdma               ; look 0
+B9870A UnusedSong4                ; in no level
+B98766 ReplaceLevel71             ; c/loader_level.c
+B98854 SetUpLook1
+B98877 ResetFarScrollToo
+B98A37 SetUpLook3
+B98AF4 SetUpWaterWaves            ; look 4
+B98CA9 SetUpLook7
+B98DEC SetUpLook10
+B98FF8 ResetFarScroll
+B99023 LoadSongSamplesFar         ; c/loader.c
+B99027 LoadSongSamples            ; c/loader.c
+B99036 PlaySong                   ; c/loader.c
+B99049 ChangeSong                 ; c/loader.c
+B99061 StopNmi                    ; c/loader.c
+B9906B LoadCommonTiles            ; c/loader_level.c
+B990C6 RoomsWithASign             ; 3 words
+B990CE StartSong                  ; c/loader.c
+B990E7 StopSound                  ; c/loader.c
+B99100 DrawFarLayer4
+B9916D UnusedSoundPlayer          ; the makers': songs and effects by pad
+B991BC DrawFarLayer1
+B9921D DrawFarLayer7
+B992B2 DrawFarLayer9
+B9930A UnusedDrawFarLayer         ; as $B992B2, other map
+B99362 DrawFarLayer11
+B993BA DrawFarLayer12             ; looks 12, 13
+B99412 DrawFarLayer0              ; c/loader_level.c
+B996E6 SkyHdmaTable               ; $220 bytes
+B998EA SkyHdmaTable2              ; $A0 bytes
+B999AD CopyToVramFar              ; c/loader.c
+B999B1 CopyToVram                 ; c/loader.c
+B999CA ClearTilemap               ; c/loader.c
+B999F1 LoadPalettes               ; c/loader.c
+B99A14 Palettes                   ; to $B9A4DB
+B9A4DC LoadRegisters              ; c/loader.c
+B9A50E RegisterSets               ; 23 words, then the lists
+B9A924 LoadTileSet                ; c/loader.c
+B9A994 TileSets                   ; 30 words, then the lists
+B9AD17 SetLevelColourMaths        ; c/loader.c
+B9D7AE ColourMathsOfLevel         ; 230 * 4 bytes
+BB8000 BoxOfPicture               ; 2749 words
+BB9800 Boxes                      ; 388 * 4 words
+BBA428 NumberedBoxes              ; 20 * 4 words
+BBA4C8 PlaceNumberedBox           ; c/loader_box.c
+BBA4D5 PlacePictureBox            ; c/loader_box.c
+BBA534 KongBoxes                  ; 6 * 4 words
+BBA564 PlayedKong                 ; c/loader_box.c
+BBA574 TouchesPlayedKong          ; c/loader_box.c
+BBA58D TouchesObject              ; c/loader_box.c
+BBA594 FindTouching               ; c/loader_box.c
+BBA623 TouchesPlayedKongBoxes     ; c/loader_box.c
+BBA64A TouchesPlayedKongBox       ; c/loader_box.c
+BBA663 TouchesObjectBox           ; c/loader_box.c
+BBA66A FindTouchingBox            ; c/loader_box.c
+BBA6EF BoxAddress                 ; c/loader_box.c
+BBA6FE PicturesWithSameBox        ; c/loader_box.c
+BBA71D TilesOfPicture             ; c/loader_box.c
+BBA74D BoxToScratch               ; c/loader_box.c
+BBA772 DrawSpriteAt               ; c/loader_sprite.c
+BBA845 DrawPictureUnflippedNear
+BBA849 DrawAllSprites             ; c/loader_sprite.c
+BBAAC4 DrawPictureSmallHead       ; pictures below $8C
+BBAADF DrawPictureUnflipped
+BBAC63 DrawPictureSmallHeadH
+BBAC7E DrawPictureH               ; flipped sideways
+BBAE17 DrawPictureV               ; upside down
+BBAFAD DrawPictureHV
+BBCC9C PictureTable               ; 2749 * 4 bytes
+BC8000 ZonesOfLevel               ; 230 words
+BC81CC SpritePalettes             ; $DF0 bytes
+BCACA2 UnusedMoveCameraByPad      ; the makers'
+BCB051 CurrentZone                ; c/loader_map.c
+BCB062 LevelBorders               ; c/loader_map.c
+BCB079 LimitCameraY               ; c/loader_map.c
+BCB0C1 CameraSpeeds               ; 2 * 2 words
+BCB0C9 FollowZone                 ; c/loader_map.c
+BCB14A UnusedShowObject           ; the makers': numbers of object and box
+BCB27C UnusedShowZones            ; the makers'
+BCB39E DrawCorners                ; c/loader_map.c
+BCB3A2 DrawCornersNear            ; c/loader_map.c
+BCB4B6 UnusedEditBoxes            ; the makers': moves object and box by pad
+BCB791 ClearLevelMemory           ; c/loader.c
+BCB7B0 LevelMemoryPieces          ; 34 * 2 words
+BCB83A MakeWayToLastPlace         ; c/loader_map.c
+BCB874 MakeWayState2              ; c/loader_map.c
+BCB882 MakeWay                    ; c/loader_map.c
+BCB922 MarkLevel                  ; c/loader_map.c
+BCB962 RememberEntry              ; c/loader_map.c
+BCB973 FinishLevel                ; c/loader_map.c
+BCB9A9 RememberWhoFinishedFar     ; c/loader_map.c
+BCB9AD RememberWhoFinished        ; c/loader_map.c
+BCB9D2 LinkPlacesFar              ; c/loader_map.c
+BCB9D6 LinkPlaces                 ; c/loader_map.c
+BCB9F4 SwapLinkEnds
+BCB9FD AddLink
+BCBA24 AddNewLink
+BCBA4C AddFurtherLinks            ; c/loader_map.c
+BCBA77 FurtherLinks               ; 23 * 3 bytes
+BCBABD LevelOfRoomFar             ; c/loader_map.c
+BCBAC1 LevelOfRoom                ; c/loader_map.c
+BCBACA LevelOfRoomTable           ; 256 bytes
+BCBBCA KeepCollected              ; c/loader_map.c
+BCBBDF RestoreCollected           ; c/loader_map.c
+BCBC47 MarkCollected              ; c/loader_map.c
+BCBC6B BitMasks
+BCBC73 IsNear
+BCBC87 IsNear32
+BCBCA8 DropIfFar32                ; c/loader_map.c
+BCBCB2 ParkIfFar                  ; c/loader_map.c
+BCBCC1 ParkIfFarFromCamera        ; c/loader_map.c
+BCBCC8 ParkIfFar32                ; c/loader_map.c
+BCBCCF IsNearCamera
+BCBD00 Sine                       ; c/loader_map.c
+BCBD04 Cosine                     ; c/loader_map.c
+BCBD20 SineTable                  ; 256 words, -255 * sin
+BCBF20 StartOfLevel               ; 230 * 2 words: x, y. Read at $B8842A
+BCC2B8 WeightOfLevel              ; 256 bytes for the percent of the game
+BCC484 ShowStopSideways           ; c/loader_show.c
+BCC488 ShowEffect59               ; c/loader_show.c
+BCC490 ShowEffect2e               ; c/loader_show.c
+BCC84E ShowThrow                  ; c/loader_show.c
+BCC8A4 FindType                   ; c/loader_show.c
+BCC8B3 ShowEndObject              ; c/loader_show.c
+BCCB41 ShowEffect40               ; c/loader_show.c
+BCCE4F ShowRunOff                 ; c/loader_show.c
+BCCF91 ShowTurnRound              ; c/loader_show.c
+BCCF9B ShowJump                   ; c/loader_show.c
+BCD368 ShowEffect42Voice6         ; c/loader_show.c
+BCD370 ShowEffect59Voice6         ; c/loader_show.c
+BCD886 ShowFirstChanges           ; c/loader_show.c
+BCDA55 ShowRedrawMap              ; c/loader_show.c
+BCDA5C ShowNextButOne             ; c/loader_show.c
+BCE11C ShowLandOnFirst            ; c/loader_show.c
+BCE16E ShowBeginToFall            ; c/loader_show.c
+BCE175 ShowLand                   ; c/loader_show.c
+BCE727 ShowFloatDown              ; c/loader_show.c
+BCE735 ShowObject8Moves           ; c/loader_show.c
+BCE743 ShowStopAtTop              ; c/loader_show.c
+BCE752 ShowRise                   ; c/loader_show.c
+BCE76B ShowRiseSlowly             ; c/loader_show.c
+BCE787 ShowObject7ToFirst         ; c/loader_show.c
+BCE7A1 ShowFirstBounces           ; c/loader_show.c
+BCE7BC ShowFirstLands             ; c/loader_show.c
+BCE7D4 ShowEffect4aVoice6         ; c/loader_show.c
+BCE7DC ShowEffect28               ; c/loader_show.c
+BCE920 ShowEndObjectToo           ; c/loader_show.c
+BCE9DA ShowHop                    ; c/loader_show.c
+BCE9EE ShowEffect3fVoice6         ; c/loader_show.c
+BCEC94 ShowLandAndBreak           ; c/loader_show.c
+BCECE3 ShowBounce                 ; c/loader_show.c
+BCED02 ShowComeToRest             ; c/loader_show.c
+BCED21 ShowOtherPalette           ; c/loader_show.c
+BCEDB3 ShowEffect14               ; c/loader_show.c
+BCEE21 ShowTwoPieces              ; c/loader_show.c
+BCEE6B ShowLandAndRise            ; c/loader_show.c
+BCF0D9 CallShowRoutine
+BCF15C DrawWays                   ; c/loader_map.c
+BCF236 DrawWay
+BCF35A WaysOfMap                  ; 13 words by map
+BCF47B MapOfPlace                 ; 256 bytes
+BCF57B PlaceX                     ; 256 bytes
+BCF67B PlaceY                     ; 256 bytes
+C92D95 SoundEffectsBlock          ; with a head

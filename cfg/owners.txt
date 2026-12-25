@@ -1,0 +1,18 @@
+# who owns which source files (tools/stage.py, docs/PORT.md): <area> <pattern> ...
+lead      c/game.h c/ram.h pc/src/cpu.h pc/src/snes.h pc/src/bus.c pc/src/timing.c pc/src/native.c pc/src/native.h pc/src/run.c
+leadtest  c/game.h c/ram.h c/kernel.c c/kernel.h pc/src/cpu.h pc/src/snes.h pc/src/bus.c pc/src/timing.c pc/src/native.c pc/src/native.h pc/src/run.c pc/src/main.c pc/src/savestate.c pc/src/savestate.h    # with the unpublished main.c, for tests; never published under this name
+kernel    c/kernel.c c/kernel.h
+play      pc/src/main.c pc/src/apu_glue.c
+frontend  pc/src/sdl_*.c pc/src/ui_*.c pc/src/ui_*.h pc/src/settings.c pc/src/settings.h pc/src/savestate.c pc/src/savestate.h pc/src/rewind.c pc/src/rewind.h pc/src/profile.c pc/src/profile.h pc/src/ppu.c pc/src/video*.c pc/src/video*.h
+screens   c/screens*.c c/screens*.h
+loader    c/loader*.c c/loader*.h c/sound*.c c/sound*.h
+ground    c/ground*.c c/ground*.h
+levelrun  c/levelrun*.c c/levelrun*.h
+player    c/player*.c c/player*.h
+objects   c/objects*.c c/objects*.h
+things    c/things*.c c/things*.h
+enemies1  c/enemies1*.c c/enemies1*.h
+enemies2  c/enemies2*.c c/enemies2*.h
+frames    c/frames*.c c/frames*.h
+sound     c/spc_*.c c/spc_*.h
+all       c/* pc/src/*

@@ -1,0 +1,4 @@
+# <hex address> <hex size> <name> ; meaning          docs/enemies2.md
+# Named elsewhere: LevelEnd ($1E2B), PictureZone ($1E0F, here how far the last fight's false credits are), HiddenThings, PairShown, BananasOwned, BananasShown, BananaDigits, CamAhead, DrawOrder in ground.txt, levelrun.txt, objects.txt
+0565 2 ReturnLevel ; where a bonus room leads back to
+0685 1 DoublersTaken ; bits 0-6: which of the type $76 are taken; bit 7: one of them runs, the clock stands still

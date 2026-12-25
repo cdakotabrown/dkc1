@@ -1,0 +1,67 @@
+; Names of the driver's routines and places. Words: head of blocks.txt
+code 0606 main_round        ; one round: a message, then a tick
+code 0649 no_message
+code 0653 wait_for_tick     ; for ever if the timer does not run: an effect before command $FE does that
+code 0657 tick
+code 06E6 run_channels
+code 071F stop_driver       ; message $FF
+code 074E step_channel      ; a step of the song or of the effects; A = 1: call it again, a command was carried out
+code 078B next_event
+code 07AA play_note
+code 08E3 take_length
+code 091C bend_channel      ; each tick without an event: slide, vibrato, tremolo
+code 09A9 vibrato
+code 0A03 tremolo
+code 0AD3 go_on             ; Pointer = bytes of the command
+code 0C49 go_on_1
+code 1076 begin_song        ; the chip and all channels
+code 1178 start_effect      ; A = number, X = voice
+code 0A6E cmd_end
+code 0ABA cmd_sample
+code 0AE3 cmd_volume
+code 0B14 cmd_goto
+code 0B29 cmd_call
+code 0B5E cmd_return
+code 0BA4 cmd_length
+code 0BC9 cmd_length_off
+code 0BD5 cmd_slide_up
+code 0C09 cmd_slide_down
+code 0C40 cmd_slide_off
+code 0C56 cmd_tempo
+code 0C6B cmd_tempo_add
+code 0C78 cmd_vibrato
+code 0CA5 cmd_vibrato_off
+code 0CB1 cmd_vibrato_late
+code 0CDF cmd_envelope
+code 0CF9 cmd_main_volume
+code 0D32 cmd_fine
+code 0D45 cmd_transpose
+code 0D59 cmd_transpose_add
+code 0D71 cmd_echo
+code 0DA0 cmd_echo_on
+code 0DBB cmd_echo_off
+code 0DD8 cmd_echo_filter
+code 0DF8 cmd_noise_clock
+code 0E12 cmd_noise_on
+code 0E2A cmd_noise_off
+code 0E3A cmd_keep_1
+code 0E3E cmd_keep_2
+code 0E42 cmd_keep_3
+code 0E46 cmd_keep_4
+code 0E4A cmd_keep_5
+code 0E70 cmd_take_1
+code 0E74 cmd_take_2
+code 0E78 cmd_take_3
+code 0E7C cmd_take_4
+code 0E80 cmd_take_5
+code 0EA7 cmd_swing_up
+code 0EDC cmd_swing_down
+code 0F0E cmd_sample_volume
+code 0F4D cmd_fade_out
+code 0F60 cmd_clock
+code 0F72 cmd_long_lengths
+code 0F82 cmd_short_lengths
+code 0F92 cmd_goto_part
+code 0FAC cmd_part
+code 0FBE cmd_tremolo
+code 0FF8 cmd_tremolo_off

@@ -1,0 +1,14 @@
+# <CPU address> <UniqueName> ; comment
+# area frames: the routines that wait, never return or drop their return address (docs/frames.md). They take effect with the next `make disasm`.
+808047 Restart               ; the stack, the hardware, then the logo; also after the reset buttons
+808070 EnterLevel            ; from the map: the step list $81E1, then the level's frames
+80812F LoseLife              ; game over, or back to the map with the level's own place
+808157 LeaveForMap           ; a level is over
+808179 BackToMap             ; the map of the place LevelNumber, or the island
+8081BF NextStepFar
+8081C3 StartStepListFar
+80822C BeginLevelSteps       ; the step of the list $81E1
+80A202 ResetDrawOrder
+80A98E NmiWhileLogicRuns     ; the NMI came before the frame's logic was over: only the brightness, then back
+80D3CB WalkOnMap             ; the step of a Kong on the map; jumps to EnterMapOfPlace when he has left the picture
+80E9EA ShowWarning           ; the end of both warnings' set-ups

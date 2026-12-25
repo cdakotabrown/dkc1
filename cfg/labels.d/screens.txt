@@ -1,0 +1,88 @@
+# <CPU address> <UniqueName> ; comment
+80BA43 ResetPlayers          ; one player, the first Kong
+80BA4E LogoScreen            ; the first screen after the start
+80BC9E LogoFrame
+80C0D7 DrawMode7Map          ; X:A the data (width, height, tiles), $4C the VRAM address
+80C226 ClearTileMap          ; A = VRAM address, $800 bytes
+80C25B RandomScreens         ; the random numbers $38-$3B, one step
+80C27B UploadSoundOnce       ; $0525
+80C91E SortAndHideSprites    ; sprites of the actors into the buffer, the rest hidden
+80C963 IntroScreen           ; Cranky with the gramophone, then the Kong with the radio
+80CC47 PrepareOamDma         ; channel 0 = the sprite buffer to OAM
+80CC69 IntroFrame
+80CEE0 RunActors             ; calls the routine of each actor that is there
+80CEFF CallActor
+80CF20 ActorWalkAway         ; kind 28
+80CF69 ActorDriftX
+80CF71 ActorSwingAnimated    ; kind 24
+80CF9A ActorJumpAboard       ; kind 20
+80D011 ActorSwing            ; kind 22
+80D036 MoveActorYTo
+80D0A0 MoveActorY
+80D0D4 MoveActorXTo
+80CFE2 MoveActorX
+80D14C ActorKongOnMap
+80D353 ActorFollowerOnMap
+80D40A ActorFallTargetX
+80D426 ActorFallLikeFirst
+80D442 ActorFall
+80D454 ActorFallToo
+80D466 ActorAnimated
+80D46B ActorNothing
+80D46D ActorAboveFirst       ; kind 14
+80D478 WavingTitleScreen
+80DA98 WavingTitleFrame
+80DE2E GameOverScreen
+80DEAC GameOverFrame
+80DF31 PlayerChoiceScreen
+80E047 PlayerChoiceFrame
+80E12B EnterOverviewMap
+80E1BE EnterMapOfPlace
+80E677 MapFrame
+80E65B FindFreeActor
+80E8C1 ClearTextLines
+80E8E6 DrawText              ; X = text in bank $D2, A = VRAM address
+80E98D CheckPal
+80E9D1 WrongCartridgeScreen
+80EA43 WrongCartridgeFrame
+80EA57 CrankyScreen
+80EE54 CrankyFrame
+80ED7E PlaceKongsInShop
+80EDEF SetUpShop
+80EF8D CandyScreen
+80F0F3 CandyFrame
+80F228 CopyrightScreen
+80F29C CopyrightFrame
+80F302 TitleScreen
+80F387 TitleFrame
+80F3D4 FunkyScreen
+80F592 FunkyFrame
+80F6BF GameChoiceScreen
+80F848 GameChoiceFrame
+80FB8F LanguageScreen
+80FBFB LanguageFrame
+80FC8D DrawSavedGame
+80FD71 DrawTimeAndPercent
+80FE0C Divide
+80FE19 DrawBigDigit
+80DB38 TurnPictureOver
+80DC47 RunWaveIn
+80DCB7 RunWaveOut
+80E999 WrongConsoleScreen
+80CE41 EnterCodeInIntro       ; one more button of the code is right
+80B760 SendLightColours       ; to CGRAM, for levels whose light flickers
+80B79F FlickerLights
+80B8A8 MakeSwayTable          ; a scroll value for each line of the picture
+80C288 KeepCameraGoalInside
+80C2A5 FollowKongVertical     ; camera of levels that go up and down
+80C2BF GlideCameraY
+80C2DE GlideCameraX
+80C31F ChangeCameraYSpeed
+80C3B7 LimitSpeedBackward
+80C3D2 LimitSpeedForward
+80C3ED CameraGoalXAtKong
+80C40A CameraGoalYAtKong
+80C42D FollowKongAhead
+80C456 CameraGoalXAhead
+80C47C CameraGoalYLow
+80C4B3 StartVerticalCamera    ; and draws the first picture

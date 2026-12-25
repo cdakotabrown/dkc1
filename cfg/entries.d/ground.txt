@@ -1,0 +1,2 @@
+# <CPU address> m8|m16 x8|x16 ; code in $81 and $B8 that play has not shown to the coverage log
+81EEB2 m16 x16 ; command $81 at $81EEA2, the end of a script of the parade

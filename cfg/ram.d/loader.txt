@@ -1,0 +1,29 @@
+# <hex address> <hex size> <name> ; meaning
+0032 2 LevelLook ; 0-13: what kind of scenery
+003C 2 UploadLimit ; no more tiles of sprites are queued when UploadUsed has reached this
+004A 2 ScreenBottom ; $0200 or $7000: height that y is subtracted from
+0082 2 CurObject ; offset of the current object in the arrays below
+051D 2 SoundOn ; the driver runs
+0521 2 SongOfSamples ; whose samples are loaded, $FFFF = none
+0523 2 SongPlaying
+0537 2 CollectedLevel ; the level that CollectedKept is of
+0539 20 CollectedKept ; kept while a bonus room is played
+0583 100 LevelMarks ; a byte for each level: bit 0 finished, bit 7 by the second Kong, others probably bonus rooms
+088B 2 CameraX
+0895 2 CameraY
+0AB1 34 DrawOrder ; 26 objects from front to back
+170D 2 UploadUsed ; bytes used in UploadQueue
+170F 48 UploadQueue ; 4 words: bytes, VRAM address, address, bank
+1811 2 WayRead
+1813 2 WayWrite
+1815 40 WayX ; the way of the first Kong, ring of 32
+1855 40 WayY
+1895 40 WayFlags
+18D5 40 WayState
+192B 100 Gone ; a byte for each entry of the level's list
+1A2B 20 Collected ; a bit for each
+1AF9 2 CameraZone
+1B03 1 FrameMark
+1B04 1 HdmaChannels ; for $420C
+1B15 1 RegisterSet ; the last one asked for
+1E15 2 LevelFlags ; $81D102 for the level

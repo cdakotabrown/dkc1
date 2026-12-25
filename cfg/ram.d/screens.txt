@@ -1,0 +1,7 @@
+# <hex address> <hex size> <name> ; meaning
+0525 2 SoundUploaded ; the sound data for all music is in the sound CPU
+0567 2 Language ; 0, 2, 4: index into tables of texts
+0569 2 TitleFlags ; 1 copyright was shown, 2 Start was pressed
+056B 2 CodesEntered ; bits 1 2 4 8
+056D 2 IdleFrames ; without a button in the two choices, up to $04B0
+0581 2 GameChosen ; 0-2 a saved game, 3 erase, 4 language

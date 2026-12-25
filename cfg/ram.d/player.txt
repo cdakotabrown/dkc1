@@ -1,0 +1,47 @@
+# <hex address> <hex size> <name> ; meaning          docs/player.md, c/player.h
+# The way ($1811-$1914) is named in loader.txt, camera and borders ($1A69, $1B23, $1B25) in levelrun.txt
+# Arrays of two words, index CurKong ($84): 0 the first Kong, 2 the second. KongAnimal ($0512) is named by area dispatch or screens: AnimalOfKong1
+00BA 2 OnTyre ; KongTyre of this frame
+0518 2 AnimalKind2 ; only ever cleared
+0533 2 TyresFly ; probably a test of the makers
+1699 4 KongFlags ; 1 B held since the jump, 2 own gravity, 4 runs, 8 comes beside, $40 fast roll, $80 rolls, $200 runs on until it lands
+169D 4 KongYTime ; frame of the last Y; nobody found reads it
+16A1 4 KongYPressed ; FrameCount when Y was pressed
+16A5 4 KongBPressed ; the same for B
+16A9 4 KongRollStart
+16AD 4 KongAnim ; animation as asked for, the same number for both Kongs
+16B9 4 KongGoalX ; place to go to
+16BD 4 KongGoalY
+16C1 4 KongKeptX ; speed when it was hit
+16C5 4 KongKeptY ; loaded and thrown away
+16CD 4 KongMarks ; into the way: bit 0 has jumped, bit 2 runs, high byte touches
+16D1 4 KongBlinks ; frames left
+16D5 4 KongProtected ; frames in which nothing hurts it
+16D9 4 KongPicture ; while blinking hides it
+16DD 4 KongYHeld ; last frame with Y held
+16E1 4 KongYHeldBefore ; and the one before
+16E5 4 RollPhase ; 0 none, 1 rolls, 2 has hit something, 3 rolls on after that, 4 none until Y is pressed again
+16E9 4 KongPressed
+16ED 4 KongHeld
+16F1 4 RollSpeed
+16F5 4 KongCarries ; the barrel in its hands, 0 none
+16F9 4 KongGravity ; of this jump, with bit 1 of KongFlags
+16FD 4 KongTyre ; bit 0: something bouncy below
+180F 2 ActionSet ; column of the ten button tables, 0-18
+1915 2 WayAnimWait ; frames in which the animation of the one behind does not change
+1917 2 WayMarks ; 1, 2 two steps in one frame, 4 catches up, 8 stands close, $10 turn round, $20 go on in any case, $40 Select still held
+1919 2 LeadWantedX
+191B 2 LeadSpeedX
+191D 2 LeadGroundGap
+191F 2 LeadAnim
+1921 2 WayAnim ; the animation at the place where the one behind is
+1925 2 WayStop ; compared with WayWrite; nobody found sets it to a place
+1927 2 WayEnd ; WayWrite when state 5 began
+1AFD 2 TouchedRope ; type $30, in this frame
+1AFF 2 TouchedRope2 ; type $31
+1B01 2 HeldRope
+1B21 2 HighestY ; of the last stand, or the highest place since
+1E17 2 HitsInARow ; enemies without touching the ground
+1E19 2 StateChanged ; bit 0: an action has changed the state
+1E2B 2 LevelEnd ; 1, 2 won, 3 won (state $55), 4 to a room with a sign
+1E33 2 PauseTime

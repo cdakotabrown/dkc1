@@ -1,0 +1,9 @@
+# <hex address> <hex size> <name> ; meaning          docs/enemies1.md
+# Named elsewhere: Lives, LivesShown, PictureZone ($1E0F, here the mine cart in use), InPassage, ZoneBefore, $1E27 (here the token that flies) in ground.txt; LifeCounter, SwayX, SwayY in levelrun.txt; TouchedRope2 in player.txt
+0571 4 AnimalTokens ; one byte for each animal, 0-3
+1E1B 2 Fuel ; of the platforms of type $58; at most $A000
+1E1F 2 PalettesHeld ; bits 8-15: places of sprite palettes that are held while the light changes
+1E21 2 LampTime ; frames until the lamp goes out by itself
+7F04A0 300 ColoursSplit ; sprite palettes, 3 words for each colour: red * 256, green and blue in their places
+7F0D58 300 ColourSteps ; the same: what is added 32 times
+7F3769 2 RollingSound ; the mine cart: $17 while it rolls

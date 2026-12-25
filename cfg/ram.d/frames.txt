@@ -1,0 +1,6 @@
+# <hex address> <hex size> <name> ; meaning
+# area frames. Words of the direct page that every screen uses in its own way are not named here: docs/screens.md, "Memory".
+0527 2 PlaceFromList ; 1: the map was entered; LoadLevel then takes the level from PlacesSeen instead of the room's own
+08AB 2 ActorNow ; the actor whose routine runs (RunActors)
+11A1 2 FollowerDelay ; map: frames until the second Kong sets out
+1B41 16 CrankySayings ; the texts he will say, words, ended by 0

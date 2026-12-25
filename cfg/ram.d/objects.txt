@@ -1,0 +1,67 @@
+# <hex address> <hex size> <name> ; meaning          docs/objects.md, c/objects.h (OBJ_...)
+# Arrays by slot: the index is 2 * slot, 2-$32 for objects, $34-$72 for the 32 small ones (which only have the arrays of $74 bytes)
+0084 2 CurKong ; 0 or 2: which of the two (index of the arrays from $1699 on)
+0086 2 NewObject ; offset of the object that is being made; 0 none
+0088 2 OtherObject ; the one that touches the current object
+008A 2 AnimReturn ; place in the script behind command $81; shows whether the routine has started another animation
+00A0 2 ListPlace ; the first entry of the level's list that is not left of the picture, for the present part of the list
+00A2 2 ListPlaceNext ; the same for the part that is being entered
+00A4 2 ListEntry ; number of the entry that is looked at
+00EF 2 MakeLeft ; objects appear between these two: camera - $20
+00F1 2 MakeRight ; MakeLeft + $140
+0535 2 ShowOnly ; not 0: new objects only stand there (type 3). Nobody sets it: probably left from the makers
+0B19 74 ObjX
+0B8D 34 ObjLayer ; the lower the further in front; decides DrawOrder
+0BC1 74 ObjY ; upwards
+0C35 34 ObjGroundY ; height of the ground below
+0C69 74 ObjAttr ; as in the picture chip: flips, priority, palette, first tile
+0D45 74 ObjType ; 0 = free
+0DB9 34 ObjFracX ; 1/65536 pixel
+0DED 34 ObjOwner ; slot of the object it belongs to (some types: a number of their own)
+0E21 34 ObjFracY
+0E55 34 ObjKeptAttr ; ObjAttr as it was, while bit $4000 of ObjFlags is set
+0EBD 34 ObjOwn7
+0F25 34 ObjWantedX ; speed that ObjSpeedX goes to
+0F59 34 ObjOwn8
+0F8D 34 ObjWantedY ; speed that ObjSpeedY goes to
+0FC1 34 ObjLastX ; the Kongs: place in the last frame; other types: their own use, often a target
+0FF5 34 ObjLastY
+1029 74 ObjState
+109D 34 ObjProof ; bit 0: jumping on it does nothing, bit 1: rolling into it does nothing
+10D1 34 ObjAnimNumber ; the animation that runs
+1105 34 ObjAnimTime ; time left of the picture, 1/256 frame
+1139 34 ObjAnimSpeed ; taken off in each frame, $0100 = normal
+116D 34 ObjAnimPlace ; in the script; a Kong in the mine cart: its picture, 0-14
+11D5 34 ObjSmoothing ; how quickly ObjSpeedX goes to ObjWantedX: 0-8, index of the table $BFB29E
+1209 34 ObjGroundShape ; $9C of the ground below: bits 0-2 slope, others see docs/objects.md
+123D 34 ObjPushX ; added to ObjWantedX
+1271 34 ObjFlags ; bit 15, 14: see docs/objects.md
+12A5 34 ObjTouches ; bits 0-3: ground, wall, edge; the high byte: the low one of the last frame
+12D9 34 ObjBonusNumber ; for MarkLevel
+130D 34 ObjEachFrameBank ; 0 none
+1341 34 ObjEachFrame ; routine of the animation for every frame
+1375 74 ObjOwn1 ; each type's own use
+13E9 74 ObjOwn2
+145D 34 ObjOwn3
+1491 34 ObjOwn4
+14C5 34 ObjOwn5
+14F9 34 ObjOwn6
+152D 34 ObjStage ; a state inside the state, or the kind of movement ($BFF1ED)
+1561 34 ObjStep ; one more; for the movements: 0 = begin
+1595 34 ObjMessage ; what was done to it by another one, 0 nothing
+15C9 34 ObjSender ; who did it (not always set)
+1631 34 ObjGroundGap ; ObjGroundY - ObjY: 0 stands, negative: so high above the ground
+1665 34 ObjKeptType ; ObjType, while the types are taken away
+1929 2 ObjectsWait ; 0 all run; negative: none, counts up; bits 1, 3, 4: only some (docs/objects.md)
+1A6F 20 TilesOwner ; 16 lots of 32 sprite tiles: slot that has it, 0 free; 4-14 are given out here
+1A8F 40 PaletteQueue ; 16 of 4 bytes: address, first colour, bank
+1AD1 2 PaletteQueueWrite ; 0-15
+1AD3 10 PaletteLoaded ; 8 palettes of sprites: address in bank $BC
+1AE3 10 PaletteUsers ; how many objects use it
+1E03 2 ListParts ; two numbers (1..) of parts of the level's list that lie next to the camera's height; 0 = the list has no parts
+1E05 2 ListPartEntered ; address of the record of the part that is being entered; 0 none
+1E07 2 ListFirst ; first entry of the present part
+1E09 2 ListFirstNext ; of the one that is being entered
+1E0B 2 ListLast
+1E0D 2 ListLastNext
+1E13 2 MakeCountdown ; set by a record of kind 10, counts down; kind 11 compares with it

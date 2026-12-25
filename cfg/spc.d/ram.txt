@@ -1,0 +1,88 @@
+; Memory of the sound CPU. Words: head of blocks.txt. "+ channel": 16 bytes, channels 0-7 of the song, 8-15 of the effects. The same names are used in c/spc_driver.h
+ram 01 Pointer        ; scratch, a word: where the channel reads; then the bytes to go on
+ram 03 Scratch        ; scratch, a word
+ram 05 Scratch2       ; scratch, a word
+ram 0B FadeAmount     ; a word up to $FF: taken off all main volumes
+ram 0D FadeSpeed      ; added in each step of the song; 0 = no fade
+ram 0E NoiseClock     ; as the last command $19 said; only written
+ram 0F EchoLocked     ; $20 until the song sets up its echo: bit of the chip's register FLG
+ram 10 KeptLeft       ; + 0-4: sets of volume and envelope kept by commands $1C-$20
+ram 15 KeptRight
+ram 1A KeptAttack
+ram 1F KeptSustain
+ram 24 Playing        ; 1 after command $FE
+ram 25 Mono           ; 1: both sides get the mean
+ram 26 SongCount      ; SongTempo is added in each tick; a carry is a step
+ram 27 SongTempo
+ram 28 SongStep       ; not 0: the song's channels go on by a step in this tick
+ram 29 EffectCount    ; the same for the effects
+ram 2A EffectTempo
+ram 2B EffectStep
+ram 2C StepsHigh      ; + channel: steps left until the next event
+ram 3C StepsLow       ; + channel
+ram 4C PlaceLow       ; + channel: address of the event
+ram 5C PlaceHigh      ; + channel
+ram 6C FineTune       ; + channel, signed: 1/1024 of the pitch
+ram 7C PitchHigh      ; + channel: pitch now
+ram 8C PitchLow       ; + channel
+ram 9C SlideLeft      ; + channel: changes left
+ram AC VibratoLeft    ; + channel: changes left until it turns
+ram BC VibratoWait    ; + channel: ticks to the next change
+ram CC VibratoLate    ; + channel: ticks until it begins
+ram DC CallPlace      ; + channel: next free place for a call, 8 * channel and up
+ram EC Clock          ; ticks are 8000 / Clock a second
+ram ED Part           ; for command $2D
+ram F1 Control
+ram F2 ChipAddress
+ram F3 ChipData
+ram F4 Port0
+ram F5 Port1
+ram F6 Port2
+ram FA Timer0Target
+ram FB Timer1Target
+ram FD Timer0Count
+ram FE Timer1Count
+ram 0100 SlideWait      ; + channel: ticks to the next change
+ram 0110 Active         ; + channel
+ram 0120 FixedLow       ; + channel: length of all notes; 0 = each has its own
+ram 0130 FixedHigh      ; + channel
+ram 0140 Transpose      ; + channel
+ram 0150 Bends          ; + channel: 1 slide, 2 vibrato, 4 tremolo
+ram 0160 SlideLate      ; + channel: ticks until it begins, $FF = is over
+ram 0170 SlideChange    ; + channel, signed
+ram 0180 SlideBackLeft  ; + channel: changes left that go the other way
+ram 0190 LongLengths    ; + channel: 1 = lengths are 2 bytes
+ram 01A0 Taken          ; + channel 0-7: an effect has the voice
+ram 01B0 SlideDelay     ; + channel, as the command said; so the next three
+ram 01C0 SlideInterval
+ram 01D0 SlideSteps
+ram 01E0 SlideBack
+ram 0200 VibratoHalf    ; + channel: changes until it turns, as the command said; so the next two
+ram 0210 VibratoInterval
+ram 0220 VibratoDelay
+ram 0230 MainLeft       ; volumes before the fade
+ram 0231 MainRight
+ram 0232 EchoLeft
+ram 0233 EchoRight
+ram 0234 VibratoChange  ; + channel, signed, turns round
+ram 0244 Sample         ; + channel: number in the directory
+ram 0254 VolumeLeft     ; + channel
+ram 0264 VolumeRight    ; + channel
+ram 0274 Attack         ; + channel: first byte of the envelope (ADSR1)
+ram 0284 Sustain        ; + channel: second byte (ADSR2)
+ram 0294 EchoOn         ; + channel: to give the voice its echo back after an effect
+ram 02A4 TremoloLate    ; + channel: as for the vibrato
+ram 02B4 TremoloWait
+ram 02C4 TremoloInterval
+ram 02D4 TremoloChange
+ram 02E4 TremoloLeft
+ram 02F4 TremoloHalf
+ram 0304 TremoloDelay
+ram 0314 TremoloBaseLeft    ; + channel: the volume when the tremolo was switched on; each note begins from it
+ram 0324 TremoloBaseRight
+ram 0334 CallLow        ; + CallPlace: address of the call command, 16 * 8 places
+ram 03B4 CallHigh
+ram 0434 CallTimes
+ram 04E0 MessageValue   ; the high byte of the message; behind the loader, before the table is there
+ram 12A0 Song           ; 8 addresses of channels, tempo, tempo of the effects
+ram 2380 Effects        ; addresses, then the effects

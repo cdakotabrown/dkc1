@@ -1,0 +1,64 @@
+# <hex address> <hex size> <name> ; meaning          docs/levelrun.md, c/levelrun*.c
+0028 2 FrameCount ; frames of the logic; stands still in the pause
+002A 2 PictureCount ; goes on in the pause
+0040 2 LevelOnMap ; the level that a room belongs to; where to go next
+00D5 1 MapBank
+00D6 1 BlocksBank
+00DD 2 SwayX ; place of the lamp or light that moves by itself; temple: the big thing
+00DF 2 SwayY
+00FC 2 SoundAsked ; $80xx: play xx on voice 6 in the next frame that divides by 8 ($BFFD71); only the dark mines look at it
+0512 2 AnimalOfKong1 ; object it rides; 1, 2 = shall get one; 0 = none
+0514 2 AnimalOfKong2
+0516 2 AnimalKind ; 9-12
+0529 2 BananasShown ; goes up by one a frame to BananasOwned
+052B 3 BananaDigits ; of BananasShown, ones first
+052F 2 BananaTime ; frames that the number stays in the picture
+0531 2 BananaPalette
+055D 2 AnimalBrought ; probably: kind that comes along from the level before
+056F 2 ActiveKong ; 0, 1 or 2: who is played
+0563 2 LevelOnWay ; place of the map from which the level was entered; $EA stands for level 1
+0579 2 GameFlags ; 1 both Kongs, 8 camera looks at the Kong itself, $80 camera hurries, $200 light on
+057B 2 BananasOwned
+057F 2 KongLetters ; bits 0-3 found; the same in the high byte: shown
+0687 12 LayerTable ; HDMA tables made in the vblank: layers by line (temple), scroll values (clouds, bosses, ship)
+0889 2 CamXFraction ; the high byte counts
+0897 2 CamYFraction
+0A75 2 CamStepX ; pixels in this frame; the sign tells which edge of the map is drawn next
+1A4B 4 CamYPlace ; 1/256 pixel
+1A4F 4 CamYGoal
+1A53 4 CamYWay
+1A57 4 CamYSpeed
+1A5B 2 CamStepY
+1A5D 4 CamXGoal
+1A61 4 CamXPlace
+1A65 4 CamXSpeed
+1A69 2 CamAhead ; added to the goal
+1AF3 2 KongDepth ; the Kong's place below the top of the map
+1AF5 2 ShakeNow ; added to the camera once
+1AF7 2 ShakeForLayer ; the same for the ship's vblank, which moves the camera itself
+1B05 2 LettersShown ; negative: show them; then frames left
+1B0B 2 ShakeSize ; pixels; halves until it is 0
+1B0D 2 ShakeTurn ; 0 or $FFFF: down or up
+1B17 2 CamXGain ; the missing speed is halved so often
+1B19 2 CamXPart ; the speed is halved so often before it is added
+1B1B 2 HurryFrames ; 0-15, index of $809C5D
+1B1D 2 CamYGain
+1B1F 2 CamYPart
+1B23 2 CamLeftmost
+1B25 2 CamRightmost
+1B29 2 RopesUsed ; bytes of RopeList
+1B2B 16 RopeList ; objects that hang on a rope, made anew in every frame ($BFEF2E); length probably
+1DF1 2 EffectNow ; jungle: bits 1 rain, 2 dark, 4 lightning; snow: 0-5; mist: frames until it may change
+1DF3 2 EffectWanted
+1DF5 2 Effect1 ; snow: turn; rain: x; mist: how dense it shall be; water, ice: HDMA table in use
+1DF7 2 Effect2 ; jungle: y of layer 3; mist: how dense; water: second table
+1DF9 2 Effect3 ; jungle: map of layer 3; ice: x of the sparks
+1DFB 2 Effect4 ; ice: y of the sparks
+1DFD 2 DarkWanted ; 0-32
+1DFF 2 DarkNow
+1E01 2 ColoursReady ; colours wait at $7F0000
+1E1D 2 FlashFrames ; dark cave: 4 when a fire is lit
+1E25 2 LifeCounter ; object that shows the lives
+1E29 2 LookAtOnce ; the camera looks at this object for one frame
+1E37 2 ThunderOff
+1E39 2 LevelBefore ; LevelNumber as it was asked for

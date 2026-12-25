@@ -1,0 +1,336 @@
+# made by tools/find_entries.py from the ROM; do not edit. What each mechanism is: docs/dispatch.md
+# <CPU address> m16 x16      code that only a script, a record or a list reaches
+8080A9 m16 x16    ; lda #$80A9 at 8080A3
+80822C m16 x16    ; list of steps, word at 8081E1
+808279 m16 x16    ; list of steps, word at 8081E3
+8082D2 m16 x16    ; list of steps, word at 8081EF
+8086E3 m16 x16    ; level 8, word at BFFDD8
+808739 m16 x16    ; level 32, word at BFFE08
+808747 m16 x16    ; level 210, word at BFFF6C
+808753 m16 x16    ; level 211, word at BFFF6E
+80875F m16 x16    ; level 108, word at BFFEA0
+80876B m16 x16    ; level 166, word at BFFF14
+80878F m16 x16    ; level 1, word at BFFDCA
+808824 m16 x16    ; level 27, word at BFFDFE
+80882C m16 x16    ; level 36, word at BFFE10
+8088F6 m16 x16    ; level 0, word at BFFDC8
+808929 m16 x16    ; level 34, word at BFFE0C
+809723 m16 x16    ; list of steps, word at 8081E5
+809ADA m16 x16    ; list of steps, word at 8081E9
+80A98E m16 x16    ; lda #$A98E at 8080BB
+80A998 m16 x16    ; lda #$A998 at 80A227
+80BC9E m16 x16    ; lda #$BC9E at 80BC98
+80CC69 m16 x16    ; lda #$CC69 at 80CC41
+80E047 m16 x16    ; lda #$E047 at 80E025
+80E677 m16 x16    ; lda #$E677 at 80E655
+80F29C m16 x16    ; lda #$F29C at 80F296
+80F387 m16 x16    ; lda #$F387 at 80F381
+80F848 m16 x16    ; lda #$F848 at 80F80C
+81D911 m16 x16    ; where command $81 of bank $81's scripts comes back to (pea $D910)
+81E889 m16 x16    ; script of bank $81 at 81E883: call
+81EACD m16 x16    ; script of bank $81 at 81EAC7: call
+81EBC3 m16 x16    ; script of bank $81 at 81EBBD: call
+81ED9F m16 x16    ; script of bank $81 at 81EC91: call
+81EDAC m16 x16    ; script of bank $81 at 81ED99: call
+81EEA8 m16 x16    ; script of bank $81 at 81EBB3: call
+B58401 m16 x16    ; object script at B585E3
+B5841F m16 x16    ; object script at B5E4AD
+B58436 m16 x16    ; object script at B5E6B3
+B58474 m16 x16    ; object script at B5A809
+B58494 m16 x16    ; object script at B5905D
+B584B4 m16 x16    ; object script at B5B909
+B584F5 m16 x16    ; object script at B59A39
+B5854C m16 x16    ; object script at B5A5FB
+B687ED m16 x16    ; record of 10 bytes at B68813
+B69871 m16 x16    ; record of 6 bytes at B68A4E
+B69881 m16 x16    ; record of 6 bytes at B68A8E
+B69891 m16 x16    ; record of 6 bytes at B68A5E
+B698A1 m16 x16    ; record of 6 bytes at B68A7E
+B6A868 m16 x16    ; animation script at BEB403: call
+B6A87A m16 x16    ; animation script at BEB446: call
+B6DA88 m16 x16    ; animation script at BEE4B2: call
+B6DAC2 m16 x16    ; animation script at BEE4B9: call
+B6DAFD m16 x16    ; animation script at BEE4E7: call
+BCE11C m16 x16    ; sequence at BCE9F6, record at BCEBB6
+BCE16E m16 x16    ; sequence at BCE9F6, record at BCEB96
+BCE175 m16 x16    ; sequence at BCE9F6, record at BCEBD6
+BCE727 m16 x16    ; sequence at BCE191, record at BCE619
+BCE735 m16 x16    ; sequence at BCE191, record at BCE5D9
+BCE743 m16 x16    ; sequence at BCE191, record at BCE5C1
+BCE752 m16 x16    ; sequence at BCE191, record at BCE5B9
+BCE76B m16 x16    ; sequence at BCE191, record at BCE309
+BCE787 m16 x16    ; sequence at BCE191, record at BCE1F9
+BCE7A1 m16 x16    ; sequence at BCE191, record at BCE201
+BCE7BC m16 x16    ; sequence at BCE191, record at BCE281
+BCE7D4 m16 x16    ; sequence at BCD378, record at BCD3C8
+BCE7DC m16 x16    ; sequence at BCE7E4, record at BCE814
+BCE920 m16 x16    ; sequence at BCE890, record at BCE8D0
+BCE9DA m16 x16    ; sequence at BCE92A, record at BCE92A
+BCE9EE m16 x16    ; sequence at BCE9F6, record at BCE9F6
+BCEC94 m16 x16    ; sequence at BCEC2E, record at BCEC2E
+BCECE3 m16 x16    ; sequence at BCEC2E, record at BCEC46
+BCED02 m16 x16    ; sequence at BCEC2E, record at BCEC4E
+BCED21 m16 x16    ; sequence at BCED35, record at BCED45
+BCEDB3 m16 x16    ; sequence at BCED35, record at BCED4D
+BCEE6B m16 x16    ; sequence at BCED35, record at BCED35
+BDF460 m16 x16    ; animation script at BEDA21: call
+BDF48B m16 x16    ; animation script at BEE310: call
+BDF49D m16 x16    ; animation script at BEE2DD: call
+BDFD53 m16 x16    ; level 10, record at BD8834
+BDFD5A m16 x16    ; level 10, record at BD89BC
+BDFD68 m16 x16    ; level 12, record at BD8D24
+BDFD72 m16 x16    ; level 8, record at BD97A4
+BDFD85 m16 x16    ; level 12, record at BD8D2C
+BDFD98 m16 x16    ; level 167, record at BDE262
+BDFD9D m16 x16    ; level 36, record at BDA840
+BDFDA2 m16 x16    ; level 36, record at BDA868
+BDFDA7 m16 x16    ; level 36, record at BDA8F0
+BDFDAC m16 x16    ; level 36, record at BDA940
+BDFDB3 m16 x16    ; level 36, record at BDA988
+BDFDCD m16 x16    ; level 12, record at BD8D1C
+BE811B m16 x16    ; animation script at BEEDE4: wait until
+BE849E m16 x16    ; animation script at BEA9D5: wait until
+BE84AE m16 x16    ; animation script at BEE382: wait until
+BE84B9 m16 x16    ; animation script at BEB270: wait until
+BE84DA m16 x16    ; animation script at BEED12: wait until
+BE84E3 m16 x16    ; animation script at BEB3B0: wait until
+BE84EE m16 x16    ; animation script at BEB372: wait until
+BE8506 m16 x16    ; animation script at BEB185: wait until
+BE8513 m16 x16    ; animation script at BEED06: wait until
+BE851B m16 x16    ; animation script at BEEC8F: wait until
+BE852C m16 x16    ; animation script at BEB5FE: wait until
+BE8541 m16 x16    ; animation script at BEB32C: wait until
+BE8550 m16 x16    ; animation script at BEDFB0: wait until
+BE88FA m16 x16    ; animation script at BE8911: call
+BE8917 m16 x16    ; animation script at BEA92B: call
+BE8B0A m16 x16    ; animation script at BEA9D8: call
+BE8B31 m16 x16    ; animation script at BEAE76: call
+BE8B73 m16 x16    ; animation script at BEAD08: call
+BE8C82 m16 x16    ; animation script at BEB007: every frame
+BE8CAA m16 x16    ; animation script at BEB03A: call
+BE8CF4 m16 x16    ; animation script at BE8CCD: call
+BE8CFB m16 x16    ; animation script at BEB043: every frame
+BE8D40 m16 x16    ; animation script at BEB0C9: call
+BE8D72 m16 x16    ; animation script at BEB0A1: every frame
+BE8DA9 m16 x16    ; animation script at BEAFDD: every frame
+BE8DEF m16 x16    ; animation script at BEB0DF: call
+BE8E8A m16 x16    ; animation script at BEAA84: call
+BE8E91 m16 x16    ; animation script at BE90A7: call
+BE8E98 m16 x16    ; animation script at BEAB1A: call
+BE8EA7 m16 x16    ; animation script at BEAB58: call
+BE8EEC m16 x16    ; animation script at BEAAB0: call
+BE8FA9 m16 x16    ; animation script at BE8FA3: call
+BE90C1 m16 x16    ; animation script at BEAA32: call
+BE9134 m16 x16    ; animation script at BEAABA: every frame
+BE91B7 m16 x16    ; animation script at BEAAC8: every frame
+BE91DE m16 x16    ; animation script at BEAADC: call
+BE9206 m16 x16    ; animation script at BEB4A0: call
+BE9245 m16 x16    ; animation script at BEB4BE: call
+BE9251 m16 x16    ; animation script at BEB4AD: call
+BE9255 m16 x16    ; animation script at BEA0E2: call
+BE926B m16 x16    ; animation script at BEB4CB: call
+BE92B1 m16 x16    ; animation script at BEB63B: call
+BE92B8 m16 x16    ; animation script at BEB654: call
+BE94AB m16 x16    ; animation script at BEB496: every frame
+BE9598 m16 x16    ; animation script at BE9576: call
+BE9630 m16 x16    ; animation script at BEC125: every frame
+BE96D6 m16 x16    ; animation script at BE96C2: call
+BE96F7 m16 x16    ; animation script at BE96C9: call
+BE973A m16 x16    ; animation script at BEB6E7: call
+BE97CD m16 x16    ; animation script at BE97C7: call
+BE980D m16 x16    ; animation script at BE9807: call
+BE981C m16 x16    ; animation script at BE97F7: every frame
+BE9839 m16 x16    ; animation script at BEB3F0: call
+BE9936 m16 x16    ; animation script at BEB47E: call
+BE993B m16 x16    ; animation script at BEB3FF: call
+BE9942 m16 x16    ; animation script at BEB42D: call
+BE9949 m16 x16    ; animation script at BEB41B: call
+BE9950 m16 x16    ; animation script at BEB439: call
+BE995A m16 x16    ; animation script at BEB3FB: call
+BE998B m16 x16    ; animation script at BE9985: call
+BE9A71 m16 x16    ; animation script at BEB4FB: every frame
+BE9C9A m16 x16    ; animation script at BEABCC: call
+BE9CA4 m16 x16    ; animation script at BEB619: call
+BE9CEE m16 x16    ; animation script at BEB3F4: call
+BE9D0C m16 x16    ; animation script at BEB35F: call
+BE9DB2 m16 x16    ; animation script at BEB3A9: call
+BE9DB9 m16 x16    ; animation script at BEB378: call
+BE9DD2 m16 x16    ; animation script at BEB3B6: call
+BE9E63 m16 x16    ; animation script at BEB758: call
+BE9E6F m16 x16    ; animation script at BEB766: call
+BE9EEE m16 x16    ; animation script at BEB730: call
+BE9FE5 m16 x16    ; animation script at BEB0EF: call
+BEA032 m16 x16    ; animation script at BEB0E8: call
+BEA0E8 m16 x16    ; animation script at BEA09F: call
+BEA0EF m16 x16    ; animation script at BEA08F: call
+BEA104 m16 x16    ; animation script at BEA0A5: call
+BEA518 m16 x16    ; animation script at BEAF0C: call
+BEA596 m16 x16    ; animation script at BE9AB0: every frame
+BEA692 m16 x16    ; animation script at BEB199: call
+BEA719 m16 x16    ; animation script at BEA702: call
+BEA728 m16 x16    ; animation script at BEB212: call
+BEA73B m16 x16    ; animation script at BEB206: call
+BEA759 m16 x16    ; animation script at BEB15D: every frame
+BEA769 m16 x16    ; animation script at BEA6DD: call
+BEA77C m16 x16    ; animation script at BEB225: call
+BEA78C m16 x16    ; animation script at BEA869: call
+BEA7C5 m16 x16    ; animation script at BEB1CA: call
+BEA7DA m16 x16    ; animation script at BEAA1B: call
+BEA7EF m16 x16    ; animation script at BEC1B1: call
+BEA7FD m16 x16    ; animation script at BECACF: call
+BEA80B m16 x16    ; animation script at BEC698: call
+BEA8C4 m16 x16    ; animation script at BEE5E9: call
+BEA8CB m16 x16    ; animation script at BEB27C: call
+BEA8D3 m16 x16    ; animation script at BEE5ED: call
+BEA8DD m16 x16    ; animation script at BECF51: call
+BEA9E1 m16 x16    ; animation script at BEA94C: call
+BEABD2 m16 x16    ; animation script at BEAB86: every frame
+BEAC3D m16 x16    ; animation script at BEAC00: every frame
+BEAC7C m16 x16    ; animation script at BEAC07: call
+BEACB7 m16 x16    ; animation script at BEACAE: every frame
+BEACE9 m16 x16    ; animation script at BEACFB: call
+BEAEA1 m16 x16    ; animation script at BEAD34: call
+BEAEA9 m16 x16    ; animation script at BEAD01: call
+BEAED6 m16 x16    ; animation script at BEAD47: call
+BEAEE8 m16 x16    ; animation script at BEAD69: call
+BEAEEF m16 x16    ; animation script at BEAD1B: call
+BEAEF6 m16 x16    ; animation script at BEAD62: call
+BEB22B m16 x16    ; animation script at BEB20E: call
+BEB23A m16 x16    ; animation script at BEAA0F: call
+BEB243 m16 x16    ; animation script at BEB1E9: call
+BEB487 m16 x16    ; animation script at BEB44A: call
+BEB4F3 m16 x16    ; animation script at BEB4ED: call
+BEB6FF m16 x16    ; animation script at BEB6EB: call
+BEB720 m16 x16    ; animation script at BEB6F2: call
+BEB918 m16 x16    ; animation script at BEB7F5: call
+BEB966 m16 x16    ; animation script at BEB930: call
+BEB97F m16 x16    ; animation script at BEB979: call
+BEBA1B m16 x16    ; animation script at BEBA58: call
+BEBB00 m16 x16    ; animation script at BE95F4: call
+BEBB07 m16 x16    ; animation script at BEC38A: call
+BEBB0E m16 x16    ; animation script at BECA31: call
+BEBB15 m16 x16    ; animation script at BEB986: every frame
+BEBB66 m16 x16    ; animation script at BEBC62: call
+BEBBE2 m16 x16    ; animation script at BEBBDC: call
+BEBBFF m16 x16    ; animation script at BEBBD8: call
+BEBC06 m16 x16    ; animation script at BEBBB8: call
+BEBC17 m16 x16    ; animation script at BEBBC4: call
+BEBC68 m16 x16    ; animation script at BEBC51: call
+BEBC9E m16 x16    ; animation script at BEBBAC: call
+BEBCA6 m16 x16    ; animation script at BEBC45: every frame
+BEBD9A m16 x16    ; animation script at BEB9AD: every frame
+BEBE25 m16 x16    ; animation script at BEB9C3: call
+BEBE56 m16 x16    ; animation script at BEBC98: call
+BEBEEE m16 x16    ; animation script at BEBA91: call
+BEBEF2 m16 x16    ; animation script at BEBA62: call
+BEBEFF m16 x16    ; animation script at BEC1FC: call
+BEBF00 m16 x16    ; animation script at BEC20E: call
+BEC18A m16 x16    ; animation script at BEC16A: call
+BEC19F m16 x16    ; animation script at BEC178: call
+BEC1A0 m16 x16    ; animation script at BEC706: call
+BEC34D m16 x16    ; animation script at BEC30B: call
+BEC864 m16 x16    ; animation script at BEC825: call
+BECAB0 m16 x16    ; animation script at BECA55: every frame
+BECC4A m16 x16    ; animation script at BECC11: every frame
+BECC91 m16 x16    ; animation script at BECC85: every frame
+BECD79 m16 x16    ; animation script at BECD4C: call
+BECDA2 m16 x16    ; animation script at BECD9C: call
+BECDA9 m16 x16    ; animation script at BECD31: every frame
+BECE33 m16 x16    ; animation script at BECE2D: call
+BECE50 m16 x16    ; animation script at BECE4A: call
+BECE58 m16 x16    ; animation script at BECE0F: every frame
+BECEAE m16 x16    ; animation script at BECEA8: call
+BECEBB m16 x16    ; animation script at BECE92: call
+BECFCC m16 x16    ; animation script at BECFB6: call
+BECFEA m16 x16    ; animation script at BECFE4: call
+BECFF1 m16 x16    ; animation script at BECFC3: every frame
+BED050 m16 x16    ; animation script at BED047: call
+BED057 m16 x16    ; animation script at BED039: call
+BED05F m16 x16    ; animation script at BED040: call
+BED16C m16 x16    ; animation script at BED166: call
+BED1C3 m16 x16    ; animation script at BED1BD: call
+BED1D9 m16 x16    ; animation script at BED18A: call
+BED383 m16 x16    ; animation script at BED35C: every frame
+BED3B7 m16 x16    ; animation script at BED3B1: call
+BED45C m16 x16    ; animation script at BED431: call
+BED493 m16 x16    ; animation script at BED41E: call
+BED590 m16 x16    ; animation script at BED56C: every frame
+BED61B m16 x16    ; animation script at BED615: call
+BED659 m16 x16    ; animation script at BED63E: every frame
+BED6F0 m16 x16    ; animation script at BED72B: call
+BED731 m16 x16    ; animation script at BED717: call
+BED735 m16 x16    ; animation script at BED71E: call
+BEDA53 m16 x16    ; animation script at BEDA3E: every frame
+BEDAD7 m16 x16    ; animation script at BEDAD1: call
+BEDAF4 m16 x16    ; animation script at BEDAEE: call
+BEDB25 m16 x16    ; animation script at BEDAFE: every frame
+BEDB6E m16 x16    ; animation script at BEDB68: call
+BEDBDB m16 x16    ; animation script at BEDBD5: call
+BEDBE8 m16 x16    ; animation script at BEDBC6: call
+BEDC4D m16 x16    ; animation script at BEDC47: call
+BEDC72 m16 x16    ; animation script at BEDC57: every frame
+BEDCA8 m16 x16    ; animation script at BEDCA2: call
+BEDCEB m16 x16    ; animation script at BEDCD0: call
+BEDCF9 m16 x16    ; animation script at BEDCC3: every frame
+BEDDFC m16 x16    ; animation script at BEDDCC: call
+BEDE15 m16 x16    ; animation script at BEDDF6: call
+BEDE1C m16 x16    ; animation script at BEDDE6: call
+BEDE23 m16 x16    ; animation script at BEDD28: call
+BEDE30 m16 x16    ; animation script at BEDDD0: call
+BEDE3D m16 x16    ; animation script at BEDDDD: call
+BEDE6D m16 x16    ; animation script at BEDDC5: call
+BEDF4F m16 x16    ; animation script at BEDF28: every frame
+BEDF86 m16 x16    ; animation script at BEDF80: call
+BEDFD9 m16 x16    ; animation script at BEDFD3: call
+BEDFE0 m16 x16    ; animation script at BEDFC0: call
+BEE015 m16 x16    ; animation script at BEDFBC: call
+BEE069 m16 x16    ; animation script at BEE042: every frame
+BEE091 m16 x16    ; animation script at BEE08B: call
+BEE0E8 m16 x16    ; animation script at BEE0C1: every frame
+BEE11F m16 x16    ; animation script at BEE119: call
+BEE18D m16 x16    ; animation script at BEE187: call
+BEE1D6 m16 x16    ; animation script at BEE1D0: call
+BEE1F9 m16 x16    ; animation script at BEE1E1: every frame
+BEE2A8 m16 x16    ; animation script at BEE2C9: call
+BEE344 m16 x16    ; animation script at BEE319: call
+BEE3C1 m16 x16    ; animation script at BEE388: call
+BEE3D1 m16 x16    ; animation script at BEE3BB: call
+BEE3EA m16 x16    ; animation script at BEE31D: every frame
+BEE41C m16 x16    ; animation script at BEE416: call
+BEE47B m16 x16    ; animation script at BEE475: call
+BEE558 m16 x16    ; animation script at BEE552: call
+BEE581 m16 x16    ; animation script at BEE562: every frame
+BEE5C7 m16 x16    ; animation script at BEE597: every frame
+BEE600 m16 x16    ; animation script at BEE5FA: call
+BEE63D m16 x16    ; animation script at BEE60A: call
+BEE652 m16 x16    ; animation script at BEE624: wait until
+BEE66E m16 x16    ; animation script at BEE61A: call
+BEE768 m16 x16    ; animation script at BEE74A: call
+BEE77D m16 x16    ; animation script at BEE6F2: call
+BEE7FE m16 x16    ; animation script at BEE7F8: call
+BEE808 m16 x16    ; animation script at BEE7C6: call
+BEE902 m16 x16    ; animation script at BEE899: wait until
+BEE91B m16 x16    ; animation script at BEE8B7: wait until
+BEE942 m16 x16    ; animation script at BEE88A: call
+BEE97A m16 x16    ; animation script at BEE95E: call
+BEEA95 m16 x16    ; animation script at BEE992: wait until
+BEEAA6 m16 x16    ; animation script at BEE9B3: call
+BEEAB0 m16 x16    ; animation script at BEE9BA: call
+BEEABB m16 x16    ; animation script at BEEA02: call
+BEEAE0 m16 x16    ; animation script at BEEA23: call
+BEEAF4 m16 x16    ; animation script at BEEA42: call
+BEEAFB m16 x16    ; animation script at BEEA5E: wait until
+BEEB10 m16 x16    ; animation script at BEEA73: wait until
+BEEB25 m16 x16    ; animation script at BEEA76: wait until
+BEEB36 m16 x16    ; animation script at BEEA79: call
+BEEE51 m16 x16    ; animation script at BEEDD9: call
+BEEE5F m16 x16    ; animation script at BEED28: call
+BEEE66 m16 x16    ; animation script at BEEBD1: call
+BEEE6D m16 x16    ; animation script at BEEBA2: call
+BEEEA1 m16 x16    ; animation script at BEEBA6: call
+BEEEBF m16 x16    ; animation script at BEEBAD: call
+BEEEE5 m16 x16    ; animation script at BEED6E: call
+BEEEEC m16 x16    ; animation script at BEEE41: call
+BEEEFD m16 x16    ; animation script at BEECFC: call
+BEEF15 m16 x16    ; animation script at BEEDBF: call
+BEEF1C m16 x16    ; animation script at BEED15: call

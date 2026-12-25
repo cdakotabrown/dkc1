@@ -1,0 +1,213 @@
+# <CPU address> <UniqueName> ; comment                    docs/ground.md
+818000 GroundBelowObject           ; c/ground.c
+818003 GroundBelow                 ; c/ground.c
+81800D TerrainInColumns            ; maps in columns of 16 blocks
+8180FF ShapeAt                     ; the block at a place; 0 = none
+818168 TerrainInWater              ; map 5; tests bit 0 of $1E11
+81828A ShapeAtWide
+81831B TerrainInIceCave            ; map 8
+818409 SlopeOfForm                 ; 63 bytes: 0-6; bit 7 belongs to the form before
+81844B FormRoutinesWater
+8184C9 FormRoutines
+8186E5 CurvedForm                  ; 32 bytes: heights
+818705 FetchMapColumn              ; c/ground_map.c
+81883F SendMapColumn               ; c/ground_map.c
+8188A8 SendMapColumn2              ; c/ground_map.c
+81890E FetchMapRow                 ; c/ground_map.c
+818A6F SendMapRow                  ; c/ground_map.c
+818AE9 SendMapRow2                 ; c/ground_map.c
+818B60 FetchMap                    ; c/ground_map.c
+818B6B FetchMapBothLayers          ; c/ground_map.c
+818B94 MapAddresses                ; 14 of 3 bytes
+818BBE MapBlocks                   ; 14 of 3 bytes; bank 0 = the map's
+818BE8 MapVramPlaces               ; 14 words
+818C04 MapShapes                   ; 14 of 3 bytes
+818C2E MapBlockCounts              ; 14 words
+818C66 ChooseLevelMap              ; c/ground_map.c
+818CB0 SendQueuedTiles             ; c/ground_map.c
+818CE7 FetchWideMap                ; c/ground_map.c
+818CEF FetchWideMapRow             ; c/ground_map.c
+818DFA FetchWideMapColumn          ; c/ground_map.c
+818F0E FollowWeather               ; c/ground_colours.c
+81927E StepSnowColours             ; c/ground_colours.c
+819370 PlaceFireLightFar           ; c/ground_effects.c
+819374 PlaceFireLight              ; c/ground_effects.c
+819489 RunWater                    ; c/ground_effects.c
+8197DD BeginWater                  ; c/ground_effects.c
+8198B9 SpriteColoursNegative       ; c/ground_colours.c
+8198D8 SpriteColoursEvening        ; c/ground_colours.c
+81992F SpriteColoursDim            ; c/ground_colours.c
+8199A9 CopyColoursFrom             ; c/ground_colours.c
+8199B9 SetBrightColours            ; c/ground_colours.c
+819A07 SpriteColoursDark           ; c/ground_colours.c
+819A72 SpriteColoursMist           ; c/ground_colours.c
+819AF2 BeginLight                  ; c/ground_effects.c
+819B78 LightAt                     ; colour of a line of the light
+81CBE1 BeginMist                   ; c/ground_effects.c
+81CC34 SetZoom                     ; c/ground_effects.c
+81CC64 MakeMatrix                  ; c/ground_effects.c
+81CCA5 MatrixPart
+81CDED RunSparks                   ; c/ground_effects.c
+81CF9F JungleColoursToPaletteFar   ; c/ground_colours.c
+81CFA3 JungleColoursToPalette      ; c/ground_colours.c
+81CFDF JungleColoursToSkyFar       ; c/ground_colours.c
+81CFE3 JungleColoursToSky          ; c/ground_colours.c
+81D06A BeginNight                  ; c/ground_colours.c
+81D0CE LightOnKongs                ; c/ground_colours.c
+81D0DB LightOnKong                 ; c/ground_colours.c
+81D302 BeginParade                 ; c/ground_cast.c
+81D307 RunCastObjectFar            ; the object's routine ($BF8364)
+81D30C ShowCastName                ; c/ground_cast.c
+81D311 ShowFalseCredits            ; c/ground_cast.c
+81D323 BeginParadeLetters
+81D39B MiddleOfText
+81D3B7 ShowLine
+81D3F4 ChangeLight
+81D441 RunCastObject
+81D471 DirectorBegins              ; c/ground_cast.c
+81D4CE SendIn                      ; c/ground_cast.c
+81D5AD WaitForCredits              ; c/ground_cast.c
+81D5EA WaitForEndOfCredits         ; ends in RestartGame
+81D605 CrossToLeft                 ; c/ground_cast.c
+81D623 Cross                       ; c/ground_cast.c
+81D63C CrossAsFirst                ; c/ground_cast.c
+81D657 CrossWithoutName            ; c/ground_cast.c
+81D665 CrossAsLast                 ; c/ground_cast.c
+81D680 WalkCast
+81D692 ComeAndStop                 ; c/ground_cast.c
+81D6C7 StandAndGoBack              ; c/ground_cast.c
+81D6EC RunToLeft                   ; c/ground_cast.c
+81D6FB RunAsFirst                  ; c/ground_cast.c
+81D70A RunWithoutName              ; c/ground_cast.c
+81D719 RunAsLast                   ; c/ground_cast.c
+81D728 FirstOfPair                 ; c/ground_cast.c
+81D810 SecondOfPair                ; c/ground_cast.c
+81D864 LookRightWay
+81D877 LightName                   ; carry set: darker, clear: brighter
+81D894 CastLeaves
+81D8BA StartScriptOfNew            ; c/ground_cast.c
+81D8E4 StepCastScript              ; c/ground_cast.c
+81D911 CastCalled                  ; where a routine of command $81 returns to
+81D9FA CastRecords                 ; 67 of 18 bytes, $FFFF
+81E889 WalkOff                     ; c/ground_cast.c
+81EACD GoOffLeft                   ; c/ground_cast.c
+81EBC3 WaitInScene                 ; c/ground_cast.c
+81ED9F SecondOneAnswers            ; c/ground_cast.c
+81EDAC GoOffRight                  ; c/ground_cast.c
+81EEA8 LookBack                    ; c/ground_cast.c
+81EEB2 GoOffRightToo               ; not decoded yet: cfg/entries.d/ground.txt
+81EEEE ScrollCredits
+81EFFC FalseCreditsText
+81F08F CreditsText
+B88000 ChangeCameraSpeed           ; c/ground_zones.c
+B88049 SpeedAgainstWay
+B88056 FasterToTheLeft
+B880C7 FasterToTheRight
+B88131 DefeatWhatItTouches         ; c/ground_level.c
+B881BE HasNoStar
+B881FE ReloadKongColours           ; c/ground_level.c
+B88202 ReloadKongColoursNear
+B88258 PlayedOrAnimal
+B88263 ClearEffects                ; c/ground_level.c
+B88296 WhatIsHidden                ; c/ground_level.c
+B8835B SecondKongEnters            ; c/ground_level.c
+B88391 ClearMemory                 ; c/ground_level.c
+B88398 ClearDirectPage
+B883A8 ClearLowMemory
+B883B8 BeginNewGame                ; c/ground_level.c
+B8840C RestoreTypes                ; c/ground_level.c
+B88425 PlaceNewAtStart             ; c/ground_level.c
+B88477 SortByLayer                 ; c/ground_sprites.c
+B884B6 LeaveLevel                  ; where to after a level, a bonus room, a boss: goes on into the map, never comes back
+B8864D MarkBoss                    ; c/ground_level.c
+B8865F RunBubbles                  ; c/ground_sprites.c
+B88678 MoveBubble
+B88728 BubbleSways
+B88733 BlowBubbles                 ; c/ground_sprites.c
+B8879C BubbleFromObject
+B887B8 BeginBubble
+B887C5 NewBubbleFromBelow
+B8882D FreeBubble
+B8883B DrawLifeCounter             ; c/ground_sprites.c
+B888BC LifeDigit
+B892E2 KeepLanguage                ; c/ground_save.c
+B8930D LanguageNames               ; 4 of 8 letters
+B8932D FindLanguage                ; c/ground_save.c
+B89371 BeginContest                ; c/ground_save.c
+B89389 ChangePlayerOnMap           ; c/ground_save.c
+B893B6 ChangePlayer                ; c/ground_save.c
+B893D6 LinkFirstPlace
+B893ED LoadPlayer
+B8941C LoadSeenPlaces
+B89431 KeepPlayer
+B89466 PointToPlayer
+B8948C MakeSave
+B89568 PointToSlot
+B8957E SaveSlots                   ; 6 addresses of 3 bytes
+B89590 ReloadGame                  ; c/ground_save.c
+B895A2 ReadSave                    ; c/ground_save.c
+B895A3 ReadSaveSlot                ; c/ground_save.c
+B895AB ReadSlot
+B895E8 ContinueGame                ; c/ground_save.c
+B89619 LoadSlot                    ; c/ground_save.c
+B8961F LoadSlotNear
+B8966F SaveGame                    ; c/ground_save.c
+B89675 SaveGameNear
+B8972F SaveToSlot
+B89739 CopyToSlot
+B8974B RestartGame                 ; everything off, then as after switching on, but the memory stays
+B89766 SaveChosenGame              ; c/ground_save.c
+B89784 EraseGame                   ; c/ground_save.c
+B8978B EraseSlots
+B897CF ClearSlotGame
+B897DF AddUpSave
+B89809 SlotIsGood
+B898CA FindMiddle                  ; c/ground_level.c
+B8990D FindMiddleY                 ; c/ground_level.c
+B89911 OpenWays                    ; c/ground_save.c
+B89986 WaysByLevel                 ; 3 bytes each: level, place, place; 0
+B89A38 CountDone                   ; c/ground_save.c
+B89A81 CountBananaDigits           ; c/ground_save.c
+B89ACE SetLightSwitch              ; c/ground_level.c
+B89B0D ForgetWays                  ; c/ground_save.c
+B89B17 CloseWays
+B89E74 LevelIsComplete             ; c/ground_save.c
+B89F9A ShowHexNumber               ; c/ground_names.c
+B8A00A HexDigits
+B8A02A ShowPlaceName               ; c/ground_names.c
+B8A145 FaceSprite
+B8A16B TwoDigits
+B8A187 OneDigit
+B8A19C NameOfLevel                 ; a byte for each
+B8A29C NamesByLanguage
+B8A909 FindZone                    ; c/ground_zones.c
+B8A975 KeepGoalInZone              ; c/ground_zones.c
+B8A9F2 ZoneLinkRoutines
+B8AA86 LinkNeighbour
+B8AAAD LinkInPassage
+B8AACC LinkToTheLeft
+B8AAF4 LinkToTheRight
+B8AB1F LinkUpwards
+B8AB4B LinkDownwards
+B8AB75 LinkIfBeside
+B8AB8B LinkIfAsHigh
+B8ABA4 TakeWidths
+B8AC1B TakeHeights
+B8AC94 PartOfWay
+B8ACAE WaterZones                  ; 196
+B8B481 OtherZones                  ; 20
+B8B549 BananaListOfLevel           ; a byte for each
+B8B62F RunBananas                  ; c/ground_bananas.c
+B8B655 DrawExtras                  ; c/ground_sprites.c
+B8B6AC BeginBananas                ; c/ground_bananas.c
+B8B7EA LinkBananaColumns
+B8B8FB FindFirstGroup              ; c/ground_bananas.c
+B8B9CB DrawAllBananas              ; c/ground_bananas.c
+B8BA44 DrawBananaGroups
+B8BAE1 DrawBananaGroup
+B8BC5A TakeFromGroup
+B8BD4A TakeLowerBananas
+B8BD6F TakeUpperBananas
+B8BD94 TakeBanana
+B8BDC0 SendBananaToCounter
+B8C20D BananaLists                 ; words: offset of the list from here; the word before: the pictures

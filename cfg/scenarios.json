@@ -1,0 +1,126 @@
+{
+  "random": {},
+  "attract": {
+    "INPUT": 0
+  },
+  "start": {
+    "ABOUT": "logos, title, choice of a file, one player, the map of the island",
+    "STEPS": "mash start :files; say files; wait 70; mash start :players; say players; mash start :map; say map"
+  },
+  "room:n": {
+    "ABOUT": "level n in a new game, input leaning right (the survey)",
+    "STEPS": "mash start 001C=A98E 4000; until :level; say in; randomright 600; show 3E 40 1E15 32 0575; say end"
+  },
+  "goal:n": {
+    "ABOUT": "level n is left by its goal",
+    "STEPS": "mash start 001C=A98E 4000; until :level; wait 30; leave; until 001C!=A98E 600; say left; until :map; show 3E 40; say map"
+  },
+  "world": {
+    "ABOUT": "from the start to the map of the first world",
+    "STEPS": "@start; until 003E=EC&0E89=0000&0EF1=0000&:map; wait 20; press a; until 003E=16&:map; wait 200; say world"
+  },
+  "gameover": {
+    "ABOUT": "the last life lost by playing: game over, then the title again",
+    "STEPS": "@world; press a; until 001C=A98E; until :level; poke 0575=0000; randomright 001C=DEAC 9000; say game over; until :gameover; wait 60; mash start :title 4000; say title"
+  },
+  "cranky": {
+    "ABOUT": "Cranky (places EE-F3): all he says, back to the map",
+    "STEPS": "@world; go EE; press a; until :cranky; say Cranky; until 001C!=EE54 9000; until :map; say back on the map"
+  },
+  "candy": {
+    "ABOUT": "Candy (places FA-FF): left alone once, then a save; back to the map",
+    "STEPS": "@world; go FA; press a; until :candy; say Candy; wait 300; press left; until :map; say left again; wait 200; press a; until :candy; wait 100; press b; until :files; say saving; wait 100; press b; until :map; say saved"
+  },
+  "load": {
+    "ABOUT": "a restart with the battery memory that candy left: the saved game goes on",
+    "SRAM_FROM": "candy",
+    "STEPS": "mash start :files; wait 70; press start; until :map; show 3E 40 0575; say goes on; wait 250; press a; wait 300; say end"
+  },
+  "funky": {
+    "ABOUT": "Funky (places F4-F9): left alone once, then his barrel to the map of the island and into another world",
+    "STEPS": "@world; go F4; press a; until :funky; say Funky; wait 900; press left; until :map; say left again; wait 200; press a; until :funky; wait 100; press b; until :map; show 3E 40; say island; wait 250; press right; wait 150; show 3E 40; press a; until :map; show 3E 40; say landed"
+  },
+  "water": {
+    "ABOUT": "no input: the title with water, which comes after the first round of the start",
+    "STEPS": "until 001C=DA98 6000; say water; wait 1400; until 001C=CC69; say title again; until 001C=DA98 6000; wait 200; press start; until :files; say files"
+  },
+  "practice": {
+    "ABOUT": "the code of the title: level 34 (hex)",
+    "STEPS": "mash start :title; code 80F822 5; until 001C=A98E; until :level; want 003E=34; say level 34; randomright 900; say end"
+  },
+  "codes": {
+    "ABOUT": "the three codes of the choice of a file: two players' choice, fifty lives, the music with select (on the erase line: elsewhere their buttons begin a game)",
+    "STEPS": "mash start :files; wait 70; press down; press down; press down; want 0581=0003; wait 10; code 80F812 8; want 056B/0001=0001; say first code; code 80F83C 6; want 056B/0004=0004; say lives; code 80F82C 8; want 056B/0008=0008; say music; wait 60; press select; wait 120; press select; wait 120; press select; wait 120; say end"
+  },
+  "language": {
+    "ABOUT": "the screen $80FB8F, a choice of language: the cursor cannot get to it ($0581 stops at 3), so it is FORCED by writing 4; then a game",
+    "STEPS": "mash start :files; wait 70; poke 0581=0004; press start; until :language; say languages (forced); wait 60; press down; wait 20; press start; until :files; show 0567; say chosen; wait 100; poke 0581=0000; press start; until :players; say players"
+  },
+  "ending": {
+    "ABOUT": "level 68 (hex) is left by its goal: Cranky's words, then level 5E with the parade of the cast, to its own end ($81D5EA)",
+    "LEVEL": 104,
+    "LIMIT": 60000,
+    "STEPS": "mash start 001C=A98E 4000; until :level; wait 100; leave; until 001C=EE54 4000; say Cranky; until 001C=A98E&003E=5E 20000; until :level; say level 5E; until 001C!=A98E 30000; say the parade is over; wait 300; show 3E 40 575; say end"
+  },
+  "erase": {
+    "ABOUT": "the game that candy saved is erased",
+    "SRAM_FROM": "candy",
+    "STEPS": "mash start :files; wait 70; press down; press down; press down; want 0581=0003; press start; wait 20; want 006C=0001; press up; press up; press up; want 0581=0000; wait 20; press start; wait 60; want 006C=0000; say erased; press start; until :players; say the line is empty: players are asked for"
+  },
+  "bonus": {
+    "ABOUT": "from the first level into a bonus room (2, hex) and out of it, on in the level, and out by the goal",
+    "STEPS": "mash start 001C=A98E 4000; until :level; want 003E=16; wait 60; enter 2; until 003E!=16; until :level; show 3E 565; say in the bonus room; randomright 120; exit; until 003E=16 6000; until :level; say back in the level; randomright 200; leave; until 001C!=A98E; until :map; say out"
+  },
+  "contest": {
+    "PADS": 2,
+    "ABOUT": "two players against each other ($42 = 2; Down goes from line 0 to line 2): a life lost each, the turn changes on the map",
+    "STEPS": "mash start :files; wait 70; press start; until :players; wait 20; press down; want 116D=0002; press start; until :map; want 0042=0002; until 003E=EC&0E89=0000&0EF1=0000&:map; wait 20; show 42 44 56F; press a; until 003E=16&:map; wait 200; press a; until 001C=A98E 4000; until :level 4000; say first; show 42 44 56F 575; randomright 001C!=A98E 9000; until :map; show 42 44 56F 575; say after the first; wait 400; want 0044=0001; mash 2:a 001C=A98E 4000; until :level 4000; randomright 001C!=A98E 9000; until :map; show 42 44 56F 575; say after the second; wait 400; want 0044=0000; say the first again",
+    "LIMIT": 40000
+  },
+  "team": {
+    "PADS": 2,
+    "ABOUT": "two players as a team ($42 = 1; Up goes from line 0 to line 1)",
+    "STEPS": "mash start :files; wait 70; press start; until :players; wait 20; press up; want 116D=0001; press start; until :map; want 0042=0001; wait 400; show 3E 42 44 56F; mash a 001C=A98E 4000; until :level 4000; show 42 44 56F 575; say in; randomright 001C!=A98E 9000; until :map; show 3E 42 44 56F 575; say on the map; wait 400; mash 2:a 001C=A98E 4000; until :level 4000; say in again; randomright 600; say end",
+    "LIMIT": 40000
+  },
+  "pause": {
+    "ABOUT": "pause and on in a level; a level that was won is left with select. Select needs bit 0 of the level's mark ($0583 + level, asked at $809B57), which the step leave does not set: it is written here (found by the area levelrun)",
+    "STEPS": "mash start 001C=A98E 4000; until :level; wait 60; press start; wait 40; want 0579/0040=0040; say paused; press start; wait 40; want 0579/0040=0000; leave; until :map; say won; poke 0599|0001; wait 300; press a; until 001C=A98E 4000; until :level 4000; wait 60; press start; wait 40; want 0579/0040=0040; press select; until 001C!=A98E 600; until :map; say left with select"
+  },
+  "travel:n": {
+    "ABOUT": "through level n from its start, helped on (travel), with lives enough",
+    "STEPS": "mash start 001C=A98E 4000; until :level; keep 0575=0009; show 3E 0B1B 0BC3 102B; travel 10 480; show 3E 0B1B 0BC3 102B; travel 10 480; show 3E 0B1B 0BC3 102B; travel 10 480; show 3E 0B1B 0BC3 102B; travel 10 480; show 3E 0B1B 0BC3 102B; say end",
+    "ROOM_FRAMES": 6000
+  },
+  "beat:n": {
+    "ABOUT": "a boss is beaten: the Kong falls on it until the level ends and the island's map leads to the next world (after a lost life it is the boss's own map)",
+    "ROOM_FRAMES": 9000,
+    "STEPS": "mash start 001C=A98E 4000; until :level; keep 0575=0009; wait 60; stomp 70 001C=E677&003E>00E5&003E<00EE 6000; say beaten; free; until :map; show 3E 40; wait 200; show 3E 40; press a; until 003E<00E0 600; until :map; show 3E 40; say the next world"
+  },
+  "beatlast": {
+    "ABOUT": "the last fight won by falling on him, then on by itself to Cranky; the Kong is protected between two falls",
+    "LEVEL": 104,
+    "STEPS": "mash start 001C=A98E 4000; until :level; keep 0575=0009; wait 60; stomp 70 001C=EE54 9000; say beaten; free; until :cranky 2000; say cranky"
+  },
+  "beatdrum:n": {
+    "ABOUT": "as beat:n, for the boss that drops others: the Kong falls on those, not on it",
+    "ROOM_FRAMES": 9000,
+    "STEPS": "mash start 001C=A98E 4000; until :level; keep 0575=0009; wait 60; stomp not,69,6C,70,2A,3B,17,1B 001C=E677&003E>00E5&003E<00EE 6000; say beaten; free; until :map; show 3E 40; wait 200; show 3E 40; press a; until 003E<00E0 600; until :map; show 3E 40; say the next world"
+  },
+  "beatthrow:n": {
+    "ABOUT": "as beat:n, for the boss that has to be hit with the barrels (type 24) of its arena",
+    "ROOM_FRAMES": 9000,
+    "STEPS": "mash start 001C=A98E 4000; until :level; keep 0575=0009; wait 60; throw 70 24 001C=E677&003E>00E5&003E<00EE 6000; say beaten; free; until :map; show 3E 40; wait 200; show 3E 40; press a; until 003E<00E0 600; until :map; show 3E 40; say the next world"
+  },
+  "contestsave": {
+    "PADS": 2,
+    "ABOUT": "a contest that is saved at Candy's",
+    "STEPS": "mash start :files; wait 70; press start; until :players; wait 20; press down; want 116D=0002; press start; until :map; want 0042=0002; until 003E=EC&0E89=0000&0EF1=0000&:map; wait 20; press a; until 003E=16&:map; wait 200; say world; go FA; press a; until :candy; wait 100; press b; until :files; say saving; wait 100; press b; until :map; show 42 44; say saved"
+  },
+  "contestload": {
+    "PADS": 2,
+    "SRAM_FROM": "contestsave",
+    "ABOUT": "a restart with that battery memory: the contest goes on with both players' games ($B895FC), then the first level",
+    "STEPS": "mash start :files; wait 70; press start; until :map; want 0042=0002; show 3E 40 42 44 575; say goes on; wait 250; press a; wait 300; show 3E 42 44; say end"
+  }
+}

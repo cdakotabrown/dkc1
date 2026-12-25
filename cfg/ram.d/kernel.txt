@@ -1,0 +1,13 @@
+# <hex address> <hex size> <name> ; meaning
+0500 2 PadHeld1 ; as in $4218
+0502 2 PadHeld2
+0504 2 PadPressed1 ; new in this frame
+0506 2 PadPressed2
+0508 2 StepRoutine ; what LevelFrame calls
+050A 2 StepList
+050C 2 StepIndex
+050E 2 PadHeld ; of the one whose turn it is
+0510 2 PadPressed
+051A 1 Brightness ; for INIDISP
+051B 1 FadeStep
+051C 1 FadeCount

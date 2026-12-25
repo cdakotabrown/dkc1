@@ -1,0 +1,2 @@
+# <CPU address> m8|m16 x8|x16 ; code of the frame that nothing jumps to
+8080F6 m16 x16 ; behind the level's wai: bra back to it, when an NMI has returned (the log has it with 8-bit A, too; bra does not depend on it)

@@ -1,0 +1,26 @@
+# <CPU address> <UniqueName> ; comment
+808020 Start               ; behind the clearing of memory
+8080A9 LevelFrame          ; $1C while a level runs
+8080F5 LevelWait           ; the frame's logic is over
+80810E StartLevelFrames    ; A = frame routine
+8081C7 StartStepList       ; A = list of routines for LevelFrame
+8081CF NextStep
+8081F3 StopInterrupts
+808279 LoadLevel           ; $3E
+80A211 HideUnusedSprites   ; from $8E to the end of the buffer
+80A265 ReadPads
+80A8B7 ResetRegisters
+80A8C2 ClearVram
+80A8E6 ClearMemoryAndStart
+80A920 ClearWram7F
+80A94D SetUpOamDma
+80A97A NmiHandler
+80AF85 StepFade
+80C11B CheckPadsPluggedIn
+80C180 ReadPadsScreens     ; as ReadPads, for the screens outside levels
+80C20B StartScreen         ; A = frame routine
+80C904 ScreenOff
+80E964 CheckSramMirror
+8AB0ED UploadSoundLoader
+8AB133 UploadSoundDriver
+B882CF ResetRegistersFar

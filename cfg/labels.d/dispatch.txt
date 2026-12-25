@@ -1,0 +1,27 @@
+# <CPU address> <UniqueName> ; comment          how the game reaches code indirectly: docs/dispatch.md
+8086C5 CallLevelSetUp            ; jumps to the level's routine of LevelSetUps
+809723 RunLevel              ; the level's pair of LevelRoutines: logic, then picture
+80C56C LevelRoutines         ; 230 pairs
+BFFDC8 LevelSetUps           ; 230 words, routines in bank $80
+81800A CallTerrainRoutine    ; jmp (TerrainRoutine)
+818448 CallShapeRoutine      ; jmp ($009A): by shape of the ground
+818C4A TerrainRoutines       ; 14, by kind of level
+81D8CB StartCastScript       ; A = script in bank $81
+81D8F9 CastNextStep
+81D91E CastStay
+81D9E6 CastCommands
+B5806E RunObjectScript       ; Y = script in bank $B5, $86 = the new object
+B58080 ObjectScriptCommands
+BCEFCA RunSequence
+BCC3B8 Sequences             ; 39 words
+BDFE8A RunLevelRecords       ; Y = record; calls the routine of its kind
+BDF8D2 LevelRecordKinds      ; 17 words
+BE80AF StartAnimation        ; A = number, $82 = object
+BE80E1 RunAnimation          ; once per frame
+BE80F6 AnimNextStep          ; Y = place in the script
+BE811B AnimStay              ; a condition of command $83 does not hold
+BE84D7 AnimGoOn              ; it holds
+BE83CD AnimCommands          ; 18 words
+BE8572 AnimScripts           ; 440 words
+BF8176 CallObjectRoutine     ; A = type
+BF817C ObjectRoutines        ; 121 * (routine, flags)

@@ -1,0 +1,39 @@
+# <CPU address> m8|m16 x8|x16 ; code in $B9, $BB, $BC that play has not shown yet
+# boxes: called from code in $B6 and $BF that is not decoded itself, and from the makers' displays below
+BBA64A m16 x16 ; as $BBA574 with a box given in Y; from $B696E2 $BFDC84 $BFEB5D
+BBA663 m16 x16 ; as $BBA58D with a box given in Y; from $BFEBAE $BFEC66
+BBA66A m16 x16
+BBA623 m16 x16 ; nobody calls it
+BBA6EF m16 x16 ; address of the box of the current object
+BBA6FE m16 x16
+BBA71D m16 x16
+BBA74D m16 x16
+# is the thing far from the camera
+BCB962 m16 x16 ; from $B6F72A $B6F797
+BCBCA8 m16 x16 ; from $B6F4E8
+BCBCB2 m16 x16 ; from $B6BA5F $BFEEB7
+BCBCC1 m16 x16 ; from $BFDFEC $BFDFFE $BFE043
+BCBCC8 m16 x16 ; from $B6F4D5
+# routines named in the animations at $BCC3B8 (39 pointers -> records of 8 bytes: routine, when, frames, picture)
+BCC484 m16 x16
+BCC488 m16 x16
+BCC490 m16 x16
+BCC84E m16 x16
+BCC8B3 m16 x16
+BCCB41 m16 x16
+BCCE4F m16 x16
+BCCF91 m16 x16
+BCCF9B m16 x16
+BCD368 m16 x16
+BCD370 m16 x16
+BCD886 m16 x16
+BCDA55 m16 x16
+BCDA5C m16 x16
+BCEE21 m16 x16
+# never called by anything found, but code: left from the makers (docs/loader.md)
+B9870A m16 x16
+B9916D m16 x16
+B9930A m16 x16
+BCB14A m16 x16 ; shows the numbers of the current object
+BCB27C m16 x16 ; shows the borders of the camera
+BCB4B6 m16 x16 ; moves the current object and its box with the pads

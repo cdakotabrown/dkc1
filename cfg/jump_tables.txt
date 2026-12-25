@@ -1,0 +1,137 @@
+# Tables of routine addresses: tools/disasm.py decodes every entry and writes the table as .addr lines.
+# <first entry> <count> <dispatcher> m16 x16 [step4]      (without m16/x16 the tool takes 8 bits)
+# The routines lie in the dispatcher's bank, and so do these tables (one that lies in another bank is walked by tools/find_entries.py). Each count has its reason in docs/dispatch.md:
+# as a rule a table ends where the lowest routine it names begins, or where the next table begins.
+# Every jmp/jsr (abs,x) is pinned here, so that a new coverage log cannot move a table's end.
+
+# ---- by level number ($3E), 230 levels
+80C56C 460 809729 m16 x16    ; 230 pairs: the level's logic (jsr), then what it sends to the screen (jmp $C56E,x)
+B9801E 230 B9800D m16 x16    ; three tables of the level loader in bank $B9
+B981EA 230 B98014 m16 x16
+B983B6 230 B9801B m16 x16
+
+# ---- objects
+BF817C 121 BF8179 m16 x16 step4   ; the routine of each object type ($0D45,x), then a word of flags; also used by $BF808F
+BF84CA 87 BF84C7 m16 x16     ; the Kongs' routine by state ($1029,x)
+80CF02 15 80CEFF m16 x16     ; by object type, on the screen at $80CED4: lda $CF02,y / jmp ($007A); entry 0 is never used
+BE83CD 18 BE8149 m16 x16     ; commands $80-$91 of the animation scripts
+81D9E6 10 81D94C m16 x16     ; commands $80-$89 of the animation scripts of bank $81
+B58080 24 B5807D m16 x16     ; commands $80-$97 of the scripts that make objects
+
+# ---- terrain (bank $81)
+818C4A 14 81800A m16 x16     ; by kind of level: lda $8C4A,y / sta $1B0F at $818CA8
+81844B 126 818448 m16 x16    ; two tables of 64 by shape of ground, the second one ($8184C9) begins in the last word of the first; its entry 0 is never used
+
+# ---- by the animal or Kong that is played ($180F), 19 each
+BFC216 19 BFB5FC m16 x16
+BFC23C 19 BFB713 m16 x16
+BFC262 19 BFB3E5 m16 x16
+BFC288 19 BFB459 m16 x16
+BFC2AE 19 BFB87E m16 x16
+BFC2D4 19 BFB92B m16 x16
+BFC2FA 19 BFBC99 m16 x16
+BFC320 19 BFBFD4 m16 x16
+BFC346 19 BFC1E0 m16 x16
+BFC36C 19 BFC201 m16 x16
+
+# ---- by state of one object type and the like: the table stands right behind its jmp
+B6A89C 3 B6A899 m16 x16
+81D31B 4 81D318 m16 x16
+81D44F 17 81D44C m16 x16
+81D730 5 81D72D m16 x16
+81D818 2 81D815 m16 x16
+B68742 2 B6873F m16 x16
+B6C50A 9 B6C507 m16 x16
+B6F37F 7 B6F37C m16 x16
+B8A9F2 12 B8A9CA m16 x16
+BDF8D2 17 BDFE92 m16 x16
+BFB29E 9 BFB1ED m16 x16
+BFBCD6 5 BFBCD2 m16 x16
+BFCF17 10 BFCF14 m16 x16
+BFE193 3 BFE190 m16 x16
+BFF1F4 113 BFF1F1 m16 x16
+BFF2DF 2 BFF2DC m16 x16
+BFF378 2 BFF375 m16 x16
+BFF3CE 3 BFF3CB m16 x16
+BFF4B3 2 BFF4B0 m16 x16
+BFF59A 2 BFF597 m16 x16
+BFF5BD 2 BFF5BA m16 x16
+BFF6A1 2 BFF69E m16 x16
+BFF6EE 2 BFF6EB m16 x16
+BFF720 2 BFF71D m16 x16
+BFF7FE 2 BFF7FB m16 x16
+BFF9A8 2 BFF9A5 m16 x16
+BFFA19 2 BFFA16 m16 x16
+
+# ---- found by the disassembler, checked by tools/find_entries.py --verify (the table ends where its lowest routine begins, or code follows)
+B68378 6 B68375 m16 x16
+B685CB 3 B685C8 m16 x16
+B686D8 2 B686D5 m16 x16
+B693F9 6 B693F6 m16 x16
+B6954E 5 B6954B m16 x16
+B696F6 3 B696F3 m16 x16
+B69B4F 3 B69B4C m16 x16
+B69C24 18 B69C21 m16 x16
+B6A1FB 2 B6A1F8 m16 x16
+B6A70C 10 B6A709 m16 x16
+B6A958 2 B6A955 m16 x16
+B6AA40 3 B6AA3D m16 x16
+B6AC2B 5 B6AC28 m16 x16
+B6BABC 3 B6BAB9 m16 x16
+B6BC82 3 B6BC7F m16 x16
+B6BD60 4 B6BD5D m16 x16
+B6BDAF 7 B6BDAC m16 x16
+B6BE71 6 B6BE6E m16 x16
+B6BFFC 3 B6BFF9 m16 x16
+B6C26E 2 B6C26B m16 x16
+B6C2D4 2 B6C2D1 m16 x16
+B6C30F 2 B6C30C m16 x16
+B6C722 13 B6C71F m16 x16
+B6CAA7 9 B6CAA4 m16 x16
+B6CAC1 6 B6CABE m16 x16
+B6CBD2 4 B6CBCF m16 x16
+B6CE05 2 B6CE02 m16 x16
+B6CED6 4 B6CED3 m16 x16
+B6CF5D 6 B6CF5A m16 x16
+B6D12D 6 B6D12A m16 x16
+B6D2D4 12 B6D2D1 m16 x16
+B6D4E2 14 B6D4DF m16 x16
+B6D7DF 6 B6D7DC m16 x16
+B6D961 15 B6D95E m16 x16
+B6DC39 8 B6DC36 m16 x16
+B6DE9A 7 B6DE97 m16 x16
+B6E2FE 10 B6E2FB m16 x16
+B6E70D 2 B6E70A m16 x16
+B6E821 21 B6E81E m16 x16
+B6EF62 4 B6EF5F m16 x16
+B6F071 4 B6F06E m16 x16
+B6F4C8 5 B6F4C5 m16 x16
+B6F5C0 3 B6F5BD m16 x16
+B6F6E6 3 B6F6E3 m16 x16
+B6F87F 6 B6F87C m16 x16
+B6FA74 4 B6FA71 m16 x16
+B6FBF6 4 B6FBF3 m16 x16
+BFC7F6 3 BFC7F3 m16 x16
+BFC874 3 BFC871 m16 x16
+BFCB43 8 BFCB40 m16 x16
+BFD3EC 4 BFD3E9 m16 x16
+BFD516 9 BFD513 m16 x16
+BFD7AD 9 BFD7AA m16 x16
+BFDA56 2 BFDA53 m16 x16
+BFDAA4 3 BFDAA1 m16 x16
+BFDD37 3 BFDD34 m16 x16
+BFDE36 1 BFDE33 m16 x16
+BFDEC6 5 BFDEC3 m16 x16
+BFE0CF 2 BFE0CC m16 x16
+BFE141 2 BFE13E m16 x16
+BFE3B6 12 BFE3B3 m16 x16
+BFEAA2 5 BFEA9F m16 x16
+BFECDF 4 BFECDC m16 x16
+BFEE6B 6 BFEE68 m16 x16
+BFEFEC 3 BFEFE9 m16 x16
+BFF040 5 BFF03D m16 x16
+BFF165 4 BFF162 m16 x16
+
+# ---- their dispatchers are reached only through tables above: keep them behind those
+BFF84A 9 BFF847 m16 x16      ; behind it stand numbers ($BFF85C,y), not addresses
+B682BB 16 B682B8 m16 x16

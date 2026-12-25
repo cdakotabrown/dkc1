@@ -1,0 +1,5 @@
+table 04E8 byte 256 sample_numbers ; the code at $05E8. Zeros in the ROM; the main processor writes 255 bytes here with each upload of samples
+table 1004 byte 16 voice_bits ; the table of commands at $1014. 8 bits, twice: for channel and channel + 8
+table 1014 code 49 commands ; code at $1076, which $05F3 calls
+table 11E6 word 62 pitches ; $3FFF is the highest pitch the sound chip takes; one byte is left over
+table 1262 byte 1 last_byte ; the end of the block ($8AB133 sends $D7B bytes); a zero that nothing reads

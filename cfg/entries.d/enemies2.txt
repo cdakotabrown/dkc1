@@ -1,0 +1,5 @@
+# <CPU address> m8|m16 x8|x16 ; code in the upper half of $B6 that nothing found calls or jumps to: left from the makers (docs/enemies2.md, "Never reached")
+B6C5B8 m16 x16 ; sets $40 and ReturnLevel from OWN2, ends with rts
+B6C5C1 m16 x16 ; ReturnLevel into $40 unless it is 0 (then to $B6C5B8), ends with rtl: the two ends do not fit each other
+B6DA07 m16 x16 ; puts the current object into state 1 with a speed, a height and animation $010A
+# not here on purpose: $B6FDB0-$B6FF4B is the end of an older build of $B6FC14-$B6FDAF and begins in the middle of an instruction; its calls name addresses that are other things in this ROM

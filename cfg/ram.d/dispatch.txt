@@ -1,0 +1,3 @@
+# <hex address> <hex size> <name> ; meaning          docs/dispatch.md
+003E 2 LevelNumber ; index of the tables by level, 0-229
+1B0F 2 TerrainRoutine ; what $81800A jumps to; set when a level is loaded

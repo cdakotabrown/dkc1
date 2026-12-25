@@ -1,0 +1,3 @@
+# routines that never return to their jsr: the table of addresses behind the call is where they go on (one CPU address per line)
+# None in this game. Searched in all decoded code on 2026-12-24: no instruction uses the stack as a base, no routine pulls its
+# return address, no call is followed by bytes that are not code (docs/dispatch.md).

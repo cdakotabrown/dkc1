@@ -1,0 +1,5 @@
+# <hex address> <hex size> <name> ; meaning          docs/things.md
+1705 4 KongGoesTo ; per Kong: the level or room that follows when it is out of this one
+1923 2 KongAtRope ; the played Kong while type $31 runs
+1AFB 1 PlatformBelow ; the object of type $39, $3D or $47 that has lifted a Kong last
+1B3B 2 LevelRope ; the last object of type $31 that ran; right behind RopeList

@@ -1,0 +1,13 @@
+; Words for tools/spcdis.py. All numbers but counts are hexadecimal; what follows ; is a comment, in names it goes into the listing.
+;   block <name> <address in the ROM> <bytes> <address in the sound memory>
+;   entry <address> <name>            code that nothing in the program itself leads to
+;   code  <address> <name>            a routine or a place in the code
+;   table <address> byte|word|code <count> <name> ; the reason for its end     (code = words that point to code; 0 = no entry)
+;   jump  <address> ; reason          a jump through a pointer that is no table of the program
+;   ram   <address> <name>            memory
+block loader 8AA342 28 04B8
+block driver 8AA372 D7B 04E8
+entry 04B8 loader ; started by the console's own start program
+entry 05E8 driver_start ; started by the loader
+jump 04DB ; through the ports: the address the main processor sends there, always $05E8
+table 04DE byte 2 LastNumber ; the end of the block ($28 bytes). Only the first byte is used: number of the last message

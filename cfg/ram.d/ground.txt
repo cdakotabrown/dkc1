@@ -1,0 +1,53 @@
+# <hex address> <hex size> <name> ; meaning          docs/ground.md, c/ground*.c
+0046 2 PlayFrames ; 0-3599, then a minute more ($8080D0)
+0048 2 PlayMinutes ; up to 5999
+009C 2 GroundShape ; of the last question for the ground: bits 0-2 slope, 5 wall, 6 and 7 as in the shape's byte
+009E 2 FirstShape ; the shape at the place itself
+00BE 2 BananaViewX ; camera as the groups of bananas count, from the left end of the level; the parade: address of the record
+00C0 2 BananaViewY
+00C2 2 FirstBananaGroup ; where drawing begins, offset at $7EC000
+00C4 1 BananaKindsShown ; bits 0, 1; always 1 but for $B6FAEB
+00C5 2 TakerLeft ; the box that takes bananas; set at $BF8718
+00C7 2 TakerTop
+00C9 2 TakerWidth ; 0 = nobody
+00CB 2 TakerHeight
+00CF 2 ColoursUsed ; jungle: offset of the first colour that is the sky's, always $5A0
+00D1 2 BananaTile ; first tile and attributes
+00D3 2 MapAddress ; the level's map of blocks, bank MapBank
+00D7 3 ShapesAddress ; 2 bytes for each block: left and right half
+00DB 2 BlockCount ; blocks from here on have no shape
+0575 2 Lives
+0577 2 LivesShown
+0683 2 HiddenThings ; $B88296 counts to 8
+08A1 2 MapLayer ; 0, or $C0 = distance of the second layer's buffers
+08A3 2 ColumnSent ; camera & $FFF8 of the last column of tiles
+08A7 2 RowSent
+08AD 80 RowBuffer ; 64 tiles
+092D 40 ColumnBuffer ; 32 tiles
+096D 80 RowBuffer2 ; the second layer's
+09ED 40 ColumnBuffer2
+0A7D 34 ObjSortLayer ; ObjLayer + what the picture adds
+1B07 2 MiddleX ; of what two boxes have in common
+1B09 2 MiddleY
+1B11 2 BlocksAddress ; 32 bytes for each block; bank BlocksBank
+1B13 2 MapVram
+1E0F 2 PictureZone ; offset in the table of zones. Boss rooms use the word for something else
+1E11 1 InPassage ; bit 0: the Kong is in the passage under water ($B6BC13)
+1E12 1 ZoneBefore ; number of the zone from which the one behind the passage was entered
+1E23 2 BubbleTile ; tile and attributes of the smallest bubble; 0 = none in this level
+1E27 2 BossShownTwice ; object whose picture is drawn 1 to 3 times ($B8B655)
+1E2D 2 PairShown ; two objects that are drawn at places of the screen
+7E79FC 116 NewSave ; a game put together to be saved; also where things are unpacked
+7EC000 A60 BananaGroups ; 16 bytes each: x, y, span, width, kind, bits, back, on
+7ED000 D1C BananaBits ; a word for each column of 16
+7EF9FC 100 PlacesSeen ; x for each x; what for is open
+7EFAFC 100 WayMarks2 ; 1, 2: which Kong finished the place's level
+7F2089 116 SaveRead ; the saved game that was read last
+7F2331 224 ContestGame1 ; first player's game while the other one plays
+7F2555 224 ContestGame2
+7F36B5 24 BubbleTiles ; 18; the parade: words, NameShown first
+7F36FD 24 BubbleX ; 1/4 pixel
+7F3745 24 BubbleY
+7F3775 2 StarsMade ; $B88131
+7F378D 24 BubbleSway
+7F37D5 24 BubbleRise

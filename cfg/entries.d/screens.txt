@@ -1,0 +1,17 @@
+# <CPU address> m8|m16 x8|x16 ; code of the screens that is only reached through $1C (the NMI) or the table at $80CF02
+# frames of screens: `lda #address; jmp $80C20B`. Each of them ends at a `wai` of its own.
+80DA98 m16 x16 ; the title over water, from the second time on; wai $80DB35
+80DEAC m16 x16 ; game over; wai $80DF2E
+80EA43 m16 x16 ; the two screens about a wrong cartridge or console; wai $80EA54
+80EE54 m16 x16 ; Cranky; wai $80EF8A
+80F0F3 m16 x16 ; Candy; wai $80F225
+80F592 m16 x16 ; Funky; wai $80F6B6
+80FBFB m16 x16 ; choice of the language (never offered?); wai $80FC8A
+# actors of the screens: table $80CF02, 15 words, index = kind
+80CF20 m16 x16
+80CF69 m16 x16
+80CF71 m16 x16
+80CF9A m16 x16
+80D011 m16 x16
+80D353 m16 x16
+80D46B m16 x16
