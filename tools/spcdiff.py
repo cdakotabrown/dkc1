@@ -3,8 +3,9 @@
 
   tools/spcdiff.py --exe build/pc/dkc1_headless [--scenario attract] [--seed 1] [--frames 1200] [--every 1] [--dumps 6]
 
-First the fingerprints of memory, registers and echo buffer every so many video frames (tools/pclockstep.py --apu makes the same ones), then for the first few frames
-in which memory outside of the echo buffer or registers differ all bytes of both sides. Names: cfg/spc.d/."""
+First the fingerprints of memory, registers and echo buffer every so many video frames (tools/pclockstep.py --apu makes the same ones and fails on a difference),
+then for the first few frames in which memory outside of the echo buffer or registers (all 128, ENVX and OUTX too) differ all bytes of both sides. Both sides are
+looked at when line 225 begins (tools/lua/apu_log.lua). Names: cfg/spc.d/. Exit code 1 if anything differs."""
 import argparse, sys, pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -54,13 +55,13 @@ def main():
         y = dump(pclockstep.program(o.exe, rep, dict(env, APU_DUMP=str(f)))[0])
         if not x or not y: print(f"  frame {f}: no dump from {'Mesen2' if not x else 'the program'}"); continue
         delay, echo = x[0x1007D] & 15, x[0x1006D] << 8
-        rows = [k for k in range(0x10080) if x[k] != y[k] and not (0xF0 <= k <= 0xFF) and not (echo <= k < echo + max(delay * 2048, 4)) and not (k >= 0x10000 and k & 15 in (8, 9))]
+        rows = [k for k in range(0x10080) if x[k] != y[k] and not (0xF0 <= k <= 0xFF) and not (echo <= k < echo + max(delay * 2048, 4))]
         def name(k):
             if k >= 0x10000: return f"chip {k - 0x10000:02X}"
             base = max((n for n in names if n <= k and k - n < 16), default=None)
             return f"${k:04X}" + (f" {names[base]}+{k - base}" if base is not None else "")
         print(f"  frame {f}: {len(rows)} bytes: " + ", ".join(f"{name(k)} Mesen2 {x[k]:02X}, program {y[k]:02X}" for k in rows[:16]))
-    return 0
+    return 1 if any(bad) else 0
 
 
 if __name__ == "__main__":

@@ -37,7 +37,8 @@ areas, and their documents say how each one works. This page says what a line pr
   `tools/pclockstep.py` is writing again is not read by another check meanwhile.
 - Mesen2 runs only where the log or the pictures of a scenario are not kept (`build/lockstep`, `build/video_ref`; the key holds the scenario and the probe's text), and for
   `assets-packed`. So after a change to the probes the next run is slower by the emulator's time.
-- `--program FOLDER` takes a program that is there (a copy with a planted fault), `--src FOLDER` another listing for `rom`, `--readers FOLDER` other readers for the `assets-` lines.
+- `tools/spccheck.py --build FOLDER` builds in a folder of its own, so runs by hand can go side by side; the lines `spc` and `spc-faults` use the default folder and stay locked.
+- `--program FOLDER` takes a program that is there (a copy with a planted fault, `tools/variant.py`), `--src FOLDER` another listing for `rom`, `--readers FOLDER` other readers for the `assets-` lines.
 
 ## The checks
 
@@ -52,11 +53,24 @@ areas, and their documents say how each one works. This page says what a line pr
 | `play` | `tools/playcheck.py` | a whole play with the C in place against the same play by the translated code: fingerprint of all of WRAM, VRAM, CGRAM, OAM and SRAM every 10th logic frame (not `$2C/$2D` and the stack page, see the tool) | the routines in C work together | random pads: they hardly get anywhere |
 | `replay` | `tools/replaycheck.py` | the same for recordings (menus, map, shops, bosses, ending, levels played to their goal), **every** logic frame (`--every 1`) | the C in screens that random pads do not reach | what the recordings do not do |
 | `lockstep`, `lockstep-*` | `tools/pclockstep.py` | the program (translated code, parity mode) against the original in Mesen2: all of low WRAM and the beam position after every logic frame, the rest of WRAM, VRAM, CGRAM, OAM, SRAM every 30; nothing left out; a scenario must reach its last step | the program is the game, to the clock, where the scenarios go | what they do not reach; Mesen2's own faults; the readable C (that is `play`, `replay`, `c-`) |
+| `sound`, `sound-screens`, `sound-rooms`, `sound-play` | `tools/pclockstep.py --apu 1` | as `lockstep`, and in every video frame, when line 225 begins: the sound CPU's 64 KiB of memory without its ports, all 128 registers of the sound chip (ENVX and OUTX, too), and apart from them the echo buffer, which the chip writes by itself; a difference is a FAIL, and so is a run without a sample | the sound CPU's program runs to the cycle as in Mesen2, and the chip (LakeSnes, changed: docs/sound.md) makes the same voices, envelopes and echo | the two numbers a sample that leave the chip for the loudspeaker (main volume, echo volume, mute): nothing here reads them from Mesen2; how it sounds |
+| `sound-song1a` | `tools/spcmem.py` | while a recording of level 1 played to its goal is on the map with song $1A: the song's block, the effects and every sample in the sound memory against the ROM | the tune of a level finished for the first time is loaded as the readers say | that it is what Mesen2 has: that is `sound-play` |
 | `spc`, `spc-faults` | `tools/spccheck.py`, `--faults` | the sound CPU's driver in C against the original's code on the SPC700 of LakeSnes, after each round of its loop: songs, effects, changes, invented songs; 18 planted faults | the driver in C | the program does not use it: it runs the original's sound code on LakeSnes |
-| `assets-levels`, `-transfers`, `-texts`, `-catalogue`, `-packed`, `-sound`, `-faults` | `tools/check_assets.py ...` | the readers `tools/data_*.py` against the program's memory at two moments of each of the 229 rooms; every DMA transfer from ROM in 321 plays is one a reader names; texts read whole; `cfg/assets.txt` has every byte once; the unpacker against the original in Mesen2; the sound memory while songs play; 19 planted faults | the formats as the readers have them | `levels`, `transfers`, `texts` read kept dumps and logs of the plays (`build/assets`): they prove the readers, not the program of today |
+| `assets-levels`, `-transfers`, `-texts`, `-catalogue`, `-packed`, `-sound`, `-faults` | `tools/check_assets.py ...` | the readers `tools/data_*.py` against the program's memory at two moments of each of the 229 rooms; every DMA transfer from ROM in 321 plays is one a reader names; texts read whole; `cfg/assets.txt` has every byte once; the unpacker against the original in Mesen2; the sound memory while songs play; 19 planted faults | the formats as the readers have them | most of these lines read kept dumps and logs: they prove the readers, not the program of today ("Which `assets-` lines run the program") |
 | `window` | `tools/check_window.py` (short: `--short`) | the window program by script, without a window: first start, settings, battery, states (complete, damaged, in recordings), widths, the picture in the window, rewind, the sound sent to the device, the same machine as the headless program; short form then `tools/check_video.py --scenes title,room:1` | saved states and rewind forget nothing; the front end hands on picture and sound unchanged | how it looks, sounds and feels; an even pace (the tests that measure time are in the long form only and need a quiet computer) |
 | `window-c` | `tools/check_window.py --native` | states and rewind with the readable C in place | | |
 | `video-screens`, `video-kinds` | `tools/check_video.py` | every pixel of the program's pictures (256 or 512 x 224) against Mesen2's at the same logic frames | the renderer, where the scenes go | pictures between the chosen frames; a display |
+
+**Which `assets-` lines run the program.** `tools/test.py` hands its program on (`tools/check_assets.py --exe`, default `build/play/dkc1_headless`) where the check runs one:
+
+| line | reads | runs |
+|---|---|---|
+| `assets-catalogue` | `cfg/assets.txt`, `build/disasm.json`, the log of the plays (`build/assets/romwatch*`) | `tools/find_assets.py` once more, into a file under `build/`; no program. The check changes nothing: after a `make disasm` it is FAIL until `tools/find_assets.py` has been run |
+| `assets-transfers`, `assets-texts` | the log of the plays | nothing |
+| `assets-levels` | the kept dumps `build/assets/dumps` | the program only for a dump that is not there. With all dumps there it passes with `--exe /bin/false`, too: it says nothing about the program. A dump that is made is kept: do not run it with a spoiled `--program` while dumps are missing. To make all of them with today's program, move the folder away first |
+| `assets-packed` | the ROM | Mesen2, no program |
+| `assets-sound` | the recordings of `build/lockstep` | **the program**, every time |
+| `assets-faults` | as the line of each fault | the program for the fault in `data_sound.py`, Mesen2's kept answers for the unpacker |
 
 Not in the tests: `tools/cover.py` (it is no comparison: it adds what ran to the code map `build/game.cdl`, which is the lead's to change), `tools/ccov.py` (lists the lines of C that
 no comparison ran: a report, not a verdict), `tools/data_watch.py` (makes the logs behind `assets-transfers` and `assets-texts` anew: hours), the three tests of `check_window.py`
@@ -72,6 +86,7 @@ In a run, the short form compares the same memory, as often, as the long one. It
 | `play` | the attract mode and level 22, seed 1 | attract and 12 levels, seeds 1 and 2: 25 plays |
 | `replay` | 4 recordings: `world`, `cranky`, `gameover`, level 22 played to its goal | every recording in `build/lockstep` that is not `room`, `level` or `random` (80 on 2026-12-25) |
 | `lockstep` | 5 runs: `candy`, `bonus`, rooms 1 and 104, level 1 played to its goal | 22 scenarios of screens; every finished recording of `build/play` (levels played from start to goal); all 229 rooms in six pieces |
+| `sound` | room 22, about ten seconds of the level: 2462 video frames; `sound-song1a` | `sound-screens`: logos, title and attract mode, the start, the map, Cranky's house, the water level, two bosses beaten, the ending; `sound-rooms`: one room for each of the 17 songs a level's routine names; `sound-play`: level 1 from its start to the goal and the map; `sound-song1a` |
 | `spc` | `--quick`: effects on 2 of 8 voices, 600 instead of 8000 ticks of mixed songs, 15 instead of 150 invented songs, the song list as it is | everything, and the 18 planted faults (`spc-faults`) |
 | `window` | 16 of the 38 tests with smaller amounts (one recording instead of eight, two moments instead of four), then the pictures of the title and of room 1 | all 38 tests, then `window-c` |
 | pictures | title and room 1 (inside `window`) | 19 scenes of screens every 40th logic frame, one room of each of the 29 sceneries, all 229 rooms in six pieces (`video-rooms1` to `6`) |
@@ -89,7 +104,8 @@ short form: `c-things` FAIL `20 PASS, 90 FORCED, 0 WEAK, 4 FAIL, 5 NODATA of 119
   ("Results");
 - a fault in a screen, shop, boss or ending whose recording is not among the four of `replay` and the two of `c-screens` and `c-frames`;
 - a fault of the program against Mesen2 in any room but 1 and 104 and any screen but Candy's and a bonus room;
-- pictures other than those of the title and room 1; time (pace, sound without gaps, time of a frame); the unpacker against Mesen2; the sound memory.
+- pictures other than those of the title and room 1; time (pace, sound without gaps, time of a frame); the unpacker against Mesen2; the sound memory of the songs against the ROM (`assets-sound`; song $1A is in the short form);
+- a fault of the sound CPU or the chip that shows in no song but the one of room 22 and the tune of a finished level.
 The long form runs all of these; what even it does not reach is in "What no line proves".
 
 ## Can the lines fail?
@@ -106,11 +122,28 @@ Each line was run once against a copy with one small fault, 2026-12-24 23:21 to 
 | `lda #$03` for `#$01` at $80800F | a copy of `src/bank00.s` | `rom` | FAIL `exit 1: rom: 4194303 of 4194304 bytes equal ... SHA-1 NOT as baserom/game.sha1; first difference at file offset $008010` |
 | `y * 32` for `y * 64` in a map's index | a copy of `tools/data_maps.py` | `assets-levels` | FAIL `exit 1: 229 levels, 36 problems` |
 | a tile's palette `& 3` for `& 7` | `pc/src/video_beam.c`, headless program only | `window` | FAIL `exit 1: check_window: 1 FAILED; 46 pictures equal, 186 different` |
+| the chip's rate counter with 30721 states for 30720 (as LakeSnes had it) | a copy of `pc/3rd/lakesnes/dsp.c` (`build/sound2/f1`) | `sound` | FAIL `exit 1: 0 of 1 runs identical` (`the sound CPU differs`: of 82 samples every 30 frames registers 53, echo buffer 54 equal) |
+| the sound CPU caught up to the end of the CPU's cycle for the start of line 225 | a copy of `pc/src/apu_glue.c` (`f3`) | `sound` | FAIL `exit 1: 0 of 1 runs identical`; with a look only every 30 frames this one passed: the line looks in every frame |
+| one byte of song $1A changed when it is written to the sound memory | a copy of `pc/3rd/lakesnes/apu.c` (`f4`) | `sound-song1a` | FAIL `exit 1: song $1A: in none of 94 looks into the sound memory of level1 did its block lie at its address while the chip ran` (and `sound` FAIL) |
 
-Eight lines of six kinds, none missed. Not planted here: `spc` (its own `--faults` is the line `spc-faults` of the long form), `entries-*`, `spcdis`, `results`, `assets-transfers`,
+Eight lines of six kinds, none missed; the three rows of `sound` came on 2026-12-25 (`tools/test.py --program build/sound2/pf1 --only sound`). Not planted here: `spc` (its own `--faults` is the line `spc-faults` of the long form), `entries-*`, `spcdis`, `results`, `assets-transfers`,
 `-texts`, `-catalogue` (docs/dispatch.md and docs/assets.md have their owners' planted faults), `make`.
 The runner itself: a check that runs into its limit gives `FAIL  time (limit n s)` and its whole process group is gone afterwards; a missing recording gives SKIP with the file's
 name; both tried, see "Results".
+
+## Tools for a closer look
+Not lines of the tests; each explains itself at its top. The default program is `build/tests/dkc1_headless`, what `make test` builds from the published files.
+
+| tool | for |
+|---|---|
+| `tools/variant.py` | a copy of the program with a planted fault (or with a part of the check taken out), in `build/variant/<name>` |
+| `tools/reccheck.py`, `tools/mk_recs.py`, `tools/drive.py` | `replay` for recordings that hold only buttons (`build/recs`, `build/play`); makes those of the screens' rare branches |
+| `tools/chain.py` | Mesen2 = translated code = readable C, over the kept logs of Mesen2, every logic frame |
+| `tools/state.py` | what was invented in a call that differs in `tools/ccheck.py` |
+| `tools/notrun.py` | the instructions of any range that no compared call has run |
+| `tools/mapkind.py` | reads from the ROM which levels have a map in rows: the reason of an ASSUME in `c/ground_map.c` |
+
+With the kernel's fault of the table above (`variant.py`, 2026-12-25): `ccheck.py kernel` 2 FAIL, `chain.py` "all links hold in 0, not in 1", `reccheck.py --every 1 choice` FAIL. The recording `start2` does not find it: the game does not read the pads again there while the button is still held.
 
 ## Results
 All on 2026-12-24, one computer with 24 cores shared with other work, `--jobs 2`. Outputs: `build/scratch/tests/`.
@@ -187,6 +220,11 @@ Run again on what was published until 01:55:55 (`build/scratch/tests/again.txt`,
 So the long form with every line as it is now takes about three hours here (the whole run's 9363 s, and `c-levelrun` 500 s longer with its runs unbroken).
 None of these FAILs is a fault of the runner; each is for the area named in the line.
 
+### 2026-12-25, with the sound lines
+`nice make test` after the sound chip's change was in the tree and `play` published (apu_glue.c, main.c): `test: 29 checks: 29 PASS, 0 FAIL, 0 SKIP; not passed: 0; 314 s`
+(`build/scratch/sound2/make_test.txt`; the runner noted that pc/src/native.c was published meanwhile and is not in that program). The long lines `sound-screens`, `sound-rooms`
+and `sound-play` were run by their commands, not through `make test-long`: 8 of 8, 17 of 17 and 1 of 1 runs identical (docs/sound.md, "Against Mesen2").
+
 ## What no line proves
 Taken from the areas' documents and handoffs, state of 2026-12-24.
 - **A level played as a person would.** The rooms of `lockstep-rooms` are entered and played for about ten seconds each. Levels played from their start to their goal exist only as
@@ -196,9 +234,10 @@ Taken from the areas' documents and handoffs, state of 2026-12-24.
   reached some since; `build/play/INDEX.txt` lists what each one saw); 6342 of the 51918 instructions of the listing were never seen running. Their C, where it exists, is compared
   by invented calls at most, or only read. Each area's document lists its routines and instructions that no comparison ran.
 - **Routines that are not in C**, or that cannot be compared alone: those that wait for a frame, never return or throw away their return address (docs/frames.md, `tools/left.py`).
-- **The sound that comes out.** The sound CPU runs the original's program on LakeSnes. Against Mesen2 the chip's registers were equal in every sample taken and the sound memory
-  but for one byte at one moment; the echo buffer differs from frame 159 on (docs/sound.md, "Against Mesen2"), and the samples that leave the mixer were not compared with a
-  reference that is bit-equal. No line here compares sound output with the emulator. Nobody listened.
+- **The sound that comes out.** The sound CPU runs the original's program on LakeSnes. Since 2026-12-25 its memory, the chip's registers and the echo buffer are what Mesen2 has
+  in every video frame compared, and the lines `sound*` fail on a difference (docs/sound.md, "Against Mesen2"). Not compared: the samples that leave the mixer (the main and echo
+  volume applied, the mute bit): nothing here reads them from Mesen2, so they rest on the voices and the echo being equal and on LakeSnes's last two multiplications.
+  The driver in C (`spc`) is still beside the program, not in it. Nobody listened.
 - **Real hardware.** The reference is Mesen2. Where it is wrong, everything here is wrong with it.
 - **The window as a person meets it**: a real display, a real pad, real sound, an even pace. The tests of pace and sound without gaps failed at a load of 70 to 90 and passed at
   25; the time of a frame failed three times under load and is not proved (docs/frontend.md). A person has to try it.

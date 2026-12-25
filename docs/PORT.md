@@ -20,7 +20,7 @@ Commands of about a minute, each with `timeout`; longer work in independent piec
 No windows on the user's screen: SDL_VIDEODRIVER=offscreen, SDL_AUDIODRIVER=dummy.
 Stop your own processes by their number, never with pkill -f: other projects run programs of similar names.
 Names are unique over all of cfg/labels.d and cfg/ram.d; disasm.py refuses doubles.
-The sound chip (pc/3rd/lakesnes) stays as it is: its echo buffer differs from Mesen2, and ../dkc2 repairs it for all three projects.
+The sound chip (pc/3rd/lakesnes) was corrected here on 2026-12-25 (rate counter, the chip's 32 steps a sample): memory, registers and echo buffer are what Mesen2 has in every video frame compared (docs/sound.md, "Against Mesen2").
 Scratch: build/scratch/<area>/. Own build: `nice make -s -j2 pc PCB=build/<area> AREA=<area>`: your files from the tree, all others as last published (build/good). The first build compiles the translated code
 (2-4 minutes, `timeout 600`, in the background); after that a build takes seconds.
 Quicker: `mkdir -p build/<area> && cp -rp build/pc/obj build/pc/s build/<area>/` first, as long as the lead has built build/pc after the last `make disasm`: then only your files are compiled.

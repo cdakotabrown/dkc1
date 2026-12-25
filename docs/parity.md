@@ -86,27 +86,27 @@ For `candy` and `contestsave` the log compared last was the one without pictures
 ## Levels played from start to goal (2026-12-25)
 Recordings of buttons made by `tools/play.py` (docs/play.md has the table and the reasons for what is open), each played in Mesen2 with `--scenario play:<name>`:
 31 of the 33 levels (the mine cart's twice: by its short cut and by the whole ride; the four under water), the six bosses 224-229, the last fight (104), the game
-from power-on through nine levels with the boss 224 beaten and the walk to the next world, two players chosen by buttons (team, contest) as far as a level's goal,
-a game over, a ride on an animal, and five second ways: 49 recordings, 49 identical (all memory after every logic frame, beam, every pixel of a picture each 400
-logic frames). The same recordings with the readable C and without it (`tools/replaycheck.py --every 1`): 49 of 49 identical. Not finished: 48, 109, the walk through 47.
-With the readable C in place the program cannot be compared with Mesen2 directly (it refuses NATIVE with --parity; docs/play.md).
+from power-on through fifteen levels with the bosses 224 and 225 beaten and the walks to the next worlds, Funky's flight back to the first world, two players chosen
+by buttons (team, contest) as far as a level's goal, a takeover by the second player, the contest's second turn, a game over, a ride on an animal, and five second
+ways: 52 recordings, each identical in Mesen2 (all memory after every logic frame, beam, every pixel of a picture each 400 logic frames) and with the readable C
+(`tools/replaycheck.py --every 1`). The 49 of the night were compared with the program of 01:28, the three new ones and the longer `game` with that of 11:23.
+Not finished: 48, 109, the walk through 47. With the readable C in place the program cannot be compared with Mesen2 directly (it refuses NATIVE with --parity; docs/play.md).
 
 ## Not reached by anything
-Code log after `tools/cover.py --replays` with these 49 recordings in a cover build of 2026-12-25 02:54 (build/play-cover, the files published until then): 47266
-instructions seen; after the first round 46787; before the recordings (2026-12-24, 17:20) 45571 of the 51918 in src/.
-- States of a Kong, of the 19 that never ran: $16, $33, $34, $3C, $3D, $3E, $4A ran in recordings. Still not: 07 08 10 19 1C 21 2D 43 45 4B 53 56
-  (docs/play.md says for each what would lead there).
-- Object types, of the 17: $12, $53, $6B ran. Still not: 03 04 07 11 13 21 2D 33 3A 49 4E 59 5F 60: in no list of the 229 levels (tools/playmap.py; a type
-  that only code makes would not show there).
+Code log after `tools/cover.py --replays` with the 52 recordings in a cover build of 2026-12-25 13:03 (build/play-cover): 47381 instructions seen; with the 49 of the
+night 47266; after the first round 46787; before the recordings (2026-12-24, 17:20) 45571 of the 51918 in src/.
+- States of a Kong, of the 19 that never ran: $16, $33, $34, $3C, $3D, $3E, $4A, $53 ran in recordings. Still not: 07 08 10 19 1C 21 2D 43 45 4B 56
+  (docs/play.md says for each what would lead there, or why no play can).
+- Object types, of the 17: $12, $53, $6B ran. Still not: 03 04 07 11 13 21 2D 33 3A 49 4E 59 5F 60: in no list of the 229 levels; $07 and $4E are made by code
+  that never ran, for the others no maker was found (docs/play.md).
 - Screens: wrong console, wrong cartridge ($80EA43). The language only by force.
 - Levels: see above. Bonus rooms and the way back were played in levels 10, 23, 54, 65, 67 and 206; the mine cart's ride is `level46ride`.
-- Two players: a takeover by the second player and the second player's turn were not played by buttons (the scenarios `team` and `contest` with steps are in the table above).
-- The map: Funky's flight, a walk back to an earlier world.
+- Two players: a takeover under water.
 
 ## Sound CPU
 `room:22 --apu 60`, 41 samples: registers 41 identical; RAM outside the echo buffer 40; echo buffer 21 (from video frame 180 on: known, LakeSnes, being worked on elsewhere).
 Looked at byte by byte at video frames 180, 299, 300 and 301: the echo buffer is $DF00-$FEFF; outside it one byte differs in one of the four samples ($00BD at frame 300, equal again at 301), and of the registers only those the DSP writes itself (x8, x9: envelope and output).
-`water --apu 100`, 76 samples: registers 76, RAM outside the echo buffer 74, echo buffer 26. The sound is reported, it does not decide OK or FAIL.
+`water --apu 100`, 76 samples: registers 76, RAM outside the echo buffer 74, echo buffer 26. The sound is reported, it does not decide OK or FAIL. **Out of date since 2026-12-25:** the sound is identical in every video frame and a difference is a FAIL (docs/sound.md, "Against Mesen2").
 
 ## How bosses are beaten here
 `beat:n` does not play like a person: the step `stomp` writes the Kong's place above the boss, whenever the boss can be hurt ($109D clear), and keeps it protected between two falls ($16D5). Both sides get the same writes at the same frames.

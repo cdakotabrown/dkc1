@@ -1,6 +1,9 @@
--- The sound CPU's state, behind lockstep.lua (tools/pclockstep.py --apu N): every N video frames at line 0
+-- The sound CPU's state, behind lockstep.lua (tools/pclockstep.py --apu N): every N video frames, as it is when line 225 begins
 --   APU <frame> <hash of its RAM> <hash of the DSP registers> <hash of the echo buffer> <hash of the RAM that has never been echo buffer>
--- RAM without the I/O registers ($F0-$FF) and the echo buffer (counted apart: the DSP writes it), DSP registers without ENVX and OUTX.
+-- RAM without the I/O registers ($F0-$FF) and the echo buffer (counted apart: the DSP writes it), all 128 DSP registers.
+-- The moment: Mesen2 catches the sound CPU up to the CPU's clock when a port is touched, when line 225 begins, and once more when the instruction of that moment is over.
+-- "inputPolled" comes right behind the second of these three, the one at line 225: the sound CPU stands at the clock of the line's start, and pc/src/main.c shows its own at the same clock.
+-- The frame's number is the one that line 0 behind it has.
 -- APU_DUMP=n: "APUDUMP <hex of RAM and registers>" at that frame. pc/src/main.c prints the same.
 local A, D = emu.memType.spcRam, emu.memType.spcDspRegisters
 APU_DUMP = APU_DUMP or -1
@@ -26,6 +29,6 @@ emu.addEventCallback(function()
       if (i >= echo and i < stop) or (stop > 0x10000 and i < stop - 0x10000) then he = (he * 31 + v) & 0xFFFFFFFF else hr = (hr * 31 + v) & 0xFFFFFFFF end
     end
   end
-  for i = 0, 0x7F do if i & 15 ~= 8 and i & 15 ~= 9 then hd = (hd * 31 + emu.read(i, D, false)) & 0xFFFFFFFF end end
+  for i = 0, 0x7F do hd = (hd * 31 + emu.read(i, D, false)) & 0xFFFFFFFF end
   print(string.format("APU %d %08X %08X %08X %08X", f, hr, hd, he, hn))
-end, emu.eventType.startFrame)
+end, emu.eventType.inputPolled)

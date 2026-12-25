@@ -23,7 +23,7 @@ B, Y, SELECT, START, UP, DOWN, LEFT, RIGHT, A, X, L, R = 0x8000, 0x4000, 0x2000,
 LEVEL_FRAME, MAP_FRAME = 0x80A9, 0xE677          # $1C inside the wai (in tools/lua/steps.lua, one instruction earlier, a level still has $A98E there)
 # what an answer shows: (address, bytes)
 WATCH = [(0x1C, 2), (0x3E, 2), (0x51A, 2), (0x56F, 2), (0x575, 2), (0x579, 2), (0x512, 4), (0x1E2B, 2), (0xB1B, 4), (0xBC3, 4), (0xE8B, 4), (0xEF3, 4),
-         (0x102B, 4), (0x1633, 4), (0x16AD, 4), (0x16F5, 4), (0x583, 0xE6), (0x1E15, 2), (0x10D3, 4), (0x1503, 2), (0xD4F, 2), (0x1E11, 2), (0x1E0F, 2), (0x1539, 2), (0x0B25, 2)]
+         (0x102B, 4), (0x1633, 4), (0x16AD, 4), (0x16F5, 4), (0x583, 0xE6), (0x1E15, 2), (0x10D3, 4), (0x1503, 2), (0xD4F, 2), (0x1E11, 2), (0x1E0F, 2), (0x1539, 2), (0x0B25, 2), (0x1E1B, 2), (0x1E21, 2), (0x1E17, 2)]
 DEAD = {0x0B, 0x3B, 0x4B}                        # states of a Kong that end in a lost life
 AIR = {0x01, 0x0F, 0x15, 0x1A, 0x28, 0x2A, 0x07, 0x19, 0x2C, 0x40, 0x48, 0x03, 0x04, 0x0D, 0x0E, 0x09, 0x0A, 0x54, 0x39, 0x3A, 0x10}     # no place to go on from
 # the bosses: (word, value): the animation of the boss's object (type $70 in slot $0A, ObjAnimNumber $10D1) that begins when he is hit; on the ship (104) his
@@ -70,6 +70,11 @@ class Obs:
         # level 18, where the nearest places to the end were all in the fall into a pit)
         self.falls = self.state not in WATER and self.state not in ROPE and self.state not in (IN_BARREL, 0x2E) and 0x8000 <= self.vy < 0xFE00 and self.vy != 0xFD00       # $2E: in the mine cart, which runs downhill
         self.firm = self.state not in AIR and not self.falls
+        # $1E17 HitsInARow: enemies jumped on without touching the ground. Going up after such a bounce is a place to go on from, although in the air: a pit
+        # that is crossed on flying enemies (level 47, x $7684) cannot be crossed in one round
+        self.bounces = w(0x1E17)
+        if self.bounces and self.state in AIR and self.vy < 0x8000 and not self.dead: self.firm = True
+        self.fuel, self.lamp = w(0x1E1B), w(0x1E21)                     # Fuel of the platform in level 48 (drums of type $5C fill it; empty, it falls); LampTime
         if Obs.drum:                                                    # boss 227 is not hit himself: his ObjOwn6 ($14F9, slot $0A) counts the rounds, 1 to 5
             self.hits = w(0x1503) if w(0xD4F) == 0x70 else 9 if w(0x579) & 0x2000 else 0
 
@@ -100,13 +105,16 @@ class Game:
         return r
 
     # both answer with what the game shows then, and note in `pads` how long the buttons were really held: (pad 1, pad 2, logic frames)
+    swap = False                 # the search's pad goes to port 2 (two players: the second player plays)
     def run(self, n, p1=0, p2=0, pads=None):
+        if self.swap: p1, p2 = p2, p1
         o = Obs(self.say("R %d %X %X" % (n, p1, p2)))
         if pads is not None: pads.append((p1, p2, o.logic - self.logic))
         self.frames += o.logic - self.logic; self.logic = o.logic
         return o
 
     def load(self, k, n, p1=0, p2=0, pads=None):
+        if self.swap: p1, p2 = p2, p1
         o = Obs(self.say("L %d %d %X %X" % (k, n, p1, p2)))
         if pads is not None: pads.append((p1, p2, o.logic - self.kept[k]))
         self.frames += o.logic - self.kept[k]; self.logic = o.logic
@@ -117,6 +125,7 @@ class Game:
     def batch(self, load, o, steps, pads):
         """steps (frames, pad 1, pad 2, slot or -1) in one exchange, from the machine in slot `load` (-1: from here); o: what the game showed there.
         Answers [(Obs, slot, how many entries pads had then)] for the steps that ran, and whether it stopped early; the slots of steps that ran to their end hold the machine"""
+        if self.swap: steps = [(st[0], st[2], st[1], st[3]) for st in steps]
         self.p.stdin.write("B %d %d %d %s\n" % (load, o.lives, o.two, " ".join("%d %X %X %d" % st for st in steps))); self.p.stdin.flush()
         if load >= 0: self.logic = self.kept[load]
         got = []
@@ -193,7 +202,7 @@ class Search:
         self.cells, self.order, self.free, self.born = {}, [], list(range(a.slots - 1, 0, -1)), 0
         self.expansions = self.deaths = 0
         self.goals, self.level, self.lives, self.busy, self.wander, self.ways, self.water = {}, a.level, 0, None, False, {}, None
-        self.home, self.banned, self.steep = None, set(), {}
+        self.home, self.banned, self.steep, self.fuelled, self.lamps = None, set(), {}, False, False
         self.phase, self.best, self.best_at = False, None, time.time()
 
     # ---- the way in: as `room:n` of tools/pclockstep.py: Start again and again until the level's frames run, then until the picture is bright
@@ -237,8 +246,14 @@ class Search:
         waiting for a platform or a rope is a way of its own."""
         if self.level in BOSS or self.level == 227: return (o.room, o.x >> 6, o.y >> 6, o.hits, o.logic >> 7)
         if o.state == IN_BARREL: return o.cell() + ("barrel", (o.logic >> 3) & 63)      # in a barrel that shoots, when B is pressed is everything: each 8 frames a place
-        if self.phase and not self.wander: return o.cell() + ((o.logic >> 6) & 7,)
-        return o.cell()
+        more = ()
+        if o.bounces and o.state in AIR: more += ("bounce", o.bounces)
+        if self.a.state and self.a.near:             # the thing to get to moves (a barrel that is carried, thrown, rolls): where it is belongs to the place
+            more += tuple((o.w(0xB19 + k) >> 5, o.w(0x1029 + k)) for k in range(6, 0xA8, 2) if o.w(0xD45 + k) == self.a.near)[:2] + (o.carries,)
+        if self.fuelled: more += (o.fuel >> 12,)
+        if self.lamps: more += (o.lamp != 0,)
+        if self.phase and not (self.wander and self.water): return o.cell() + more + ((o.logic >> 6) & 7,)
+        return o.cell() + more
 
     def evict(self):                 # the machine of the cell that was tried most among the older ones is forgotten; the cell stays known
         live = [c for c in self.order[:-40] if c.slot is not None and c is not self.busy] or [c for c in self.order if c.slot is not None and c is not self.busy]
@@ -310,6 +325,7 @@ class Search:
     def far(self, o, wp=frozenset()):
         """how far it still is to the level's end: pixels, sideways plus up or down, to the thing of type $6A in the list of this room (tools/playmap.py);
         None when the room has none (bonus rooms)"""
+        if getattr(o, "doomed", False): return None
         if self.level == 104:
             # the king (slot $0C; c/enemies2_king.c): his stage $1539 is 3 or 4 while the crown is off and he can be hit, and he waits in 4 until he is: then the
             # places near him count (x $0B25). Otherwise his list goes on by itself, and the later place is the nearer one.
@@ -317,6 +333,13 @@ class Search:
             if o.w(0x1539) in (3, 4): return base - 800 + min(400, abs(o.x - o.w(0x0B25)))
             return base - min(390, o.logic >> 8)
         if self.level in BOSS or self.level == 227: return 1000 * (30 - o.hits) - (o.logic >> 7)
+        if self.a.state and self.a.near:
+            # a barrel (docs/things.md): state 2 flies or rolls, 1 and 6 held, 0 lies. State $19 of the Kong wants a landing on a steel one from above ($BFD053)
+            live = [(o.w(0xB19 + k), o.w(0xBC1 + k), o.w(0x1029 + k)) for k in range(6, 0xA8, 2) if o.w(0xD45 + k) == self.a.near]
+            if live: return min(abs(o.x - x) + abs(o.y - y) + (0 if st == 2 else 1000 if st in (1, 6) else 2000) for x, y, st in live)
+        if self.a.state and self.a.near and o.room not in self.goals:
+            at = [(x, y) for kind, x, y, word, f in playmap.entries(o.room) if f.get(0x0D45) == self.a.near]
+            self.goals[o.room] = at[0] if at else None; self.steep[o.room] = 1
         if o.room not in self.goals:
             parent = playmap.ROM[0x3CBACA + o.room]             # $BCBACA + n: the level a start belongs to (docs/levels.md)
             g = [] if o.room != self.level and parent != self.level else ([e for e in playmap.exits(o.room) if e[2] in (0x6A, 0x12)] or [e for e in playmap.exits(o.room) if e[2] == 0x6B])
@@ -327,7 +350,7 @@ class Search:
         if g is None: return None
         ways = self.passages(o.room)
         if ways: return self.water_far(o, g)
-        return abs(o.x - g[0]) + self.steep.get(o.room, 1) * abs(o.y - g[1])
+        return abs(o.x - g[0]) + self.steep.get(o.room, 1) * abs(o.y - g[1]) - (o.fuel >> 7 if self.fuelled else 0)       # a full tank ($A000) counts like 320 pixels
 
     def pick(self):
         """the place to go on from: mostly one of those nearest to the level's end, sometimes one of the newest, sometimes any; the more often tried, the less"""
@@ -452,6 +475,7 @@ class Search:
 
     def won(self, o):
         """on the map again, and the level counts as finished: its mark ($0583 + level, bit 0); after a boss (224-229) the island's map with the cursor on a world"""
+        if self.a.state: return o.inlevel and o.state == self.a.state           # --state: the play ends when the Kong is in this state
         if self.level == 104: return o.screen == CRANKY_FRAME
         if o.screen != MAP_FRAME or o.lives < self.lives: return False
         return 0xE6 <= o.room <= 0xED if self.level >= 224 else bool(o.mark(self.level) & 1)
@@ -465,6 +489,8 @@ class Search:
         self.nearest() is the place that got furthest)"""
         self.level, self.lives = level, o.lives
         self.home, self.banned = o.room, set()
+        kinds = {f.get(0x0D45) for kind, x, y, word, f in playmap.entries(level)} if level not in BOSS and level != 227 else set()
+        self.fuelled, self.lamps = 0x5C in kinds, 0x68 in kinds
         Obs.drum = level == 227
         self.phase, self.best, self.best_at = False, None, time.time()
         if level in BOSS: self.g.say("C %X %X" % BOSS[level])
@@ -483,6 +509,8 @@ class Search:
                     self.best, self.best_at = d, time.time()
                     self.wander = False
                     if self.phase: self.phase = False; print("on again (%d pixels): places count without the time" % d, flush=True)
+                elif not self.phase and time.time() - self.best_at > self.a.stale and self.doomed():
+                    self.best, self.best_at = None, time.time()
                 elif not self.phase and time.time() - self.best_at > self.a.stale:
                     self.wander = True          # the straight line to the end says little here (water; a climb that first leads away, level 109): mostly any place, or a new one
                     self.phase = True; self.best_at = time.time(); print("no way on for %d s at %s pixels: the time counts with the place" % (self.a.stale, self.best), flush=True)
@@ -504,6 +532,7 @@ class Search:
         if done:
             node, end = done
             want = "until :map 600; want %04X/01=01; say level %d finished" % (0x583 + a.level, a.level)
+            if a.state: want = "until %04X=%04X 30; say state %02X in level %d" % (0x1029 + end.k, a.state, a.state, a.level)
             if a.level == 104: want = "until :cranky 3000; say the last fight is won"
             if a.level >= 224: want = "until :map 600; want 003E>00E5&003E<00EE; say the boss of level %d is beaten" % a.level
             write_rec(os.path.join(OUT, name + ".rec"), a.level, node.way(), 300, want)
@@ -537,6 +566,7 @@ class Search:
         if a.two and not levels:
             # two players: Start until the choice of a file ($F848), Start, then on the choice of players ($E047) Up for the team ($42 = 1) or Down for the
             # contest ($42 = 2), Start (as the scenarios `team` and `contest` of cfg/scenarios.json do it with steps). Pad 2 is plugged in and not touched.
+            team = a.two in ("team", "takeover")
             def until(what, limit, pad=0):
                 nonlocal o, t
                 n = 0
@@ -546,15 +576,28 @@ class Search:
             until(lambda o: o.screen == 0xF848 and o.bright == 0x0F, 6000, START)
             o = g.run(70, 0, 0, pads); o = g.run(3, START, 0, pads)
             until(lambda o: o.screen == 0xE047 and o.bright == 0x0F, 3000)
-            o = g.run(20, 0, 0, pads); o = g.run(3, UP if a.two == "team" else DOWN, 0, pads); o = g.run(20, 0, 0, pads)
-            if o.w(0x116D) != (1 if a.two == "team" else 2): sys.exit("two players: the line of the choice is %d" % o.w(0x116D))
+            o = g.run(20, 0, 0, pads); o = g.run(3, UP if team else DOWN, 0, pads); o = g.run(20, 0, 0, pads)
+            if o.w(0x116D) != (1 if team else 2): sys.exit("two players: the line of the choice is %d" % o.w(0x116D))
             o = g.run(3, START, 0, pads)
             until(lambda o: o.screen == MAP_FRAME and o.bright == 0x0F, 3000)
-            if o.w(0x42) != (1 if a.two == "team" else 2): sys.exit("two players: $42 is %d on the map" % o.w(0x42))
+            if o.w(0x42) != (1 if team else 2): sys.exit("two players: $42 is %d on the map" % o.w(0x42))
             print("two players (%s): on the map at logic frame %d, $42 = %d, turn $44 = %d" % (a.two, o.logic, o.w(0x42), o.w(0x44)), flush=True)
         while not (o.screen == MAP_FRAME and o.bright == 0x0F):
             o = g.run(1, START if t % 8 < 3 else 0, 0, pads); t += 1
             if t > 6000: sys.exit("no map after 6000 logic frames")
+        if a.two == "turn" and not levels:
+            # the contest: the first player goes into the level the map offers and loses a life there (right, with jumps now and then); on the map the turn
+            # is the second player's ($44 = 1), and from there the search plays with pad 2
+            lives, n = o.lives, 0
+            while o.w(0x44) == 0 and n < 400:
+                if o.screen == MAP_FRAME and o.bright == 0x0F: o = g.run(3, A, 0, pads); o = g.run(27, 0, 0, pads)
+                elif o.inlevel: o = g.run(self.rng.randint(5, 40), RIGHT | Y | (B if self.rng.random() < 0.3 else 0), 0, pads)
+                else: o = g.run(20, 0, 0, pads)
+                n += 1
+            o = self.settle(o, pads)
+            if o.w(0x44) != 1 or o.screen != MAP_FRAME: sys.exit("contest: the turn did not change: $44 = %d, screen %04X, %s" % (o.w(0x44), o.screen, o))
+            print("contest: the first player lost a life (lives $0575 = %d); the turn is the second player's ($44 = %d): %s" % (o.lives, o.w(0x44), o), flush=True)
+            g.swap = True
         node = Node(None, pads)
         seen, edges, moves = {}, {}, 0
         while time.time() - start < a.seconds:
@@ -564,12 +607,35 @@ class Search:
             # where to: A on a level that is not finished, or on a world of the island's map; from a house (places $EE-$FF: A leads into it) or a finished level the
             # cursor is moved, first in directions not tried from here, then to the place it has been on least. $7EF9FC + place: the level a place loads (docs/parity.md)
             here = o.m[0x1F9FC + place] if place < 0xE6 else 0
-            if place >= 0xEE or (place < 0xE6 and (o.mark(here) & 1 or here in levels or o.mark(place) & 1 or place in levels)):      # a place's number is its level's (seen: $16, $BF)
+            if a.funky and 0xF4 <= place <= 0xF9:
+                # Funky's house: A leads to his screen ($1C = $F592), B there into his barrel ($057D = 2) and to the island's map; there another world is
+                # chosen with the pad and A leads to its map (docs/screens.md)
+                pads, t = [], 0
+                while o.screen == MAP_FRAME and t < 900: o = g.run(3, A, 0, pads); o = g.run(27, 0, 0, pads); t += 30
+                print("A on place %02X: screen %04X" % (place, o.screen), flush=True)
+                while not (o.screen == MAP_FRAME and 0xE6 <= o.room <= 0xED and o.bright == 0x0F) and t < 9000: o = g.run(3, B, 0, pads); o = g.run(27, 0, 0, pads); t += 30
+                if o.screen != MAP_FRAME: print("Funky: no island after B: screen %04X" % o.screen); break
+                o = g.run(60, 0, 0, pads)
+                island = o.room
+                print("Funky's barrel: on the island at place %02X, $057D = %04X" % (island, o.w(0x57D)), flush=True)
+                for d in (LEFT, DOWN, UP, RIGHT) * 3:
+                    o = g.run(3, d, 0, pads); o = g.run(60, 0, 0, pads)
+                    if o.room != island: break
+                other, t = o.room, 0
+                while o.screen == MAP_FRAME and o.room == other and t < 900: o = g.run(3, A, 0, pads); o = g.run(27, 0, 0, pads); t += 30
+                o = self.settle(o, pads); o = g.run(120, 0, 0, pads)
+                print("flown from world place %02X to %02X; A there: place %02X, $057D = %04X, %s" % (island, other, o.room, o.w(0x57D), o), flush=True)
+                node = Node(node, pads)
+                write_rec(path, -1, node.way(), 300, "until :map 600; say Funky's flight from world %02X to %02X" % (island, other), 1)
+                break
+            if a.funky or place >= 0xEE or (place < 0xE6 and (o.mark(here) & 1 or here in levels or o.mark(place) & 1 or place in levels)):      # a place's number is its level's (seen: $16, $BF)
+                if not seen.get(place): o = g.run(240, 0, 0, pads)       # after a level the map takes no direction for a while (seen after level 49: 60 frames were too few)
                 seen[place] = seen.get(place, 0) + 1
                 dirs = sorted((RIGHT, UP, DOWN, LEFT), key=lambda d: (edges.get((place, d), -1) == place, seen.get(edges.get((place, d), -1), 0)))
+                if a.funky: print("map: place %02X, known ways %s" % (place, " ".join("%s>%02X" % ({RIGHT: "R", UP: "U", DOWN: "D", LEFT: "L"}[d], edges[(place, d)]) for d in (RIGHT, UP, DOWN, LEFT) if (place, d) in edges)), flush=True)
                 moved = False
                 for d in dirs:
-                    o = g.run(3, d, 0, pads); o = g.run(50, 0, 0, pads)
+                    o = g.run(3, d, 0, pads); o = g.run(110, 0, 0, pads)        # 110: a way that leads to the neighbouring map takes that long
                     o = self.settle(o, pads)
                     edges[(place, d)] = o.room
                     if o.screen != MAP_FRAME: break
@@ -594,6 +660,22 @@ class Search:
             self.clear()
             root = Node(node, pads)
             before = sum(w[2] for w in root.way())
+            if a.two == "takeover" and not g.swap:
+                # two players as a team: the first player's Kong is hit; the other Kong comes (states $0E, $0A) and waits, blinking, for the second player
+                # (state $53, $BF8EEC; $56 under water); pad 2 presses B, and from there the search plays with pad 2
+                a.state, a.lose = 0x53, True
+                done = self.solve(root, o, level, 600, guide)
+                a.state = 0
+                if not done: print("no takeover: state $53 was not reached in 600 s: %s" % self.nearest().obs, flush=True); break
+                node, o = done
+                print("takeover: %s" % o, flush=True)
+                pads, n = [], 0
+                o = g.run(40, 0, 0, pads)
+                while o.state in (0x53, 0x56) and n < 60: o = g.run(3, 0, B, pads); o = g.run(5, 0, 0, pads); n += 1
+                print("the second player has pressed B: %s" % o, flush=True)
+                if o.state in (0x53, 0x56): break
+                g.swap = True
+                self.clear(); root = Node(node, pads); guide = None
             done = self.solve(root, o, level, a.seconds - (time.time() - start), guide)
             if not done:
                 far = self.nearest()
@@ -624,6 +706,19 @@ class Search:
             for y in range(y1, y0 - 1, -1):
                 out.append("".join("G" if g and (x, y) == (g[0] >> 5, g[1] >> 5) else "@" if (room, x, y) == far.key[:3] else "#" if (x, y) in pts else "." for x in range(x0, x1 + 1)))
         open(path, "w").write("\n".join(out) + "\n")
+
+    def doomed(self):
+        """the 20 places nearest to the end, each left alone for 60 frames: one from which the Kong falls or dies without a button is the beginning of a fall
+        (walking off an edge keeps state 0 and a speed near the ground's), not a place to go on from. True if any was such a one"""
+        known = sorted((c for c in self.order if c.slot is not None and c is not self.busy and self.far(c.obs) is not None), key=lambda c: self.far(c.obs, c.node.wp))[:20]
+        n = 0
+        for c in known:
+            if c.obs.state in WATER or c.obs.state in ROPE or c.obs.state in (IN_BARREL, 0x2E) or getattr(c.obs, "tested", False): continue
+            c.obs.tested = True
+            o = self.g.load(c.slot, 60)
+            if o.dead or o.lives < c.obs.lives or 0x60 < ((c.obs.y - o.y) & 0xFFFF) < 0x8000 and o.room == c.obs.room: c.obs.doomed = True; n += 1
+        if n: print("%d of the nearest places were the beginning of a fall: not counted any more" % n, flush=True)
+        return n > 0
 
     def nearest(self):
         known = [c for c in self.order if self.far(c.obs) is not None]
@@ -690,7 +785,10 @@ def main():
     ap.add_argument("--stale", type=float, default=60, help="seconds without getting nearer to the end after which the time becomes part of a place")
     ap.add_argument("--game", action="store_true", help="the whole game from power-on, level after level as the map offers them: build/play/<name or game>.rec")
     ap.add_argument("--fresh", action="store_true", help="do not go on from build/play/<name>.part.rec")
-    ap.add_argument("--two", default="", choices=["", "team", "contest"], help="with --game: two players, chosen in the menu by buttons; ends after the first level's goal (name: team or contest)")
+    ap.add_argument("--two", default="", choices=["", "team", "contest", "takeover", "turn"], help="with --game: two players, chosen in the menu by buttons; ends after the first level's goal (name: team or contest)")
+    ap.add_argument("--state", type=lambda v: int(v, 16), default=0, help="hex: the play ends when the Kong is in this state (name it with --name)")
+    ap.add_argument("--near", type=lambda v: int(v, 16), default=0, help="with --state, hex: go towards the first thing of this type in the level's list")
+    ap.add_argument("--funky", action="store_true", help="with --game: no level is entered; the cursor walks the map to Funky's house, flies to another world, and the recording ends there")
     ap.add_argument("--nowarp", action="store_true", help="a hidden short cut inside the level is not taken")
     ap.add_argument("--lose", action="store_true", help="a Kong may be lost on the way")
     ap.add_argument("--exe", default=os.path.join(ROOT, "build/play/dkc1_headless"))
@@ -703,8 +801,10 @@ def main():
     if a.check: sys.exit(check(a))
     if a.shot: sys.exit(shot(a))
     if a.where: sys.exit(where(a))
+    if a.state and a.near: WATCH.extend([(0xB19 + 6, 0xA2), (0xBC1 + 6, 0xA2), (0xD45 + 6, 0xA2), (0x1029 + 6, 0xA2)])
     if a.game:
         a.level = -1; WATCH.append((0x1F9FC, 0x100))
+        WATCH.append((0x57D, 2))
         if a.two: WATCH.extend([(0x116D, 2), (0x42, 2), (0x44, 2)]); a.name = a.name or a.two
         sys.exit(Search(a).game())
     bad = 0

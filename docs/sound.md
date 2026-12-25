@@ -450,18 +450,58 @@ Not tested: a message that arrives in the middle of a round (the ports stay as t
 `tools/spcdis.py --check`: 0 findings; each of 7 spoiled lines of cfg/spc.d/ gives one. `tools/spcsong.py`: 216 channels and 119 effects, 0 faults.
 
 ## Against Mesen2
-The sound CPU of the program (the original's code on LakeSnes), 2026-12-24, with `tools/pclockstep.py --apu n` and, byte by byte, `tools/spcdiff.py`:
+The sound CPU of the program (the original's code on LakeSnes, pc/3rd/lakesnes, driven by pc/src/apu_glue.c) with `tools/pclockstep.py --apu n`: every n video frames, when
+line 225 begins, a fingerprint of the 64 KiB of sound memory without the ports $F0-$FF and without the echo buffer, of all 128 registers of the sound chip, and of the echo buffer
+(which the chip writes by itself). Since 2026-12-25 a difference is a FAIL of the run, as is a run without a sample. Byte by byte: `tools/spcdiff.py`.
 
-| run | samples | chip's registers equal | memory without the echo buffer equal | echo buffer equal |
-|---|---|---|---|---|
-| attract, every video frame from 1 to 1200 | 1200 | 1200 | 1198 | 669 |
-| room:22, every 20 | 123 | 123 | 122 | 67 |
-| world, every 25 | 72 | 72 | 71 | 36 |
-| room:1 / 46 / 65, every 25 | 94 each | 94 | 93 | 35 / 37 / 35 |
+State of 2026-12-25, every video frame (`--apu 1`), all samples identical in all three:
 
-The two in attract are one byte each: frame 270 `StepsLow` of channel 2 (Mesen2 1, program 2), frame 300 `VibratoWait` of channel 1 (0 and 1); the byte is right again in the next frame. The runs with rooms and maps differ in frame 300 only,
-which is the same moment. Both times Mesen2 has already carried out a `dec` that the program is about to: the sample falls into that instruction, probably, and the program stands a cycle or so behind there. Nothing drifts.
-The echo buffer differs from frame 159 on: known (LakeSnes, worked on in ../dkc2). The songs of the levels were compared only as far as these runs play them (about 10 seconds).
+| run | video frames compared | of them identical in memory, registers and echo buffer |
+|---|---|---|
+| attract (logos, title, attract mode) | 3999 | 3999 |
+| start, world (choice of game and players, the map) | 1442, 1822 | all |
+| cranky | 5840 | 5840 |
+| water (the water level, back to the title) | 7645 | 7645 |
+| beat:224, beatlast (two bosses beaten) | 3321, 10399 | all |
+| ending | 21569 | 21569 |
+| one room for each of the 17 songs that a level's routine names (8, 1, 10, 34, 39, 36, 53, 64, 43, 98, 101, 94, 2, 84, 33, 92, 104), about ten seconds of each | 41482 | 41482 |
+| room:22 | 2462 | 2462 |
+| play:level1 (level 1 from its start to the goal and on to the map, with song $1A) | 5309 | 5309 |
+
+These are the lines `sound`, `sound-screens`, `sound-rooms` and `sound-play` of `tools/test.py`. Also every seventh frame of candy, funky, gameover, bonus, pause, rooms 1 and 104: identical.
+
+### What was wrong until 2026-12-24, and why
+Then: registers equal (without ENVX and OUTX, which were left out), memory equal but for one byte in one frame of some hundred, echo buffer different from video frame 159 on.
+Three causes, each shown by putting it back in a copy (`build/sound2/f1`, `f5`, `f3`):
+1. **The chip's rate counter.** Envelopes and noise step when a counter that runs down once a sample is a multiple of their rate. The hardware's counter has 30720 states; LakeSnes
+   went from 0 to 30720, 30721 states, so every envelope came a sample later with each second that passed. With only this put back: room 22, 82 samples, registers 53 and echo
+   buffer 54 equal (attract, 1200 samples: registers 482 and echo buffer 531 different).
+2. **A sample at once.** LakeSnes computed a whole sample in the first of its 32 cycles of the sound CPU. The hardware spreads it over 32 steps: a voice passes nine stages, three
+   voices are under way at a time; KON and KOFF are taken in step 30 of every second sample and seen by a voice in its next sample; the echo buffer is read in steps 22 and 23 and
+   written in 29 and 30; ENVX, OUTX and ENDX are written voice by voice (pc/3rd/lakesnes/dsp.c has the table). The first differing bytes, video frame 159 of the attract mode, were
+   the first echo of the first note: $F1AC-$F1AF, the program's voice had begun one sample early (the same numbers 4 bytes further on in Mesen2), since LakeSnes looked at the KON
+   register itself in the sample in which it was written. With the counter right and this left as it was: attract, 1200 samples, registers 453 and echo buffer 531 different.
+   The chip now starts with step 0 at the sound CPU's first cycle; of the 32 x 2 possible starts only this one gives Mesen2's bytes (steps 30, 31, 1, 2 and the other half of the
+   KON samples tried, looked at at line 0, where the right one had 8: 477 to 531 of 1200 different).
+3. **The moment of the look.** Mesen2 catches its sound CPU up when a port is touched, when line 225 begins (to the clock of the line's start, in the middle of the CPU's
+   instruction), and once more when that instruction is over. The comparison looked at line 0: there Mesen2's stood at the end of that instruction, the program's at the end of the
+   CPU's cycle that crossed into line 225. The single bytes ($003E in frame 270, $00BD in frame 300 of the attract mode: a `dec` that one side had carried out and the other had not)
+   were that, and so were 8 frames of 1200 in the echo buffer once 1 and 2 were mended. Now both sides are looked at right behind the catch-up of line 225 (Mesen2: the event
+   `inputPolled`; the program: `frontend_vblank`, with the sound CPU caught up to the line's start and not to the cycle's end: with the cycle's end 10 of 1200 frames differ).
+   Nothing in the game depended on this: it was the measurement.
+ENVX and OUTX, the two registers a voice writes by itself, are compared since: they were different only through 1 and 2.
+
+Not compared with Mesen2: the two numbers a sample that leave the chip (voices and echo with the main and the echo volume, the mute bit): nothing here reads them from Mesen2.
+BRR blocks with a shift of 13 to 15: LakeSnes's code for them is as it was; none of the 70 samples of the game has one (shifts 0 to 12 in 8191 blocks).
+A saved state keeps the chip's new fields: `STATE_TEST=500,200 APU_LOG=1` on the attract mode gives the same 200 fingerprints after the load as before it. States saved before
+this change are refused as damaged (the sound part has another size); `VERSION` in pc/src/savestate.c is the front end's to raise.
+
+### Song $1A
+The tune of a level finished for the first time is asked for by `$80E269` only when a level is left for the map for the first time (docs/assets.md); the rooms and screens never get
+there. `tools/spcmem.py` plays the recording `build/play/level1.rec`, looks into the sound memory every 60 video frames (`APU_DUMP=a,b,...` works with `REC=`) and compares, in the
+last look in which the song's block lies at its address: `song $1A in the sound memory (recording level1, video frame 5400, 94 looks): 44520 bytes of the song, the effects and
+the samples compared, 0 differ`. Against Mesen2 the same play: the row `play:level1` above. A byte of the block spoiled in a copy (`build/sound2/f4`): the block is no longer
+found, exit code 1.
 
 ## Open
 - What songs and effects sound like and are called; nobody listened. Effects without a caller.

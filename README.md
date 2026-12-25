@@ -16,22 +16,41 @@ Donkey Kong Country is a trademark of Nintendo.
 ## State
 - The ROM is rebuilt byte for byte (`make`).
 - All eleven areas of the game's code are in readable C (1464 routines); the sound CPU's program is in C beside the original.
-- The PC program is identical with Mesen2, all memory and beam position, in all 229 rooms and in levels played from start to goal.
-- Open: small differences in the sound's echo and samples, three levels not played through by the tests, packages for
-  Linux, Windows and macOS. The program has been tested by tools, not yet much by people.
+- The PC program is identical with Mesen2, all memory and beam position, in all 229 rooms and in levels played from start to goal;
+  the sound CPU's memory, the sound chip's registers and the echo buffer are identical in every video frame compared.
+- Open: three levels are not played through by the tests, macOS is untested, and the program has been tested by tools,
+  not yet much by people.
 
 ## What you need
 - Your own ROM: Donkey Kong Country, USA, Rev 2 (version 1.2). Its SHA-1 is in `baserom/game.sha1`.
-- Linux, or Windows with WSL. `git`, `gcc`, `make`, `python3` with `venv`, `curl`; SDL2 (`libsdl2-dev`) for the window.
+- To play: `git`, `python3`, a C compiler (`gcc` or `clang`), `make`, and SDL2 with its headers (`libsdl2-dev`) for the window.
+- To rebuild the ROM and to run the checks as well: Linux, or Windows with WSL; `python3` with `venv`, `curl`.
 
 ## Build
+The program, from a fresh clone and your ROM, in one command:
+```
+packaging/build.sh <your ROM>      # checks the ROM, translates its code to C, compiles: build/pc/dkc1
+build/pc/dkc1 baserom/game.sfc     # the ROM once; the program keeps a copy in your folder
+```
+| system | needs | state |
+|---|---|---|
+| Linux, WSL | `gcc` or `clang`, `make`, `python3`, `libsdl2-dev` | tested |
+| Windows | on Linux or WSL: `packaging/build.sh --windows <your ROM>` with `gcc-mingw-w64-x86-64` makes `build/win/dkc1.exe` (SDL2 is fetched and linked in) | built and run on Windows 11 by the tests, without a display |
+| Windows, MSYS2 | in the MINGW64 shell, with `git make python mingw-w64-x86_64-gcc mingw-w64-x86_64-SDL2`: `packaging/build.sh <your ROM>` | untested |
+| macOS | Xcode's command line tools, `brew install sdl2`, then as on Linux | untested |
+
+Neither the assembler nor the emulator is needed for that. They are for the rest:
 ```
 cp <your ROM> baserom/game.sfc
 tools/setup.sh         # builds the assembler (cc65) and the emulator (Mesen2) inside the project
 make                   # makes the disassembly from your ROM, assembles it, compares: "OK: build/game.sfc matches"
 make pc window         # the PC program: build/pc/dkc1 (window), build/pc/dkc1_headless
-build/pc/dkc1 baserom/game.sfc
 ```
+
+## Packages
+There are none: a built program contains the game's code, translated from your ROM, so it is
+yours to play and not ours to pass on. What is passed on is this source; the program is made on your computer by the command above.
+What a built program holds, what must never be in an archive, and how each system was tested: [docs/packages.md](docs/packages.md).
 
 ## Tests
 ```
@@ -49,6 +68,7 @@ The checks that compare with the emulator need recordings that are made on your 
 | `cfg/` | names of code and memory, entry points, tables, the map of code and data (addresses only) |
 | `tools/` | disassembler, translator, the checks |
 | `docs/` | how each part of the game works; [docs/PORT.md](docs/PORT.md) is the overview |
+| `packaging/` | the player's build command, the Windows build, checks that nothing of the ROM is in a file |
 | `licences/` | code by others that is used here |
 
 ## Licence

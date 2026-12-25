@@ -1,21 +1,21 @@
 # What was compared
 Made by `tools/left.py --coverage`, never by hand. The kinds are explained at the top of the tool and in docs/frames.md.
 
-Compared: 46885 of 51918 decoded instructions, 90.3 %, on 2026-12-25 (the newest cover file), with `tools/ccheck.py <area> --cover FILE` (bit 8: ran on the original's side of a call that was compared).
-Cover files: build/check/acc/cover_e1.bin, build/check/acc/cover_fr.bin, build/check/acc/cover_gr.bin, build/check/acc/cover_ld.bin, build/check/acc/cover_ldD.bin, build/check/acc/cover_ldE.bin, build/check/acc/cover_ldF.bin, build/check/acc/cover_lr.bin, build/check/acc/cover_pl.bin, build/check/acc/cover_sc.bin, build/frames/cover_final.bin, build/frames/cover_trec1.bin, build/frames/cover_trec2.bin, build/frames/cover_trec3.bin, build/frames/cover_all.bin, build/frames/cover_forced.bin.
+Compared: 50646 of 51936 decoded instructions, 97.5 %, on 2026-12-25 (the newest cover file), with `tools/ccheck.py <area> --cover FILE` (bit 8: ran on the original's side of a call that was compared).
+Cover files: build/check/acc/cover_e1.bin, build/check/acc/cover_fr.bin, build/check/acc/cover_gr.bin, build/check/acc/cover_ld.bin, build/check/acc/cover_ldD.bin, build/check/acc/cover_ldE.bin, build/check/acc/cover_ldF.bin, build/check/acc/cover_lr.bin, build/check/acc/cover_pl.bin, build/check/acc/cover_sc.bin, build/frames/cover_final.bin, build/frames/cover_trec1.bin, build/frames/cover_trec2.bin, build/frames/cover_trec3.bin, build/frames/cover_all.bin, build/frames/cover_forced.bin, build/objects/cover.bin, build/objects/cover2.bin, build/objects/cover3.bin, build/enemies2/cover_o25.bin, build/enemies2/cover3_o26.bin, build/enemies2/mine.bin, build/enemies2/aim.bin, build/enemies2/covc.bin, build/scratch/things/cover_j.bin, build/scratch/things/cover_a.bin, build/scratch/things/cover_b.bin, build/scratch/things/cover_t.bin, build/scratch/things/cover_u.bin, build/scratch/things/cover_v.bin, build/scratch/things/cover_m.bin.
 
 | area | instructions | in a NATIVE routine and compared | in a NATIVE routine, never compared | compared as part of a caller | held by a comment only | in a file's range only | in no C |
 |---|---|---|---|---|---|---|---|
 | kernel | 562 | 546 | 6 | 10 | 0 | 0 | 0 |
 | levelrun | 4774 | 4662 | 58 | 54 | 0 | 0 | 0 |
 | screens | 6083 | 5611 | 162 | 299 | 11 | 0 | 0 |
-| ground | 7430 | 4391 | 32 | 2982 | 7 | 18 | 0 |
+| ground | 7430 | 4391 | 32 | 2986 | 3 | 18 | 0 |
 | loader | 5222 | 2242 | 10 | 2297 | 5 | 668 | 0 |
-| enemies1 | 5276 | 3731 | 22 | 1433 | 0 | 59 | 31 |
-| enemies2 | 5486 | 1977 | 462 | 2021 | 19 | 0 | 1007 |
-| objects | 5405 | 3818 | 685 | 757 | 0 | 0 | 145 |
-| player | 6272 | 5676 | 355 | 230 | 0 | 10 | 1 |
-| things | 5408 | 1446 | 254 | 2702 | 449 | 0 | 557 |
+| enemies1 | 5276 | 3745 | 8 | 1492 | 0 | 21 | 10 |
+| enemies2 | 5504 | 2439 | 0 | 3033 | 0 | 0 | 32 |
+| objects | 5405 | 4482 | 21 | 877 | 0 | 0 | 25 |
+| player | 6272 | 5853 | 178 | 234 | 0 | 7 | 0 |
+| things | 5408 | 1698 | 2 | 3695 | 10 | 0 | 3 |
 
 ## Functions
 Each routine with a NATIVE line: how many of its instructions a compared call has run.
@@ -366,13 +366,13 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | set_up_new | $B58052 | 8/8 | tools/ccheck.py, c/objects_make.c |
 | run_object_script | $B5806E | 16/16 | tools/ccheck.py, c/objects_make.c |
 | take_palette_of_slot_4 | $B58401 | 12/12 | tools/ccheck.py, c/objects_make.c |
-| set_light_switch_near | $B5841F | 0/2 | tools/ccheck.py, c/objects_make.c |
-| take_palette_by_level_1 | $B58436 | 0/24 | tools/ccheck.py, c/objects_make.c |
+| set_light_switch_near | $B5841F | 2/2 | tools/ccheck.py, c/objects_make.c |
+| take_palette_by_level_1 | $B58436 | 24/24 | tools/ccheck.py, c/objects_make.c |
 | take_palette | $B58461 | 7/7 | tools/ccheck.py, c/objects_make.c |
-| take_palette_by_level_2 | $B58474 | 0/13 | tools/ccheck.py, c/objects_make.c |
-| take_palette_by_level_3 | $B58494 | 11/13 | tools/ccheck.py, c/objects_make.c |
+| take_palette_by_level_2 | $B58474 | 13/13 | tools/ccheck.py, c/objects_make.c |
+| take_palette_by_level_3 | $B58494 | 13/13 | tools/ccheck.py, c/objects_make.c |
 | fly_in | $B584B4 | 26/26 | tools/ccheck.py, c/objects_make.c |
-| look_as_the_level_1 | $B584F5 | 21/29 | tools/ccheck.py, c/objects_make.c |
+| look_as_the_level_1 | $B584F5 | 29/29 | tools/ccheck.py, c/objects_make.c |
 | look_as_the_level_2 | $B5854C | 11/11 | tools/ccheck.py, c/objects_make.c |
 | on_slanted_rope | $B68000 | 93/93 | tools/ccheck.py, c/enemies1_thing.c |
 | sixteenths | $B682B5 | 4/4 | tools/ccheck.py, c/enemies1_thing.c |
@@ -444,7 +444,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | place_spark | $B6A5AA | 44/44 | tools/ccheck.py, c/enemies1_cart.c |
 | type_52 | $B6A653 | 8/8 | tools/ccheck.py, c/enemies1_cart.c |
 | make_stranger | $B6A66C | 23/23 | tools/ccheck.py, c/enemies1_cart.c |
-| breaks_cart | $B6A6A1 | 5/16 | tools/ccheck.py, c/enemies1_cart.c |
+| breaks_cart | $B6A6A1 | 16/16 | tools/ccheck.py, c/enemies1_cart.c |
 | may_get_in | $B6A6E5 | 13/13 | tools/ccheck.py, c/enemies1_cart.c |
 | type_34 | $B6A702 | 5/5 | tools/ccheck.py, c/enemies1_shown.c |
 | show_lives | $B6A816 | 25/25 | tools/ccheck.py, c/enemies1_shown.c |
@@ -472,7 +472,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | stand_and_carry | $B6AF8B | 12/12 | tools/ccheck.py, c/enemies1_fly.c |
 | burn_fuel | $B6AFB6 | 65/70 | tools/ccheck.py, c/enemies1_fly.c |
 | colour_of_lights | $B6B04F | 12/12 | tools/ccheck.py, c/enemies1_fly.c |
-| type_5c | $B6B06E | 15/18 | tools/ccheck.py, c/enemies1_fly.c |
+| type_5c | $B6B06E | 18/18 | tools/ccheck.py, c/enemies1_fly.c |
 | type_59 | $B6B0A1 | 3/3 | tools/ccheck.py, c/enemies1_fly.c |
 | queue_palettes | $B6B0AC | 34/34 | tools/ccheck.py, c/enemies1_colour.c |
 | let_palettes_go | $B6B0EA | 12/12 | tools/ccheck.py, c/enemies1_colour.c |
@@ -507,30 +507,30 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | type_68 | $B6C263 | 6/6 | tools/ccheck.py, c/enemies2_walk.c |
 | type_25 | $B6C2C9 | 6/6 | tools/ccheck.py, c/enemies2_walk.c |
 | type_28 | $B6C304 | 6/6 | tools/ccheck.py, c/enemies2_walk.c |
-| drum_is_hit | $B6C391 | 6/22 | tools/ccheck.py, c/enemies2_walk.c |
+| drum_is_hit | $B6C391 | 22/22 | tools/ccheck.py, c/enemies2_walk.c |
 | step_flame_list | $B6C3C5 | 24/24 | tools/ccheck.py, c/enemies2_help.c |
-| type_6b | $B6C3F1 | 23/27 | tools/ccheck.py, c/enemies2_ways.c |
+| type_6b | $B6C3F1 | 27/27 | tools/ccheck.py, c/enemies2_ways.c |
 | swim_out | $B6C438 | 12/12 | tools/ccheck.py, c/enemies2_ways.c |
-| type_6a | $B6C455 | 58/59 | tools/ccheck.py, c/enemies2_ways.c |
+| type_6a | $B6C455 | 59/59 | tools/ccheck.py, c/enemies2_ways.c |
 | walk_out | $B6C4E2 | 12/12 | tools/ccheck.py, c/enemies2_ways.c |
 | type_14 | $B6C4FF | 6/6 | tools/ccheck.py, c/enemies2_ways.c |
 | set_ways | $B6C5A3 | 9/9 | tools/ccheck.py, c/enemies2_ways.c |
 | walks_away | $B6C644 | 15/15 | tools/ccheck.py, c/enemies2_ways.c |
 | break_wall | $B6C691 | 15/15 | tools/ccheck.py, c/enemies2_ways.c |
 | type_6c | $B6C718 | 5/5 | tools/ccheck.py, c/enemies2_bonus.c |
-| place_in_row | $B6C87B | 0/42 | tools/ccheck.py, c/enemies2_bonus.c |
+| place_in_row | $B6C87B | 42/42 | tools/ccheck.py, c/enemies2_bonus.c |
 | make_card | $B6C93B | 35/35 | tools/ccheck.py, c/enemies2_bonus.c |
 | let_palette_go | $B6CA65 | 11/11 | tools/ccheck.py, c/enemies2_bonus.c |
 | help_single_kong | $B6CA79 | 14/14 | tools/ccheck.py, c/enemies2_bonus.c |
-| compare_with_last | $B6CAF8 | 4/10 | tools/ccheck.py, c/enemies2_bonus.c |
-| compare_with_place | $B6CB42 | 6/13 | tools/ccheck.py, c/enemies2_bonus.c |
-| game_won | $B6CCF6 | 30/54 | tools/ccheck.py, c/enemies2_bonus.c |
-| remove_member | $B6CD81 | 10/12 | tools/ccheck.py, c/enemies2_bonus.c |
-| make_real_prize | $B6CD99 | 0/11 | tools/ccheck.py, c/enemies2_bonus.c |
-| game_lost | $B6CDB5 | 0/14 | tools/ccheck.py, c/enemies2_bonus.c |
-| smoke_member | $B6CDDC | 0/14 | tools/ccheck.py, c/enemies2_bonus.c |
-| smoke_alone | $B6CE31 | 0/8 | tools/ccheck.py, c/enemies2_bonus.c |
-| give_prize | $B6D00E | 0/27 | tools/ccheck.py, c/enemies2_bonus.c |
+| compare_with_last | $B6CAF8 | 10/10 | tools/ccheck.py, c/enemies2_bonus.c |
+| compare_with_place | $B6CB42 | 13/13 | tools/ccheck.py, c/enemies2_bonus.c |
+| game_won | $B6CCF6 | 54/54 | tools/ccheck.py, c/enemies2_bonus.c |
+| remove_member | $B6CD81 | 12/12 | tools/ccheck.py, c/enemies2_bonus.c |
+| make_real_prize | $B6CD99 | 11/11 | tools/ccheck.py, c/enemies2_bonus.c |
+| game_lost | $B6CDB5 | 14/14 | tools/ccheck.py, c/enemies2_bonus.c |
+| smoke_member | $B6CDDC | 14/14 | tools/ccheck.py, c/enemies2_bonus.c |
+| smoke_alone | $B6CE31 | 8/8 | tools/ccheck.py, c/enemies2_bonus.c |
+| give_prize | $B6D00E | 27/27 | tools/ccheck.py, c/enemies2_bonus.c |
 | is_gone | $B6D0F9 | 8/8 | tools/ccheck.py, c/enemies2_bonus.c |
 | show_arrival | $B6D107 | 11/11 | tools/ccheck.py, c/enemies2_bonus.c |
 | darken | $B6D210 | 13/13 | tools/ccheck.py, c/enemies2_bonus.c |
@@ -539,21 +539,21 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | make_member_1 | $B6D26B | 9/9 | tools/ccheck.py, c/enemies2_bonus.c |
 | make_member_2 | $B6D27E | 9/9 | tools/ccheck.py, c/enemies2_bonus.c |
 | make_member_3 | $B6D291 | 9/9 | tools/ccheck.py, c/enemies2_bonus.c |
-| make_member_4 | $B6D2A4 | 0/9 | tools/ccheck.py, c/enemies2_bonus.c |
-| make_member_5 | $B6D2B7 | 0/9 | tools/ccheck.py, c/enemies2_bonus.c |
+| make_member_4 | $B6D2A4 | 9/9 | tools/ccheck.py, c/enemies2_bonus.c |
+| make_member_5 | $B6D2B7 | 9/9 | tools/ccheck.py, c/enemies2_bonus.c |
 | type_6d | $B6D2CA | 5/5 | tools/ccheck.py, c/enemies2_prize.c |
-| sound_of_prize | $B6D394 | 0/11 | tools/ccheck.py, c/enemies2_prize.c |
-| show_prize | $B6D496 | 28/30 | tools/ccheck.py, c/enemies2_prize.c |
+| sound_of_prize | $B6D394 | 11/11 | tools/ccheck.py, c/enemies2_prize.c |
+| show_prize | $B6D496 | 30/30 | tools/ccheck.py, c/enemies2_prize.c |
 | type_6e | $B6D4D8 | 5/5 | tools/ccheck.py, c/enemies2_prize.c |
 | pull_x | $B6D711 | 16/16 | tools/ccheck.py, c/enemies2_prize.c |
 | pull_y | $B6D731 | 16/16 | tools/ccheck.py, c/enemies2_prize.c |
-| card_is_touched | $B6D797 | 10/14 | tools/ccheck.py, c/enemies2_prize.c |
+| card_is_touched | $B6D797 | 14/14 | tools/ccheck.py, c/enemies2_prize.c |
 | animate_card | $B6D7B9 | 5/5 | tools/ccheck.py, c/enemies2_prize.c |
 | obey | $B6D7C5 | 11/11 | tools/ccheck.py, c/enemies2_prize.c |
-| change_radius | $B6D887 | 11/17 | tools/ccheck.py, c/enemies2_prize.c |
-| flicker_card | $B6D8B0 | 8/32 | tools/ccheck.py, c/enemies2_prize.c |
+| change_radius | $B6D887 | 17/17 | tools/ccheck.py, c/enemies2_prize.c |
+| flicker_card | $B6D8B0 | 32/32 | tools/ccheck.py, c/enemies2_prize.c |
 | show_card | $B6D902 | 5/5 | tools/ccheck.py, c/enemies2_prize.c |
-| sparkle | $B6D90E | 8/29 | tools/ccheck.py, c/enemies2_prize.c |
+| sparkle | $B6D90E | 29/29 | tools/ccheck.py, c/enemies2_prize.c |
 | type_70 | $B6D957 | 5/5 | tools/ccheck.py, c/enemies2_boss.c |
 | blink_ends | $B6DA5B | 20/20 | tools/ccheck.py, c/enemies2_boss.c |
 | turn_at_border | $B6DA88 | 24/24 | tools/ccheck.py, c/enemies2_boss.c |
@@ -562,7 +562,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | beaver_touch | $B6DB6B | 65/65 | tools/ccheck.py, c/enemies2_boss.c |
 | turn_by_speed | $B6DC1C | 9/9 | tools/ccheck.py, c/enemies2_boss.c |
 | let_enemy_out | $B6DE47 | 32/32 | tools/ccheck.py, c/enemies2_boss.c |
-| bee_touch | $B6DF3A | 55/64 | tools/ccheck.py, c/enemies2_fly.c |
+| bee_touch | $B6DF3A | 64/64 | tools/ccheck.py, c/enemies2_fly.c |
 | turn_to_kong | $B6E13E | 16/16 | tools/ccheck.py, c/enemies2_fly.c |
 | hum | $B6E168 | 12/12 | tools/ccheck.py, c/enemies2_fly.c |
 | fly_smoothly | $B6E186 | 1/1 | tools/ccheck.py, c/enemies2_fly.c |
@@ -576,7 +576,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | next_goal_y | $B6E29A | 27/27 | tools/ccheck.py, c/enemies2_fly.c |
 | fade_colours | $B6E2DC | 10/10 | tools/ccheck.py, c/enemies2_fly.c |
 | bird_appears | $B6E32B | 53/53 | tools/ccheck.py, c/enemies2_fly.c |
-| bird_touch | $B6E4D2 | 64/91 | tools/ccheck.py, c/enemies2_fly.c |
+| bird_touch | $B6E4D2 | 91/91 | tools/ccheck.py, c/enemies2_fly.c |
 | hover_and_slow_down | $B6E5C0 | 2/2 | tools/ccheck.py, c/enemies2_fly.c |
 | hover | $B6E5C7 | 55/55 | tools/ccheck.py, c/enemies2_fly.c |
 | throw_nut | $B6E652 | 17/17 | tools/ccheck.py, c/enemies2_fly.c |
@@ -588,28 +588,28 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | passes_goal | $B6F047 | 12/12 | tools/ccheck.py, c/enemies2_king.c |
 | type_6f | $B6F375 | 5/5 | tools/ccheck.py, c/enemies2_ways.c |
 | break_from_behind | $B6F3D4 | 27/27 | tools/ccheck.py, c/enemies2_ways.c |
-| shoot_kong_far | $B6F428 | 0/2 | tools/ccheck.py, c/enemies2_help.c |
-| shoot_kong | $B6F42C | 36/46 | tools/ccheck.py, c/enemies2_help.c |
+| shoot_kong_far | $B6F428 | 2/2 | tools/ccheck.py, c/enemies2_help.c |
+| shoot_kong | $B6F42C | 46/46 | tools/ccheck.py, c/enemies2_help.c |
 | animate_kong_fast | $B6F4A0 | 16/16 | tools/ccheck.py, c/enemies2_help.c |
 | type_71 | $B6F4BE | 5/5 | tools/ccheck.py, c/enemies2_walk.c |
 | hurt_and_sway | $B6F4F4 | 8/8 | tools/ccheck.py, c/enemies2_walk.c |
 | kong_has_come | $B6F584 | 21/21 | tools/ccheck.py, c/enemies2_walk.c |
 | type_0d | $B6F5B6 | 5/5 | tools/ccheck.py, c/enemies2_walk.c |
-| flap | $B6F608 | 21/22 | tools/ccheck.py, c/enemies2_walk.c |
-| aim_at_kong | $B6F635 | 25/32 | tools/ccheck.py, c/enemies2_walk.c |
-| aim_x | $B6F678 | 26/27 | tools/ccheck.py, c/enemies2_walk.c |
-| aim_y | $B6F6AA | 14/27 | tools/ccheck.py, c/enemies2_walk.c |
+| flap | $B6F608 | 22/22 | tools/ccheck.py, c/enemies2_walk.c |
+| aim_at_kong | $B6F635 | 32/32 | tools/ccheck.py, c/enemies2_walk.c |
+| aim_x | $B6F678 | 27/27 | tools/ccheck.py, c/enemies2_walk.c |
+| aim_y | $B6F6AA | 27/27 | tools/ccheck.py, c/enemies2_walk.c |
 | type_4a | $B6F6DC | 5/5 | tools/ccheck.py, c/enemies2_ways.c |
-| show_kongs | $B6F7B5 | 0/17 | tools/ccheck.py, c/enemies2_ways.c |
-| show_animal | $B6F7DB | 0/13 | tools/ccheck.py, c/enemies2_ways.c |
-| hide_kongs | $B6F7F6 | 0/37 | tools/ccheck.py, c/enemies2_ways.c |
-| hide_animal | $B6F856 | 0/14 | tools/ccheck.py, c/enemies2_ways.c |
+| show_kongs | $B6F7B5 | 17/17 | tools/ccheck.py, c/enemies2_ways.c |
+| show_animal | $B6F7DB | 13/13 | tools/ccheck.py, c/enemies2_ways.c |
+| hide_kongs | $B6F7F6 | 37/37 | tools/ccheck.py, c/enemies2_ways.c |
+| hide_animal | $B6F856 | 14/14 | tools/ccheck.py, c/enemies2_ways.c |
 | type_72 | $B6F875 | 5/5 | tools/ccheck.py, c/enemies2_rooms.c |
 | run_clock | $B6F965 | 13/13 | tools/ccheck.py, c/enemies2_rooms.c |
 | second_over | $B6F984 | 26/26 | tools/ccheck.py, c/enemies2_rooms.c |
-| leave_room | $B6F9C9 | 0/10 | tools/ccheck.py, c/enemies2_rooms.c |
+| leave_room | $B6F9C9 | 10/10 | tools/ccheck.py, c/enemies2_rooms.c |
 | show_clock | $B6F9E3 | 32/32 | tools/ccheck.py, c/enemies2_rooms.c |
-| show_bananas_owned | $B6FA2F | 0/17 | tools/ccheck.py, c/enemies2_rooms.c |
+| show_bananas_owned | $B6FA2F | 17/17 | tools/ccheck.py, c/enemies2_rooms.c |
 | type_76 | $B6FA6A | 5/5 | tools/ccheck.py, c/enemies2_rooms.c |
 | sparkle_wide | $B6FB81 | 23/23 | tools/ccheck.py, c/enemies2_rooms.c |
 | camera_to_kong | $B6FBBA | 25/25 | tools/ccheck.py, c/enemies2_boss.c |
@@ -617,12 +617,12 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | fall_to_ground | $B6FC39 | 10/10 | tools/ccheck.py, c/enemies2_rooms.c |
 | place_beside_kong | $B6FC50 | 19/19 | tools/ccheck.py, c/enemies2_rooms.c |
 | bounce | $B6FC7D | 18/18 | tools/ccheck.py, c/enemies2_rooms.c |
-| stop_camera | $B6FCBA | 0/6 | tools/ccheck.py, c/enemies2_help.c |
+| stop_camera | $B6FCBA | 6/6 | tools/ccheck.py, c/enemies2_help.c |
 | in_gap_of_rope | $B6FCCA | 17/17 | tools/ccheck.py, c/enemies2_help.c |
 | in_range | $B6FCE4 | 10/10 | tools/ccheck.py, c/enemies2_help.c |
-| put_barrel_ahead | $B6FCFA | 43/47 | tools/ccheck.py, c/enemies2_help.c |
+| put_barrel_ahead | $B6FCFA | 47/47 | tools/ccheck.py, c/enemies2_help.c |
 | inside_ground | $B6FD5B | 24/24 | tools/ccheck.py, c/enemies2_help.c |
-| shorten_way | $B6FD8A | 5/17 | tools/ccheck.py, c/enemies2_help.c |
+| shorten_way | $B6FD8A | 17/17 | tools/ccheck.py, c/enemies2_help.c |
 | change_camera_speed | $B88000 | 31/31 | tools/ccheck.py, c/ground_zones.c |
 | defeat_what_it_touches | $B88131 | 54/54 | tools/ccheck.py, c/ground_level.c |
 | reload_kong_colours | $B881FE | 2/2 | tools/ccheck.py, c/ground_level.c |
@@ -833,19 +833,19 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | set_make_range | $BDF8AC | 11/11 | tools/ccheck.py, c/objects_list.c |
 | make_objects | $BDF8C4 | 5/5 | tools/ccheck.py, c/objects_list.c |
 | kind_14_quiet | $BDF8F7 | 0/18 | tools/ccheck.py, c/objects_list.c |
-| kind_13_large | $BDF924 | 38/44 | tools/ccheck.py, c/objects_list.c |
-| kind_7_early_without_tiles | $BDF994 | 0/11 | tools/ccheck.py, c/objects_list.c |
-| kind_11_later | $BDF9AF | 8/9 | tools/ccheck.py, c/objects_list.c |
+| kind_13_large | $BDF924 | 44/44 | tools/ccheck.py, c/objects_list.c |
+| kind_7_early_without_tiles | $BDF994 | 11/11 | tools/ccheck.py, c/objects_list.c |
+| kind_11_later | $BDF9AF | 9/9 | tools/ccheck.py, c/objects_list.c |
 | kind_15_at_height | $BDF9C4 | 29/29 | tools/ccheck.py, c/objects_list.c |
 | kind_3_at_the_edge | $BDFA0A | 21/21 | tools/ccheck.py, c/objects_list.c |
 | kind_4_early | $BDFA36 | 10/10 | tools/ccheck.py, c/objects_list.c |
 | kind_6_at_height | $BDFA53 | 24/24 | tools/ccheck.py, c/objects_list.c |
 | kind_1_plain | $BDFA83 | 46/46 | tools/ccheck.py, c/objects_list.c |
-| kind_16_at_height_without_tiles | $BDFAFD | 7/25 | tools/ccheck.py, c/objects_list.c |
+| kind_16_at_height_without_tiles | $BDFAFD | 25/25 | tools/ccheck.py, c/objects_list.c |
 | kind_2_without_tiles | $BDFB2F | 44/44 | tools/ccheck.py, c/objects_list.c |
-| kind_5_group | $BDFB98 | 78/83 | tools/ccheck.py, c/objects_list.c |
-| make_one_of_group | $BDFC7B | 62/69 | tools/ccheck.py, c/objects_list.c |
-| kind_10_countdown | $BDFCEE | 7/24 | tools/ccheck.py, c/objects_list.c |
+| kind_5_group | $BDFB98 | 83/83 | tools/ccheck.py, c/objects_list.c |
+| make_one_of_group | $BDFC7B | 68/69 | tools/ccheck.py, c/objects_list.c |
+| kind_10_countdown | $BDFCEE | 24/24 | tools/ccheck.py, c/objects_list.c |
 | kind_8_event | $BDFD22 | 23/23 | tools/ccheck.py, c/objects_list.c |
 | event_1DF5_on | $BDFD53 | 3/3 | tools/ccheck.py, c/objects_list.c |
 | event_1DF5_off | $BDFD5A | 2/2 | tools/ccheck.py, c/objects_list.c |
@@ -853,38 +853,38 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | event_dark | $BDFD72 | 7/7 | tools/ccheck.py, c/objects_list.c |
 | event_light | $BDFD85 | 7/7 | tools/ccheck.py, c/objects_list.c |
 | event_weather_0 | $BDFD98 | 2/2 | tools/ccheck.py, c/objects_list.c |
-| event_weather_1 | $BDFD9D | 0/2 | tools/ccheck.py, c/objects_list.c |
-| event_weather_2 | $BDFDA2 | 0/2 | tools/ccheck.py, c/objects_list.c |
+| event_weather_1 | $BDFD9D | 2/2 | tools/ccheck.py, c/objects_list.c |
+| event_weather_2 | $BDFDA2 | 2/2 | tools/ccheck.py, c/objects_list.c |
 | event_weather_3 | $BDFDA7 | 2/2 | tools/ccheck.py, c/objects_list.c |
 | event_weather_4 | $BDFDAC | 3/3 | tools/ccheck.py, c/objects_list.c |
 | event_weather_5 | $BDFDB3 | 7/7 | tools/ccheck.py, c/objects_list.c |
 | event_bit_2_off | $BDFDCD | 4/4 | tools/ccheck.py, c/objects_list.c |
 | start_object_list | $BDFDD7 | 60/60 | tools/ccheck.py, c/objects_list.c |
-| kind_9_parts | $BDFE51 | 0/2 | tools/ccheck.py, c/objects_list.c |
+| kind_9_parts | $BDFE51 | 2/2 | tools/ccheck.py, c/objects_list.c |
 | look_for_objects | $BDFE53 | 21/21 | tools/ccheck.py, c/objects_list.c |
 | look_at_list | $BDFE8A | 14/14 | tools/ccheck.py, c/objects_list.c |
 | follow_camera | $BDFE99 | 52/52 | tools/ccheck.py, c/objects_list.c |
-| watch_passages | $BDFF00 | 77/80 | tools/ccheck.py, c/objects_list.c |
+| watch_passages | $BDFF00 | 80/80 | tools/ccheck.py, c/objects_list.c |
 | passage_in_picture | $BDFFB5 | 32/32 | tools/ccheck.py, c/objects_list.c |
 | turn_by_clock | $BE8000 | 25/25 | tools/ccheck.py, c/objects_anim.c |
 | start_animation_of_new | $BE802F | 13/13 | tools/ccheck.py, c/objects_anim.c |
 | start_animation_from_type_22 | $BE8044 | 8/8 | tools/ccheck.py, c/objects_anim.c |
 | start_ridden_animation | $BE8054 | 25/25 | tools/ccheck.py, c/objects_anim.c |
-| start_animation_of_animal | $BE8086 | 0/6 | tools/ccheck.py, c/objects_anim.c |
+| start_animation_of_animal | $BE8086 | 6/6 | tools/ccheck.py, c/objects_anim.c |
 | start_rider_animation | $BE8092 | 9/9 | tools/ccheck.py, c/objects_anim.c |
 | start_animation_of_kong | $BE80A4 | 5/5 | tools/ccheck.py, c/objects_anim.c |
 | start_animation | $BE80AF | 18/18 | tools/ccheck.py, c/objects_anim.c |
 | step_animation_keep_state | $BE80D2 | 7/7 | tools/ccheck.py, c/objects_anim.c |
 | step_animation | $BE80E1 | 46/46 | tools/ccheck.py, c/objects_anim.c |
-| start_simple_animation | $BE83F1 | 0/18 | tools/ccheck.py, c/objects_anim.c |
-| step_simple_animation | $BE8414 | 0/71 | tools/ccheck.py, c/objects_anim.c |
-| swim_now | $BE88FA | 0/5 | tools/ccheck.py, c/objects_kong_steps.c |
+| start_simple_animation | $BE83F1 | 18/18 | tools/ccheck.py, c/objects_anim.c |
+| step_simple_animation | $BE8414 | 71/71 | tools/ccheck.py, c/objects_anim.c |
+| swim_now | $BE88FA | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
 | song_12 | $BE8917 | 10/10 | tools/ccheck.py, c/objects_kong_steps.c |
-| both_go_on | $BE8B0A | 4/14 | tools/ccheck.py, c/objects_kong_steps.c |
-| end_of_cheer | $BE8B31 | 16/25 | tools/ccheck.py, c/objects_kong_steps.c |
+| both_go_on | $BE8B0A | 14/14 | tools/ccheck.py, c/objects_kong_steps.c |
+| end_of_cheer | $BE8B31 | 25/25 | tools/ccheck.py, c/objects_kong_steps.c |
 | song_19 | $BE8B73 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
 | when_told_62 | $BE8C82 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
-| go_on_or_follow | $BE8CAA | 5/8 | tools/ccheck.py, c/objects_kong_steps.c |
+| go_on_or_follow | $BE8CAA | 8/8 | tools/ccheck.py, c/objects_kong_steps.c |
 | bubbles_ee12 | $BE8CF4 | 2/2 | tools/ccheck.py, c/objects_kong_steps.c |
 | flip_to_way | $BE8CFB | 12/12 | tools/ccheck.py, c/objects_kong_steps.c |
 | swim_by_height | $BE8D40 | 20/20 | tools/ccheck.py, c/objects_kong_steps.c |
@@ -895,7 +895,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | sets_carry | $BE8E91 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | barrel_taken | $BE8E98 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
 | throw_barrel | $BE8EA7 | 27/27 | tools/ccheck.py, c/objects_kong_steps.c |
-| put_barrel_down | $BE8EEC | 0/11 | tools/ccheck.py, c/objects_kong_steps.c |
+| put_barrel_down | $BE8EEC | 11/11 | tools/ccheck.py, c/objects_kong_steps.c |
 | walk_with_1 | $BE8FA9 | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
 | carry_with_48 | $BE90C1 | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
 | carry_standing | $BE9134 | 14/14 | tools/ccheck.py, c/objects_kong_steps.c |
@@ -908,17 +908,17 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | roll_again | $BE926B | 10/10 | tools/ccheck.py, c/objects_kong_steps.c |
 | sets_roll | $BE92B1 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | next_of_roll | $BE92B8 | 28/28 | tools/ccheck.py, c/objects_kong_steps.c |
-| on_listed_slope | $BE9301 | 38/77 | tools/ccheck.py, c/objects_kong_steps.c |
-| roll_into_others | $BE94AB | 66/68 | tools/ccheck.py, c/objects_kong_steps.c |
-| bubbles_de04 | $BE9598 | 4/9 | tools/ccheck.py, c/objects_kong_steps.c |
+| on_listed_slope | $BE9301 | 77/77 | tools/ccheck.py, c/objects_kong_steps.c |
+| roll_into_others | $BE94AB | 68/68 | tools/ccheck.py, c/objects_kong_steps.c |
+| bubbles_de04 | $BE9598 | 9/9 | tools/ccheck.py, c/objects_kong_steps.c |
 | wait_to_land | $BE9630 | 39/39 | tools/ccheck.py, c/objects_kong_steps.c |
 | thrown_up | $BE96D6 | 12/12 | tools/ccheck.py, c/objects_kong_steps.c |
-| fall_fast | $BE96F7 | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| fall_fast | $BE96F7 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | set_shaking_far | $BE96FE | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | set_shaking | $BE9702 | 9/9 | tools/ccheck.py, c/objects_steps.c |
-| bounce_on | $BE973A | 4/9 | tools/ccheck.py, c/objects_kong_steps.c |
-| kong_goes_to_12 | $BE97CD | 0/2 | tools/ccheck.py, c/objects_kong_steps.c |
-| to_13 | $BE980D | 0/4 | tools/ccheck.py, c/objects_kong_steps.c |
+| bounce_on | $BE973A | 9/9 | tools/ccheck.py, c/objects_kong_steps.c |
+| kong_goes_to_12 | $BE97CD | 2/2 | tools/ccheck.py, c/objects_kong_steps.c |
+| to_13 | $BE980D | 4/4 | tools/ccheck.py, c/objects_kong_steps.c |
 | turn_or_13 | $BE981C | 15/15 | tools/ccheck.py, c/objects_kong_steps.c |
 | song_11 | $BE9839 | 11/11 | tools/ccheck.py, c/objects_kong_steps.c |
 | lose_life_step | $BE9936 | 1/2 | tools/ccheck.py, c/objects_kong_steps.c |
@@ -927,98 +927,98 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | rise_0500 | $BE9949 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | stop_dead | $BE9950 | 4/4 | tools/ccheck.py, c/objects_kong_steps.c |
 | nobody_waits | $BE995A | 2/2 | tools/ccheck.py, c/objects_kong_steps.c |
-| kong_goes_to_0b | $BE998B | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| kong_goes_to_0b | $BE998B | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | sway_at_edge | $BE9A71 | 10/10 | tools/ccheck.py, c/objects_kong_steps.c |
 | go_on | $BE9C9A | 4/4 | tools/ccheck.py, c/objects_kong_steps.c |
 | begin_to_walk | $BE9CA4 | 9/9 | tools/ccheck.py, c/objects_kong_steps.c |
 | leave_bonus_room | $BE9CEE | 12/12 | tools/ccheck.py, c/objects_kong_steps.c |
-| others_wait | $BE9D0C | 12/15 | tools/ccheck.py, c/objects_kong_steps.c |
+| others_wait | $BE9D0C | 15/15 | tools/ccheck.py, c/objects_kong_steps.c |
 | others_wait_too | $BE9DB2 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | run_off_hurt | $BE9DB9 | 8/8 | tools/ccheck.py, c/objects_kong_steps.c |
-| swim_off_hurt | $BE9DD2 | 0/8 | tools/ccheck.py, c/objects_kong_steps.c |
+| swim_off_hurt | $BE9DD2 | 8/8 | tools/ccheck.py, c/objects_kong_steps.c |
 | run_on_no_more | $BE9E63 | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
 | walk_to_run | $BE9E6F | 23/23 | tools/ccheck.py, c/objects_kong_steps.c |
 | lead_stands | $BE9E99 | 26/26 | tools/ccheck.py, c/objects_kong_steps.c |
 | walk_to_stand | $BE9EEE | 38/38 | tools/ccheck.py, c/objects_kong_steps.c |
 | walks_again | $BE9F31 | 8/8 | tools/ccheck.py, c/objects_kong_steps.c |
-| to_run | $BE9FE5 | 22/23 | tools/ccheck.py, c/objects_kong_steps.c |
+| to_run | $BE9FE5 | 23/23 | tools/ccheck.py, c/objects_kong_steps.c |
 | run_to_stand | $BEA032 | 50/50 | tools/ccheck.py, c/objects_kong_steps.c |
 | shake_0400 | $BEA0E8 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | first_slap | $BEA0EF | 6/6 | tools/ccheck.py, c/objects_kong_steps.c |
 | next_slap | $BEA104 | 4/4 | tools/ccheck.py, c/objects_kong_steps.c |
 | begin_to_sway | $BEA518 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
 | stand_or_go | $BEA596 | 74/74 | tools/ccheck.py, c/objects_kong_steps.c |
-| jump_away | $BEA692 | 0/10 | tools/ccheck.py, c/objects_kong_steps.c |
+| jump_away | $BEA692 | 10/10 | tools/ccheck.py, c/objects_kong_steps.c |
 | walks_at_normal_speed | $BEA719 | 6/6 | tools/ccheck.py, c/objects_kong_steps.c |
 | run_when_landed | $BEA728 | 12/12 | tools/ccheck.py, c/objects_kong_steps.c |
 | sound_of_landing | $BEA73B | 11/11 | tools/ccheck.py, c/objects_kong_steps.c |
 | faster_on_ground | $BEA759 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
 | slide_when_steep | $BEA769 | 8/8 | tools/ccheck.py, c/objects_kong_steps.c |
-| go_on_from_landing | $BEA77C | 3/6 | tools/ccheck.py, c/objects_kong_steps.c |
+| go_on_from_landing | $BEA77C | 6/6 | tools/ccheck.py, c/objects_kong_steps.c |
 | change_places_flying | $BEA78C | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
-| kongs_change_places | $BEA799 | 11/16 | tools/ccheck.py, c/objects_kong_steps.c |
+| kongs_change_places | $BEA799 | 16/16 | tools/ccheck.py, c/objects_kong_steps.c |
 | jump_085a | $BEA7C5 | 8/8 | tools/ccheck.py, c/objects_kong_steps.c |
 | jump_0700 | $BEA7DA | 8/8 | tools/ccheck.py, c/objects_kong_steps.c |
 | rise_0700_with_sound | $BEA7EF | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
-| rise_0700_with_sound_2 | $BEA7FD | 0/5 | tools/ccheck.py, c/objects_kong_steps.c |
-| rise_0800_with_sound | $BEA80B | 0/5 | tools/ccheck.py, c/objects_kong_steps.c |
-| set_1E1D | $BEA8C4 | 0/3 | tools/ccheck.py, c/objects_steps.c |
+| rise_0700_with_sound_2 | $BEA7FD | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
+| rise_0800_with_sound | $BEA80B | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
+| set_1E1D | $BEA8C4 | 3/3 | tools/ccheck.py, c/objects_steps.c |
 | kong_goes_to_01 | $BEA8CB | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | turn_round_far | $BEA8D3 | 4/4 | tools/ccheck.py, c/objects_steps.c |
 | turn_upside_down | $BEA8DD | 4/4 | tools/ccheck.py, c/objects_steps.c |
-| make_85d1 | $BEA9E1 | 0/3 | tools/ccheck.py, c/objects_steps.c |
+| make_85d1 | $BEA9E1 | 3/3 | tools/ccheck.py, c/objects_steps.c |
 | duck_until_released | $BEABD2 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
 | crawl_turn | $BEAC3D | 24/24 | tools/ccheck.py, c/objects_kong_steps.c |
 | crawl_slowly | $BEAC7C | 21/21 | tools/ccheck.py, c/objects_kong_steps.c |
-| lie | $BEACB7 | 17/20 | tools/ccheck.py, c/objects_kong_steps.c |
-| kong_goes_to_57 | $BEACE9 | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| make_85ed | $BEAEA1 | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| lie | $BEACB7 | 20/20 | tools/ccheck.py, c/objects_kong_steps.c |
+| kong_goes_to_57 | $BEACE9 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| make_85ed | $BEAEA1 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | float_to_middle | $BEAEA9 | 18/18 | tools/ccheck.py, c/objects_kong_steps.c |
-| leap_forward | $BEAED6 | 0/7 | tools/ccheck.py, c/objects_kong_steps.c |
-| rise_0200_too | $BEAEE8 | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| rise_0400 | $BEAEEF | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| make_two_868b | $BEAEF6 | 0/5 | tools/ccheck.py, c/objects_kong_steps.c |
+| leap_forward | $BEAED6 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
+| rise_0200_too | $BEAEE8 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| rise_0400 | $BEAEEF | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| make_two_868b | $BEAEF6 | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
 | walks_at_normal_speed_2 | $BEB22B | 6/6 | tools/ccheck.py, c/objects_kong_steps.c |
 | roll_phase_4 | $BEB23A | 4/4 | tools/ccheck.py, c/objects_kong_steps.c |
 | roll_phase_0 | $BEB243 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
 | make_8611 | $BEB487 | 5/5 | tools/ccheck.py, c/objects_steps.c |
-| kong_goes_to_0b_too | $BEB4F3 | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| thrown_up_2 | $BEB6FF | 0/12 | tools/ccheck.py, c/objects_kong_steps.c |
-| fall_fast_2 | $BEB720 | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| sound_10_if_seen | $BEB918 | 3/5 | tools/ccheck.py, c/objects_steps.c |
-| set_way_0400 | $BEB966 | 0/7 | tools/ccheck.py, c/objects_kong_steps.c |
-| goes_to_0f6 | $BEB97F | 0/2 | tools/ccheck.py, c/objects_steps.c |
+| kong_goes_to_0b_too | $BEB4F3 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| thrown_up_2 | $BEB6FF | 12/12 | tools/ccheck.py, c/objects_kong_steps.c |
+| fall_fast_2 | $BEB720 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| sound_10_if_seen | $BEB918 | 5/5 | tools/ccheck.py, c/objects_steps.c |
+| set_way_0400 | $BEB966 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
+| goes_to_0f6 | $BEB97F | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | swim_stop | $BEBA1B | 4/4 | tools/ccheck.py, c/objects_kong_steps.c |
 | animal_goes_to_1b | $BEBB00 | 2/2 | tools/ccheck.py, c/objects_kong_steps.c |
 | animal_goes_to_1c | $BEBB07 | 2/2 | tools/ccheck.py, c/objects_kong_steps.c |
 | animal_goes_to_1d | $BEBB0E | 2/2 | tools/ccheck.py, c/objects_kong_steps.c |
 | ride_standing | $BEBB15 | 14/14 | tools/ccheck.py, c/objects_kong_steps.c |
-| rider_goes_to_3f | $BEBB66 | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| goes_to_03e | $BEBBE2 | 0/2 | tools/ccheck.py, c/objects_steps.c |
-| sets_swordfish | $BEBBFF | 0/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| protect_a_little | $BEBC06 | 0/7 | tools/ccheck.py, c/objects_kong_steps.c |
-| begin_thrust | $BEBC17 | 0/13 | tools/ccheck.py, c/objects_kong_steps.c |
-| rise_when_on_ground | $BEBC68 | 6/7 | tools/ccheck.py, c/objects_kong_steps.c |
+| rider_goes_to_3f | $BEBB66 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| goes_to_03e | $BEBBE2 | 2/2 | tools/ccheck.py, c/objects_steps.c |
+| sets_swordfish | $BEBBFF | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
+| protect_a_little | $BEBC06 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
+| begin_thrust | $BEBC17 | 13/13 | tools/ccheck.py, c/objects_kong_steps.c |
+| rise_when_on_ground | $BEBC68 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
 | animal_goes_to_5b | $BEBC9E | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| ride_into_others | $BEBCA6 | 6/34 | tools/ccheck.py, c/objects_kong_steps.c |
-| ride_running | $BEBD9A | 32/34 | tools/ccheck.py, c/objects_kong_steps.c |
-| dust_of_rambi | $BEBDEA | 12/14 | tools/ccheck.py, c/objects_kong_steps.c |
-| dust_of_expresso | $BEBE0F | 1/10 | tools/ccheck.py, c/objects_kong_steps.c |
+| ride_into_others | $BEBCA6 | 34/34 | tools/ccheck.py, c/objects_kong_steps.c |
+| ride_running | $BEBD9A | 34/34 | tools/ccheck.py, c/objects_kong_steps.c |
+| dust_of_rambi | $BEBDEA | 14/14 | tools/ccheck.py, c/objects_kong_steps.c |
+| dust_of_expresso | $BEBE0F | 10/10 | tools/ccheck.py, c/objects_kong_steps.c |
 | ride_slowly | $BEBE25 | 11/11 | tools/ccheck.py, c/objects_kong_steps.c |
 | land_on_animal | $BEBE56 | 14/14 | tools/ccheck.py, c/objects_kong_steps.c |
 | nobody_waits_too | $BEBEEE | 2/2 | tools/ccheck.py, c/objects_kong_steps.c |
-| begin_mounting | $BEBEF2 | 0/5 | tools/ccheck.py, c/objects_kong_steps.c |
+| begin_mounting | $BEBEF2 | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
 | shake_and_make_two | $BEC18A | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
 | sets_ride | $BEC1A0 | 3/3 | tools/ccheck.py, c/objects_kong_steps.c |
-| set_way_0400_2 | $BEC34D | 0/7 | tools/ccheck.py, c/objects_kong_steps.c |
-| set_way_0400_3 | $BEC864 | 0/7 | tools/ccheck.py, c/objects_kong_steps.c |
-| land_on_animal_when_touching | $BECAB0 | 0/5 | tools/ccheck.py, c/objects_kong_steps.c |
+| set_way_0400_2 | $BEC34D | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
+| set_way_0400_3 | $BEC864 | 7/7 | tools/ccheck.py, c/objects_kong_steps.c |
+| land_on_animal_when_touching | $BECAB0 | 5/5 | tools/ccheck.py, c/objects_kong_steps.c |
 | next_18d | $BECC4A | 5/5 | tools/ccheck.py, c/objects_steps.c |
-| next_18c | $BECC91 | 4/5 | tools/ccheck.py, c/objects_steps.c |
+| next_18c | $BECC91 | 5/5 | tools/ccheck.py, c/objects_steps.c |
 | look_where_it_goes | $BECD79 | 8/8 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_0e9 | $BECDA2 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | turn_with_0eb | $BECDA9 | 9/9 | tools/ccheck.py, c/objects_steps.c |
-| walk_on_with_0ed | $BECE33 | 0/4 | tools/ccheck.py, c/objects_steps.c |
+| walk_on_with_0ed | $BECE33 | 4/4 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_0ed | $BECE50 | 3/3 | tools/ccheck.py, c/objects_steps.c |
 | turn_even_from_0_with_ef | $BECE58 | 9/9 | tools/ccheck.py, c/objects_steps.c |
 | state_0_with_0fb | $BECEAE | 5/5 | tools/ccheck.py, c/objects_steps.c |
@@ -1026,15 +1026,15 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | goes_to_109 | $BECFEA | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | turn_with_10b | $BECFF1 | 10/10 | tools/ccheck.py, c/objects_steps.c |
 | set_state_2_too | $BED050 | 3/3 | tools/ccheck.py, c/objects_steps.c |
-| make_8971 | $BED057 | 0/3 | tools/ccheck.py, c/objects_steps.c |
-| let_out | $BED05F | 6/30 | tools/ccheck.py, c/objects_steps.c |
+| make_8971 | $BED057 | 3/3 | tools/ccheck.py, c/objects_steps.c |
+| let_out | $BED05F | 30/30 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_115 | $BED16C | 2/2 | tools/ccheck.py, c/objects_steps.c |
-| next_by_state_4 | $BED1C3 | 0/7 | tools/ccheck.py, c/objects_steps.c |
-| throw_up | $BED1D9 | 80/82 | tools/ccheck.py, c/objects_steps.c |
+| next_by_state_4 | $BED1C3 | 7/7 | tools/ccheck.py, c/objects_steps.c |
+| throw_up | $BED1D9 | 81/82 | tools/ccheck.py, c/objects_steps.c |
 | turn_with_120 | $BED383 | 9/9 | tools/ccheck.py, c/objects_steps.c |
 | turned_to_11f | $BED3B7 | 5/5 | tools/ccheck.py, c/objects_steps.c |
 | sound_of_kong | $BED45C | 11/11 | tools/ccheck.py, c/objects_steps.c |
-| make_partner | $BED493 | 19/24 | tools/ccheck.py, c/objects_steps.c |
+| make_partner | $BED493 | 24/24 | tools/ccheck.py, c/objects_steps.c |
 | wait_and_leap | $BED590 | 42/42 | tools/ccheck.py, c/objects_steps.c |
 | begin_to_follow | $BED61B | 13/13 | tools/ccheck.py, c/objects_steps.c |
 | follow_kong | $BED659 | 30/30 | tools/ccheck.py, c/objects_steps.c |
@@ -1043,14 +1043,14 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | stop_walking | $BED731 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | stop_at_once | $BED735 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | landed_11f | $BEDA53 | 6/6 | tools/ccheck.py, c/objects_steps.c |
-| goes_to_148 | $BEDAD7 | 0/2 | tools/ccheck.py, c/objects_steps.c |
+| goes_to_148 | $BEDAD7 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_14e | $BEDAF4 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | turn_with_14f | $BEDB25 | 9/9 | tools/ccheck.py, c/objects_steps.c |
 | walk_on_with_14e | $BEDB6E | 5/5 | tools/ccheck.py, c/objects_steps.c |
 | state_4_with_0fe | $BEDBDB | 4/4 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_15a | $BEDC4D | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | turn_with_15b | $BEDC72 | 9/9 | tools/ccheck.py, c/objects_steps.c |
-| set_state_0 | $BEDCA8 | 0/2 | tools/ccheck.py, c/objects_steps.c |
+| set_state_0 | $BEDCA8 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | sound_59_if_seen | $BEDCEB | 5/5 | tools/ccheck.py, c/objects_steps.c |
 | turn_at_once | $BEDCF9 | 11/11 | tools/ccheck.py, c/objects_steps.c |
 | look_at_kong_too | $BEDDFC | 10/10 | tools/ccheck.py, c/objects_steps.c |
@@ -1058,35 +1058,35 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | state_0_and_B69BE7 | $BEDE1C | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | state_0_and_B69BE7_and_wait | $BEDE23 | 5/5 | tools/ccheck.py, c/objects_steps.c |
 | make_8a09_once | $BEDE30 | 5/5 | tools/ccheck.py, c/objects_steps.c |
-| take_missile | $BEDE3D | 18/20 | tools/ccheck.py, c/objects_steps.c |
-| throw_missile | $BEDE6D | 29/30 | tools/ccheck.py, c/objects_steps.c |
-| turn_with_16b | $BEDF4F | 0/9 | tools/ccheck.py, c/objects_steps.c |
-| turned_to_16a | $BEDF86 | 0/5 | tools/ccheck.py, c/objects_steps.c |
+| take_missile | $BEDE3D | 20/20 | tools/ccheck.py, c/objects_steps.c |
+| throw_missile | $BEDE6D | 30/30 | tools/ccheck.py, c/objects_steps.c |
+| turn_with_16b | $BEDF4F | 9/9 | tools/ccheck.py, c/objects_steps.c |
+| turned_to_16a | $BEDF86 | 5/5 | tools/ccheck.py, c/objects_steps.c |
 | set_state_1 | $BEDFD9 | 3/3 | tools/ccheck.py, c/objects_steps.c |
 | leap_as_set | $BEDFE0 | 21/21 | tools/ccheck.py, c/objects_steps.c |
 | next_flips | $BEE015 | 17/17 | tools/ccheck.py, c/objects_steps.c |
 | turn_with_170 | $BEE069 | 9/9 | tools/ccheck.py, c/objects_steps.c |
 | turned_to_16f | $BEE091 | 5/5 | tools/ccheck.py, c/objects_steps.c |
-| turn_with_173 | $BEE0E8 | 0/9 | tools/ccheck.py, c/objects_steps.c |
-| turned_to_172 | $BEE11F | 0/5 | tools/ccheck.py, c/objects_steps.c |
+| turn_with_173 | $BEE0E8 | 9/9 | tools/ccheck.py, c/objects_steps.c |
+| turned_to_172 | $BEE11F | 5/5 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_178 | $BEE18D | 3/3 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_176 | $BEE1D6 | 3/3 | tools/ccheck.py, c/objects_steps.c |
 | turn_at_once_2 | $BEE1F9 | 11/11 | tools/ccheck.py, c/objects_steps.c |
 | set_state_2 | $BEE2A8 | 3/3 | tools/ccheck.py, c/objects_steps.c |
-| shake_if_seen | $BEE344 | 3/5 | tools/ccheck.py, c/objects_steps.c |
-| next_188_when_set | $BEE3C1 | 0/6 | tools/ccheck.py, c/objects_steps.c |
-| harmless_again | $BEE3D1 | 0/8 | tools/ccheck.py, c/objects_steps.c |
-| turn_with_187 | $BEE3EA | 7/9 | tools/ccheck.py, c/objects_steps.c |
+| shake_if_seen | $BEE344 | 5/5 | tools/ccheck.py, c/objects_steps.c |
+| next_188_when_set | $BEE3C1 | 6/6 | tools/ccheck.py, c/objects_steps.c |
+| harmless_again | $BEE3D1 | 8/8 | tools/ccheck.py, c/objects_steps.c |
+| turn_with_187 | $BEE3EA | 9/9 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_185 | $BEE41C | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | one_less | $BEE47B | 6/6 | tools/ccheck.py, c/objects_steps.c |
 | goes_to_15e | $BEE558 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | turn_with_15d | $BEE581 | 9/9 | tools/ccheck.py, c/objects_steps.c |
-| turn_like_kong | $BEE5C7 | 7/9 | tools/ccheck.py, c/objects_steps.c |
-| goes_to_192 | $BEE600 | 0/2 | tools/ccheck.py, c/objects_steps.c |
+| turn_like_kong | $BEE5C7 | 9/9 | tools/ccheck.py, c/objects_steps.c |
+| goes_to_192 | $BEE600 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | make_two_f8e1 | $BEE63D | 6/6 | tools/ccheck.py, c/objects_steps.c |
 | jump_far_or_at_kong | $BEE66E | 39/39 | tools/ccheck.py, c/objects_steps.c |
-| make_f8c5_in_state_4 | $BEE768 | 0/7 | tools/ccheck.py, c/objects_steps.c |
-| jump_again | $BEE77D | 4/8 | tools/ccheck.py, c/objects_steps.c |
+| make_f8c5_in_state_4 | $BEE768 | 7/7 | tools/ccheck.py, c/objects_steps.c |
+| jump_again | $BEE77D | 8/8 | tools/ccheck.py, c/objects_steps.c |
 | run_with_194 | $BEE7FE | 3/3 | tools/ccheck.py, c/objects_steps.c |
 | faster_to_kong | $BEE808 | 30/30 | tools/ccheck.py, c/objects_steps.c |
 | set_stage_4_with_199 | $BEE942 | 4/4 | tools/ccheck.py, c/objects_steps.c |
@@ -1095,18 +1095,18 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | stage_with_1a0 | $BEEABB | 14/14 | tools/ccheck.py, c/objects_steps.c |
 | once_less | $BEEAE0 | 7/7 | tools/ccheck.py, c/objects_steps.c |
 | fall_slowly_first | $BEEAF4 | 3/3 | tools/ccheck.py, c/objects_steps.c |
-| make_fde1 | $BEEB36 | 0/4 | tools/ccheck.py, c/objects_steps.c |
-| make_fd07 | $BEEE51 | 0/4 | tools/ccheck.py, c/objects_steps.c |
+| make_fde1 | $BEEB36 | 4/4 | tools/ccheck.py, c/objects_steps.c |
+| make_fd07 | $BEEE51 | 4/4 | tools/ccheck.py, c/objects_steps.c |
 | turn_and_clear_x | $BEEE5F | 2/2 | tools/ccheck.py, c/objects_steps.c |
-| goes_to_1a6 | $BEEE66 | 0/2 | tools/ccheck.py, c/objects_steps.c |
+| goes_to_1a6 | $BEEE66 | 2/2 | tools/ccheck.py, c/objects_steps.c |
 | make_part | $BEEE6D | 16/16 | tools/ccheck.py, c/objects_steps.c |
-| time_by_part | $BEEEA1 | 6/16 | tools/ccheck.py, c/objects_steps.c |
-| remove_part | $BEEEBF | 0/15 | tools/ccheck.py, c/objects_steps.c |
+| time_by_part | $BEEEA1 | 16/16 | tools/ccheck.py, c/objects_steps.c |
+| remove_part | $BEEEBF | 15/15 | tools/ccheck.py, c/objects_steps.c |
 | set_stage_2 | $BEEEE5 | 3/3 | tools/ccheck.py, c/objects_steps.c |
 | make_fcbb | $BEEEEC | 5/5 | tools/ccheck.py, c/objects_steps.c |
 | go_with_owner | $BEEEFD | 9/9 | tools/ccheck.py, c/objects_steps.c |
 | shake_0200 | $BEEF15 | 2/2 | tools/ccheck.py, c/objects_steps.c |
-| land_with_owner | $BEEF1C | 9/11 | tools/ccheck.py, c/objects_steps.c |
+| land_with_owner | $BEEF1C | 11/11 | tools/ccheck.py, c/objects_steps.c |
 | run_objects | $BF8000 | 97/97 | tools/ccheck.py, c/objects_run.c |
 | call_routine_of_type_2 | $BF808C | 4/4 | tools/ccheck.py, c/objects_run.c |
 | make_room_for_tiles_far | $BF814D | 2/2 | tools/ccheck.py, c/objects_run.c |
@@ -1131,7 +1131,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | check_level_end | $BF8778 | 53/53 | tools/ccheck.py, c/player_state.c |
 | state_jump | $BF87FD | 16/16 | tools/ccheck.py, c/player_state.c |
 | take_rope | $BF8827 | 44/44 | tools/ccheck.py, c/player_state.c |
-| mount | $BF8899 | 13/71 | tools/ccheck.py, c/player_state.c |
+| mount | $BF8899 | 71/71 | tools/ccheck.py, c/player_state.c |
 | check_flag_10 | $BF8953 | 23/23 | tools/ccheck.py, c/player_state.c |
 | follow | $BF898F | 86/86 | tools/ccheck.py, c/player_way.c |
 | distance_x | $BF8A70 | 7/7 | tools/ccheck.py, c/player_way.c |
@@ -1154,7 +1154,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | state_hurt_run | $BF8D70 | 35/35 | tools/ccheck.py, c/player_state.c |
 | count_stopped | $BF8DCF | 12/12 | tools/ccheck.py, c/player_state.c |
 | go_absent | $BF8DE8 | 7/7 | tools/ccheck.py, c/player_state.c |
-| state_take_over | $BF8DFA | 95/169 | tools/ccheck.py, c/player_state.c |
+| state_take_over | $BF8DFA | 118/169 | tools/ccheck.py, c/player_state.c |
 | state_dying | $BF8FA7 | 17/17 | tools/ccheck.py, c/player_state.c |
 | state_absent | $BF8FD3 | 1/1 | tools/ccheck.py, c/player_state.c |
 | state_hurt | $BF8FD4 | 4/4 | tools/ccheck.py, c/player_state.c |
@@ -1162,10 +1162,10 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | state_thrown_back | $BF9009 | 3/3 | tools/ccheck.py, c/player_state.c |
 | state_cart_jump | $BF9012 | 3/3 | tools/ccheck.py, c/player_state.c |
 | state_plays | $BF901B | 1/1 | tools/ccheck.py, c/player_state.c |
-| state_roll_start | $BF901F | 13/14 | tools/ccheck.py, c/player_state.c |
+| state_roll_start | $BF901F | 14/14 | tools/ccheck.py, c/player_state.c |
 | stop_at_edge | $BF9044 | 7/7 | tools/ccheck.py, c/player_event.c |
 | state_roll | $BF9054 | 11/11 | tools/ccheck.py, c/player_state.c |
-| state_ride | $BF9073 | 23/32 | tools/ccheck.py, c/player_state.c |
+| state_ride | $BF9073 | 31/32 | tools/ccheck.py, c/player_state.c |
 | animal_hits | $BF90CB | 38/62 | tools/ccheck.py, c/player_state.c |
 | state_ride_jump | $BF9169 | 10/10 | tools/ccheck.py, c/player_state.c |
 | state_mounting | $BF9184 | 1/1 | tools/ccheck.py, c/player_state.c |
@@ -1179,7 +1179,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | state_exit_dark | $BF928B | 6/6 | tools/ccheck.py, c/player_state.c |
 | leave_when_dark | $BF929C | 6/6 | tools/ccheck.py, c/player_state.c |
 | state_door | $BF92AA | 21/21 | tools/ccheck.py, c/player_state.c |
-| walk_animation | $BF92D9 | 9/12 | tools/ccheck.py, c/player_state.c |
+| walk_animation | $BF92D9 | 12/12 | tools/ccheck.py, c/player_state.c |
 | all_go_behind | $BF92F9 | 16/16 | tools/ccheck.py, c/player_state.c |
 | put_behind | $BF931D | 5/5 | tools/ccheck.py, c/player_state.c |
 | state_door_walk | $BF932A | 7/7 | tools/ccheck.py, c/player_state.c |
@@ -1199,12 +1199,12 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | glide_gravity | $BF97C8 | 25/25 | tools/ccheck.py, c/player_state.c |
 | state_2d | $BF9805 | 10/10 | tools/ccheck.py, c/player_state.c |
 | state_in_cart | $BF9821 | 24/24 | tools/ccheck.py, c/player_state.c |
-| state_held_51 | $BF9864 | 16/17 | tools/ccheck.py, c/player_state.c |
+| state_held_51 | $BF9864 | 17/17 | tools/ccheck.py, c/player_state.c |
 | state_swordfish | $BF9891 | 14/14 | tools/ccheck.py, c/player_state.c |
 | sword_touches | $BF98B9 | 6/13 | tools/ccheck.py, c/player_state.c |
 | thrust | $BF98DB | 8/18 | tools/ccheck.py, c/player_event.c |
 | state_walk_in | $BF990A | 12/12 | tools/ccheck.py, c/player_state.c |
-| end_walk_in | $BF9926 | 45/47 | tools/ccheck.py, c/player_state.c |
+| end_walk_in | $BF9926 | 47/47 | tools/ccheck.py, c/player_state.c |
 | walk_in_behind | $BF999A | 3/3 | tools/ccheck.py, c/player_way.c |
 | follow_level_rope | $BF99A2 | 22/22 | tools/ccheck.py, c/player_way.c |
 | follow_rope | $BF99DB | 50/61 | tools/ccheck.py, c/player_way.c |
@@ -1220,7 +1220,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | state_fallen | $BF9BA1 | 14/15 | tools/ccheck.py, c/player_state.c |
 | state_exit_slow | $BF9BC9 | 12/12 | tools/ccheck.py, c/player_state.c |
 | swim_animation | $BF9BE9 | 5/8 | tools/ccheck.py, c/player_state.c |
-| state_exit_slow_walk | $BF9BFE | 14/20 | tools/ccheck.py, c/player_state.c |
+| state_exit_slow_walk | $BF9BFE | 20/20 | tools/ccheck.py, c/player_state.c |
 | state_exit_slow_dark | $BF9C33 | 5/5 | tools/ccheck.py, c/player_state.c |
 | state_bonus_fallen | $BF9C3F | 9/9 | tools/ccheck.py, c/player_state.c |
 | state_left_51 | $BF9C57 | 14/15 | tools/ccheck.py, c/player_state.c |
@@ -1229,16 +1229,16 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | state_speaks | $BF9CD1 | 2/2 | tools/ccheck.py, c/player_state.c |
 | state_speaks_behind | $BF9CD6 | 5/5 | tools/ccheck.py, c/player_state.c |
 | state_won_dark | $BF9CE4 | 3/3 | tools/ccheck.py, c/player_state.c |
-| state_won_nothing | $BF9CEC | 10/11 | tools/ccheck.py, c/player_state.c |
+| state_won_nothing | $BF9CEC | 11/11 | tools/ccheck.py, c/player_state.c |
 | state_come_out | $BF9D09 | 36/36 | tools/ccheck.py, c/player_state.c |
 | end_come_out | $BF9D5F | 52/52 | tools/ccheck.py, c/player_state.c |
 | state_in_start_barrel | $BF9DE0 | 3/3 | tools/ccheck.py, c/player_state.c |
 | state_start_shot | $BF9DE7 | 19/19 | tools/ccheck.py, c/player_state.c |
 | state_shot_away_dark | $BF9E15 | 9/9 | tools/ccheck.py, c/player_state.c |
-| state_swim_thrown | $BF9E2F | 0/4 | tools/ccheck.py, c/player_state.c |
+| state_swim_thrown | $BF9E2F | 3/4 | tools/ccheck.py, c/player_state.c |
 | state_swim_dying | $BF9E38 | 16/17 | tools/ccheck.py, c/player_state.c |
 | state_thrust_ready | $BF9E5A | 10/10 | tools/ccheck.py, c/player_state.c |
-| state_thrust | $BF9E76 | 0/11 | tools/ccheck.py, c/player_state.c |
+| state_thrust | $BF9E76 | 11/11 | tools/ccheck.py, c/player_state.c |
 | sword_hits | $BF9E95 | 6/26 | tools/ccheck.py, c/player_state.c |
 | state_to_sign_room | $BF9EDB | 27/27 | tools/ccheck.py, c/player_state.c |
 | keep_return_level | $BF9F27 | 17/17 | tools/ccheck.py, c/player_state.c |
@@ -1256,14 +1256,14 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | check_rope_end | $BFA0F9 | 11/11 | tools/ccheck.py, c/player_event.c |
 | roll_again_on_landing | $BFA110 | 15/15 | tools/ccheck.py, c/player_event.c |
 | take_message | $BFA132 | 28/28 | tools/ccheck.py, c/player_event.c |
-| lose_ground | $BFA176 | 25/27 | tools/ccheck.py, c/player_event.c |
+| lose_ground | $BFA176 | 27/27 | tools/ccheck.py, c/player_event.c |
 | be_hit | $BFA1B9 | 74/74 | tools/ccheck.py, c/player_event.c |
 | other_drops_carried | $BFA27F | 15/15 | tools/ccheck.py, c/player_event.c |
 | drop_carried | $BFA29B | 27/27 | tools/ccheck.py, c/player_event.c |
 | lose_animal | $BFA2DB | 29/48 | tools/ccheck.py, c/player_event.c |
 | animal_runs_off | $BFA35C | 31/31 | tools/ccheck.py, c/player_event.c |
 | take_message_swimming | $BFA3CA | 14/14 | tools/ccheck.py, c/player_event.c |
-| be_hit_swimming | $BFA3E9 | 40/55 | tools/ccheck.py, c/player_event.c |
+| be_hit_swimming | $BFA3E9 | 54/55 | tools/ccheck.py, c/player_event.c |
 | to_front | $BFA47C | 4/4 | tools/ccheck.py, c/player_event.c |
 | count_protection | $BFA485 | 33/33 | tools/ccheck.py, c/player_event.c |
 | begin_protection | $BFA4D5 | 11/11 | tools/ccheck.py, c/player_event.c |
@@ -1285,7 +1285,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | ground_drops_ahead | $BFAC49 | 31/31 | tools/ccheck.py, c/player_move.c |
 | at_an_edge | $BFAC8E | 32/32 | tools/ccheck.py, c/player_move.c |
 | depth_in_ground | $BFACFC | 17/17 | tools/ccheck.py, c/player_move.c |
-| swim_with_ground | $BFAD23 | 104/111 | tools/ccheck.py, c/player_move.c |
+| swim_with_ground | $BFAD23 | 111/111 | tools/ccheck.py, c/player_move.c |
 | fall_kong | $BFAF81 | 7/7 | tools/ccheck.py, c/player_move.c |
 | fall_70 | $BFAF97 | 13/13 | tools/ccheck.py, c/player_move.c |
 | sink_kong | $BFAFB2 | 21/21 | tools/ccheck.py, c/player_move.c |
@@ -1304,7 +1304,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | approach_y | $BFB22E | 26/26 | tools/ccheck.py, c/player_move.c |
 | approach_x_plain_far | $BFB264 | 2/2 | tools/ccheck.py, c/player_move.c |
 | approach_x_plain | $BFB268 | 26/26 | tools/ccheck.py, c/player_move.c |
-| run_buttons | $BFB2C5 | 111/112 | tools/ccheck.py, c/player_buttons.c |
+| run_buttons | $BFB2C5 | 112/112 | tools/ccheck.py, c/player_buttons.c |
 | press_up | $BFB3D3 | 9/9 | tools/ccheck.py, c/player_buttons.c |
 | climb_up | $BFB40D | 14/14 | tools/ccheck.py, c/player_buttons.c |
 | press_down | $BFB447 | 9/9 | tools/ccheck.py, c/player_buttons.c |
@@ -1327,7 +1327,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | walk_right | $BFB7A3 | 46/46 | tools/ccheck.py, c/player_buttons.c |
 | step_in_front | $BFB84A | 22/22 | tools/ccheck.py, c/player_buttons.c |
 | press_a | $BFB879 | 4/4 | tools/ccheck.py, c/player_buttons.c |
-| get_off | $BFB881 | 50/61 | tools/ccheck.py, c/player_buttons.c |
+| get_off | $BFB881 | 61/61 | tools/ccheck.py, c/player_buttons.c |
 | press_b | $BFB926 | 4/4 | tools/ccheck.py, c/player_buttons.c |
 | note_b | $BFB92E | 9/9 | tools/ccheck.py, c/player_buttons.c |
 | jump | $BFB940 | 144/144 | tools/ccheck.py, c/player_buttons.c |
@@ -1335,7 +1335,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | tell_holder | $BFBB41 | 6/6 | tools/ccheck.py, c/player_buttons.c |
 | hold_kong | $BFBB4E | 6/6 | tools/ccheck.py, c/player_buttons.c |
 | be_held | $BFBB58 | 62/62 | tools/ccheck.py, c/player_buttons.c |
-| swim_stroke | $BFBBF8 | 17/18 | tools/ccheck.py, c/player_buttons.c |
+| swim_stroke | $BFBBF8 | 18/18 | tools/ccheck.py, c/player_buttons.c |
 | stroke_speed | $BFBC25 | 11/11 | tools/ccheck.py, c/player_buttons.c |
 | press_x | $BFBC3D | 7/7 | tools/ccheck.py, c/player_buttons.c |
 | let_go | $BFBC4F | 28/28 | tools/ccheck.py, c/player_buttons.c |
@@ -1352,7 +1352,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | choose_level_number | $BFBF77 | 19/19 | tools/ccheck.py, c/player_buttons.c |
 | take_over | $BFBFA4 | 18/18 | tools/ccheck.py, c/player_buttons.c |
 | press_select | $BFBFCF | 4/4 | tools/ccheck.py, c/player_buttons.c |
-| change_places | $BFBFD7 | 72/96 | tools/ccheck.py, c/player_buttons.c |
+| change_places | $BFBFD7 | 96/96 | tools/ccheck.py, c/player_buttons.c |
 | both_clap | $BFC08B | 8/8 | tools/ccheck.py, c/player_buttons.c |
 | stop_and_clap | $BFC0A0 | 20/20 | tools/ccheck.py, c/player_buttons.c |
 | clap | $BFC0C6 | 21/21 | tools/ccheck.py, c/player_buttons.c |
@@ -1367,8 +1367,8 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | write_place | $BFC3C8 | 74/74 | tools/ccheck.py, c/player_way.c |
 | follow_way | $BFC486 | 86/86 | tools/ccheck.py, c/player_way.c |
 | follow_way_swimming | $BFC55A | 31/31 | tools/ccheck.py, c/player_way.c |
-| run_shown_only | $BFC697 | 12/19 | tools/ccheck.py, c/things_effect.c |
-| run_plain_mover | $BFC707 | 8/10 | tools/ccheck.py, c/things_effect.c |
+| run_shown_only | $BFC697 | 19/19 | tools/ccheck.py, c/things_effect.c |
+| run_plain_mover | $BFC707 | 10/10 | tools/ccheck.py, c/things_effect.c |
 | take_defeat_far | $BFC722 | 2/2 | tools/ccheck.py, c/things_touch.c |
 | take_defeat | $BFC726 | 16/16 | tools/ccheck.py, c/things_touch.c |
 | hurt_on_touch_far | $BFC747 | 2/2 | tools/ccheck.py, c/things_touch.c |
@@ -1378,9 +1378,9 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | hurt_unless_beaten | $BFC768 | 1/1 | tools/ccheck.py, c/things_touch.c |
 | hurt_weaker_kong | $BFC76C | 22/22 | tools/ccheck.py, c/things_touch.c |
 | strike_kong | $BFC79E | 7/7 | tools/ccheck.py, c/things_touch.c |
-| strike_kong_far | $BFC7AF | 0/2 | tools/ccheck.py, c/things_touch.c |
+| strike_kong_far | $BFC7AF | 2/2 | tools/ccheck.py, c/things_touch.c |
 | hurt_unless_from_barrel_far | $BFC7BF | 2/2 | tools/ccheck.py, c/things_touch.c |
-| hurt_unless_from_barrel | $BFC7C3 | 18/19 | tools/ccheck.py, c/things_touch.c |
+| hurt_unless_from_barrel | $BFC7C3 | 19/19 | tools/ccheck.py, c/things_touch.c |
 | run_type_29 | $BFC7EB | 6/6 | tools/ccheck.py, c/things_enemy.c |
 | run_type_06 | $BFC869 | 6/6 | tools/ccheck.py, c/things_enemy.c |
 | run_animated_in_picture | $BFC938 | 2/2 | tools/ccheck.py, c/things_effect.c |
@@ -1392,7 +1392,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | run_animal | $BFCB38 | 6/6 | tools/ccheck.py, c/things_animal.c |
 | stay_with_owner | $BFCD54 | 24/24 | tools/ccheck.py, c/things_barrel.c |
 | take_message_free | $BFCD8F | 36/36 | tools/ccheck.py, c/things_barrel.c |
-| take_message_held | $BFCDEB | 63/108 | tools/ccheck.py, c/things_barrel.c |
+| take_message_held | $BFCDEB | 108/108 | tools/ccheck.py, c/things_barrel.c |
 | run_barrel | $BFCF0C | 6/6 | tools/ccheck.py, c/things_barrel.c |
 | fall_and_roll | $BFCF96 | 7/7 | tools/ccheck.py, c/things_barrel.c |
 | turn_at_new_wall | $BFD23C | 17/17 | tools/ccheck.py, c/things_barrel.c |
@@ -1403,9 +1403,9 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | hit_enemies_far | $BFD320 | 2/2 | tools/ccheck.py, c/things_barrel.c |
 | hit_enemies_13 | $BFD324 | 2/2 | tools/ccheck.py, c/things_barrel.c |
 | hit_enemies_3 | $BFD329 | 1/1 | tools/ccheck.py, c/things_barrel.c |
-| hit_enemies | $BFD32C | 31/33 | tools/ccheck.py, c/things_barrel.c |
-| hit_kong | $BFD386 | 18/20 | tools/ccheck.py, c/things_barrel.c |
-| new_wall | $BFD3B8 | 13/15 | tools/ccheck.py, c/things_barrel.c |
+| hit_enemies | $BFD32C | 33/33 | tools/ccheck.py, c/things_barrel.c |
+| hit_kong | $BFD386 | 20/20 | tools/ccheck.py, c/things_barrel.c |
+| new_wall | $BFD3B8 | 15/15 | tools/ccheck.py, c/things_barrel.c |
 | has_landed | $BFD3D0 | 9/9 | tools/ccheck.py, c/things_barrel.c |
 | run_type_18 | $BFD3E1 | 6/6 | tools/ccheck.py, c/things_enemy.c |
 | run_animated_17 | $BFD4DB | 1/1 | tools/ccheck.py, c/things_effect.c |
@@ -1413,17 +1413,17 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | run_letter_in_corner | $BFD50C | 5/5 | tools/ccheck.py, c/things_pickup.c |
 | run_letter | $BFD6CF | 76/76 | tools/ccheck.py, c/things_pickup.c |
 | run_bunch | $BFD7A3 | 5/5 | tools/ccheck.py, c/things_pickup.c |
-| fly_to_counter | $BFD8DB | 53/57 | tools/ccheck.py, c/things_pickup.c |
-| drop_and_land | $BFD946 | 0/5 | tools/ccheck.py, c/things_pickup.c |
+| fly_to_counter | $BFD8DB | 55/57 | tools/ccheck.py, c/things_pickup.c |
+| drop_and_land | $BFD946 | 5/5 | tools/ccheck.py, c/things_pickup.c |
 | add_bananas_far | $BFD953 | 2/2 | tools/ccheck.py, c/things_sound.c |
 | add_bananas | $BFD957 | 7/7 | tools/ccheck.py, c/things_sound.c |
 | run_exit | $BFD967 | 17/17 | tools/ccheck.py, c/things_exit.c |
-| run_exit_51 | $BFD993 | 19/36 | tools/ccheck.py, c/things_exit.c |
-| run_doorway | $BFD9E9 | 25/36 | tools/ccheck.py, c/things_exit.c |
+| run_exit_51 | $BFD993 | 36/36 | tools/ccheck.py, c/things_exit.c |
+| run_doorway | $BFD9E9 | 36/36 | tools/ccheck.py, c/things_exit.c |
 | run_type_20 | $BFDA4B | 6/6 | tools/ccheck.py, c/things_enemy.c |
 | run_bouncer | $BFDA99 | 6/6 | tools/ccheck.py, c/things_enemy.c |
-| direction_from_other_far | $BFDB5A | 0/2 | tools/ccheck.py, c/things_effect.c |
-| direction_from_other | $BFDBC3 | 0/91 | tools/ccheck.py, c/things_effect.c |
+| direction_from_other_far | $BFDB5A | 2/2 | tools/ccheck.py, c/things_effect.c |
+| direction_from_other | $BFDBC3 | 91/91 | tools/ccheck.py, c/things_effect.c |
 | stands_on_far | $BFDC76 | 2/2 | tools/ccheck.py, c/things_touch.c |
 | stands_on | $BFDC7A | 5/5 | tools/ccheck.py, c/things_touch.c |
 | run_fixed_tyre | $BFDD2C | 6/6 | tools/ccheck.py, c/things_tyre.c |
@@ -1460,15 +1460,15 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | sway_up_down | $BFF5E7 | 36/36 | tools/ccheck.py, c/things_move.c |
 | sway_sideways | $BFF63F | 36/36 | tools/ccheck.py, c/things_move.c |
 | times_radius | $BFF7CC | 19/19 | tools/ccheck.py, c/things_move.c |
-| give_way | $BFF87E | 0/24 | tools/ccheck.py, c/things_move.c |
-| gone_far_enough | $BFF90D | 0/17 | tools/ccheck.py, c/things_move.c |
+| give_way | $BFF87E | 24/24 | tools/ccheck.py, c/things_move.c |
+| gone_far_enough | $BFF90D | 17/17 | tools/ccheck.py, c/things_move.c |
 | random_8_far | $BFFA92 | 2/2 | tools/ccheck.py, c/things_sound.c |
 | random_8 | $BFFA96 | 19/19 | tools/ccheck.py, c/things_sound.c |
 | random_16_far | $BFFAB6 | 2/2 | tools/ccheck.py, c/things_sound.c |
 | random_16 | $BFFABA | 13/13 | tools/ccheck.py, c/things_sound.c |
 | count_defeated_far | $BFFAD1 | 2/2 | tools/ccheck.py, c/things_sound.c |
 | count_defeated | $BFFAD5 | 10/10 | tools/ccheck.py, c/things_sound.c |
-| sound_of_defeat | $BFFAEE | 29/37 | tools/ccheck.py, c/things_sound.c |
+| sound_of_defeat | $BFFAEE | 37/37 | tools/ccheck.py, c/things_sound.c |
 | two_effects | $BFFB50 | 4/4 | tools/ccheck.py, c/things_sound.c |
 | effect_voice_4_far | $BFFB5E | 2/2 | tools/ccheck.py, c/things_sound.c |
 | effect_voice_4 | $BFFB62 | 4/4 | tools/ccheck.py, c/things_sound.c |
@@ -1483,7 +1483,7 @@ Each routine with a NATIVE line: how many of its instructions a compared call ha
 | move_with_ground | $BFFBE7 | 148/148 | tools/ccheck.py, c/things_move.c |
 | run_for_a_time | $BFFD54 | 6/6 | tools/ccheck.py, c/things_effect.c |
 | run_model | $BFFD64 | 5/5 | tools/ccheck.py, c/things_effect.c |
-| effect_asked_for | $BFFD71 | 0/12 | tools/ccheck.py, c/things_sound.c |
+| effect_asked_for | $BFFD71 | 12/12 | tools/ccheck.py, c/things_sound.c |
 | cheer_level_won | $BFFD8C | 2/2 | tools/ccheck.py, c/things_sound.c |
 | cheer_boss_won | $BFFDA6 | 11/11 | tools/ccheck.py, c/things_sound.c |
 
@@ -1548,230 +1548,41 @@ the others ran in a play but not in a compared call (the recordings and levels o
 | $80FC8A-$80FC8B language_frame | 2 | ran in a play, not in a compared call |
 | $81D5F0-$81D600 wait_for_end_of_credits | 7 | ran in a play, not in a compared call |
 | $81D937-$81D93E step_cast_script | 4 | never seen running |
-| $B5841F-$B58423 set_light_switch_near | 2 | ran in a play, not in a compared call |
-| $B58424-$B5845E take_palette_by_level_1 | 24 | ran in a play, not in a compared call |
-| $B58474-$B58492 take_palette_by_level_2 | 13 | ran in a play, not in a compared call |
-| $B584AF-$B584B2 take_palette_by_level_3 | 2 | ran in a play, not in a compared call |
-| $B58532-$B58549 look_as_the_level_1 | 8 | 4 never seen running, the others not in a compared call |
-| $B6A6AF-$B6A6CC breaks_cart | 11 | ran in a play, not in a compared call |
 | $B6AB89-$B6AB8F fly_path | 3 | ran in a play, not in a compared call |
 | $B6B02E-$B6B039 burn_fuel | 5 | never seen running |
-| $B6B07F-$B6B084 type_5c | 3 | ran in a play, not in a compared call |
-| $B6C39D-$B6C3C4 drum_is_hit | 16 | never seen running |
-| $B6C40F-$B6C41A type_6b | 4 | never seen running |
-| $B6C4BF-$B6C4BF type_6a | 1 | ran in a play, not in a compared call |
-| $B6C87B-$B6C8DB place_in_row | 42 | ran in a play, not in a compared call |
-| $B6CB00-$B6CB0B compare_with_last | 6 | ran in a play, not in a compared call |
-| $B6CB47-$B6CB53 compare_with_place | 6 | 3 never seen running, the others not in a compared call |
-| $B6CB5C-$B6CB5C compare_with_place | 1 | ran in a play, not in a compared call |
-| $B6CD18-$B6CD35 game_won | 14 | never seen running |
-| $B6CD40-$B6CD43 game_won | 2 | ran in a play, not in a compared call |
-| $B6CD63-$B6CD72 game_won | 8 | ran in a play, not in a compared call |
-| $B6CD8A-$B6CD8C remove_member | 2 | ran in a play, not in a compared call |
-| $B6CD99-$B6CDAE make_real_prize | 11 | ran in a play, not in a compared call |
-| $B6CDB5-$B6CDDB game_lost | 14 | ran in a play, not in a compared call |
-| $B6CDDC-$B6CDFA smoke_member | 14 | ran in a play, not in a compared call |
-| $B6CE31-$B6CE42 smoke_alone | 8 | never seen running |
-| $B6D00E-$B6D052 give_prize | 27 | never seen running |
-| $B6D2A4-$B6D2B6 make_member_4 | 9 | ran in a play, not in a compared call |
-| $B6D2B7-$B6D2C9 make_member_5 | 9 | ran in a play, not in a compared call |
-| $B6D394-$B6D3AE sound_of_prize | 11 | ran in a play, not in a compared call |
-| $B6D4AB-$B6D4AB show_prize | 1 | ran in a play, not in a compared call |
-| $B6D4CC-$B6D4CC show_prize | 1 | ran in a play, not in a compared call |
-| $B6D7AE-$B6D7B6 card_is_touched | 4 | ran in a play, not in a compared call |
-| $B6D89D-$B6D8A9 change_radius | 6 | 1 never seen running, the others not in a compared call |
-| $B6D8BF-$B6D8DA flicker_card | 11 | ran in a play, not in a compared call |
-| $B6D8E0-$B6D901 flicker_card | 13 | ran in a play, not in a compared call |
-| $B6D91F-$B6D953 sparkle | 21 | ran in a play, not in a compared call |
-| $B6DF63-$B6DF63 bee_touch | 1 | never seen running |
-| $B6DFC9-$B6DFDF bee_touch | 8 | ran in a play, not in a compared call |
-| $B6E4FD-$B6E510 bird_touch | 8 | never seen running |
-| $B6E58E-$B6E5BF bird_touch | 19 | ran in a play, not in a compared call |
-| $B6F428-$B6F42B shoot_kong_far | 2 | never seen running |
-| $B6F487-$B6F49F shoot_kong | 10 | never seen running |
-| $B6F620-$B6F620 flap | 1 | ran in a play, not in a compared call |
-| $B6F642-$B6F645 aim_at_kong | 2 | ran in a play, not in a compared call |
-| $B6F668-$B6F66F aim_at_kong | 5 | never seen running |
-| $B6F6A3-$B6F6A3 aim_x | 1 | ran in a play, not in a compared call |
-| $B6F6C4-$B6F6DB aim_y | 13 | ran in a play, not in a compared call |
-| $B6F7B5-$B6F7DA show_kongs | 17 | ran in a play, not in a compared call |
-| $B6F7DB-$B6F7F5 show_animal | 13 | ran in a play, not in a compared call |
-| $B6F7F6-$B6F855 hide_kongs | 37 | ran in a play, not in a compared call |
-| $B6F856-$B6F874 hide_animal | 14 | 9 never seen running, the others not in a compared call |
-| $B6F9C9-$B6F9E2 leave_room | 10 | never seen running |
-| $B6FA2F-$B6FA5B show_bananas_owned | 17 | never seen running |
-| $B6FCBA-$B6FCC9 stop_camera | 6 | ran in a play, not in a compared call |
-| $B6FCFF-$B6FCFF put_barrel_ahead | 1 | never seen running |
-| $B6FD22-$B6FD22 put_barrel_ahead | 1 | never seen running |
-| $B6FD32-$B6FD34 put_barrel_ahead | 2 | never seen running |
-| $B6FD95-$B6FDAF shorten_way | 12 | ran in a play, not in a compared call |
 | $B89355-$B8936F find_language | 11 | never seen running |
 | $B8974B-$B89762 restart_game | 10 | ran in a play, not in a compared call |
 | $BCF09D-$BCF0A3 run_animation | 5 | never seen running |
 | $BCF0BD-$BCF0C4 run_animation | 5 | never seen running |
 | $BDF8F7-$BDF921 kind_14_quiet | 18 | never seen running |
-| $BDF97E-$BDF98C kind_13_large | 6 | never seen running |
-| $BDF994-$BDF9AC kind_7_early_without_tiles | 11 | ran in a play, not in a compared call |
-| $BDF9C1-$BDF9C1 kind_11_later | 1 | never seen running |
-| $BDFB09-$BDFB2D kind_16_at_height_without_tiles | 18 | ran in a play, not in a compared call |
-| $BDFBD0-$BDFBDA kind_5_group | 5 | 3 never seen running, the others not in a compared call |
 | $BDFC41-$BDFC41 make_one_of_group | 1 | never seen running |
-| $BDFCDC-$BDFCEA make_one_of_group | 6 | never seen running |
-| $BDFCFA-$BDFD1F kind_10_countdown | 17 | ran in a play, not in a compared call |
-| $BDFD9D-$BDFDA0 event_weather_1 | 2 | ran in a play, not in a compared call |
-| $BDFDA2-$BDFDA5 event_weather_2 | 2 | ran in a play, not in a compared call |
-| $BDFE51-$BDFE52 kind_9_parts | 2 | never seen running |
-| $BDFF2B-$BDFF30 watch_passages | 3 | ran in a play, not in a compared call |
-| $BE8086-$BE8090 start_animation_of_animal | 6 | never seen running |
-| $BE83F1-$BE8412 start_simple_animation | 18 | ran in a play, not in a compared call |
-| $BE8414-$BE849A step_simple_animation | 71 | 42 never seen running, the others not in a compared call |
-| $BE88FA-$BE8907 swim_now | 5 | never seen running |
-| $BE8B16-$BE8B2D both_go_on | 10 | ran in a play, not in a compared call |
-| $BE8B5A-$BE8B72 end_of_cheer | 9 | never seen running |
-| $BE8CB6-$BE8CBC go_on_or_follow | 3 | never seen running |
-| $BE8EEC-$BE8F05 put_barrel_down | 11 | ran in a play, not in a compared call |
-| $BE9317-$BE933F on_listed_slope | 17 | ran in a play, not in a compared call |
-| $BE9347-$BE934A on_listed_slope | 2 | ran in a play, not in a compared call |
-| $BE9387-$BE93A1 on_listed_slope | 15 | ran in a play, not in a compared call |
-| $BE93A5-$BE93AE on_listed_slope | 5 | ran in a play, not in a compared call |
-| $BE94FD-$BE9500 roll_into_others | 2 | ran in a play, not in a compared call |
-| $BE959F-$BE95A9 bubbles_de04 | 5 | 2 never seen running, the others not in a compared call |
-| $BE96F7-$BE96FD fall_fast | 3 | never seen running |
-| $BE9742-$BE974D bounce_on | 5 | never seen running |
-| $BE97CD-$BE97D0 kong_goes_to_12 | 2 | never seen running |
-| $BE980D-$BE9815 to_13 | 4 | never seen running |
 | $BE993A-$BE993A lose_life_step | 1 | never seen running |
-| $BE998B-$BE9992 kong_goes_to_0b | 3 | never seen running |
-| $BE9D29-$BE9D2F others_wait | 3 | never seen running |
-| $BE9DD2-$BE9DE7 swim_off_hurt | 8 | ran in a play, not in a compared call |
-| $BE9FDD-$BE9FDD to_run | 1 | never seen running |
-| $BEA692-$BEA6AC jump_away | 10 | ran in a play, not in a compared call |
-| $BEA784-$BEA78B go_on_from_landing | 3 | never seen running |
-| $BEA7B8-$BEA7C4 kongs_change_places | 5 | ran in a play, not in a compared call |
-| $BEA7FD-$BEA80A rise_0700_with_sound_2 | 5 | ran in a play, not in a compared call |
-| $BEA80B-$BEA818 rise_0800_with_sound | 5 | ran in a play, not in a compared call |
-| $BEA8C4-$BEA8CA set_1E1D | 3 | ran in a play, not in a compared call |
-| $BEA9E1-$BEA9E8 make_85d1 | 3 | never seen running |
-| $BEACE0-$BEACE7 lie | 3 | never seen running |
-| $BEACE9-$BEACF0 kong_goes_to_57 | 3 | ran in a play, not in a compared call |
-| $BEAEA1-$BEAEA8 make_85ed | 3 | never seen running |
-| $BEAED6-$BEAEE5 leap_forward | 7 | never seen running |
-| $BEAEE8-$BEAEEE rise_0200_too | 3 | never seen running |
-| $BEAEEF-$BEAEF5 rise_0400 | 3 | never seen running |
-| $BEAEF6-$BEAF04 make_two_868b | 5 | never seen running |
-| $BEB4F3-$BEB4FA kong_goes_to_0b_too | 3 | never seen running |
-| $BEB6FF-$BEB71F thrown_up_2 | 12 | never seen running |
-| $BEB720-$BEB726 fall_fast_2 | 3 | never seen running |
-| $BEB91E-$BEB921 sound_10_if_seen | 2 | never seen running |
-| $BEB966-$BEB975 set_way_0400 | 7 | never seen running |
-| $BEB97F-$BEB982 goes_to_0f6 | 2 | never seen running |
-| $BEBB66-$BEBB6D rider_goes_to_3f | 3 | ran in a play, not in a compared call |
-| $BEBBE2-$BEBBE5 goes_to_03e | 2 | ran in a play, not in a compared call |
-| $BEBBFF-$BEBC05 sets_swordfish | 3 | ran in a play, not in a compared call |
-| $BEBC06-$BEBC16 protect_a_little | 7 | ran in a play, not in a compared call |
-| $BEBC17-$BEBC38 begin_thrust | 13 | ran in a play, not in a compared call |
-| $BEBC70-$BEBC70 rise_when_on_ground | 1 | ran in a play, not in a compared call |
-| $BEBCB6-$BEBCFB ride_into_others | 28 | never seen running |
-| $BEBDCC-$BEBDCF ride_running | 2 | ran in a play, not in a compared call |
-| $BEBDFF-$BEBE02 dust_of_rambi | 2 | ran in a play, not in a compared call |
-| $BEBE0F-$BEBE24 dust_of_expresso | 9 | ran in a play, not in a compared call |
-| $BEBEF2-$BEBEFE begin_mounting | 5 | never seen running |
-| $BEC34D-$BEC35C set_way_0400_2 | 7 | never seen running |
-| $BEC864-$BEC873 set_way_0400_3 | 7 | never seen running |
-| $BECAB0-$BECAB9 land_on_animal_when_touching | 5 | ran in a play, not in a compared call |
-| $BECC97-$BECC97 next_18c | 1 | ran in a play, not in a compared call |
-| $BECE33-$BECE3C walk_on_with_0ed | 4 | never seen running |
-| $BED057-$BED05E make_8971 | 3 | ran in a play, not in a compared call |
-| $BED064-$BED08B let_out | 16 | never seen running |
-| $BED098-$BED0AF let_out | 8 | never seen running |
-| $BED1C3-$BED1D5 next_by_state_4 | 7 | 2 never seen running, the others not in a compared call |
-| $BED241-$BED241 throw_up | 1 | never seen running |
 | $BED262-$BED262 throw_up | 1 | never seen running |
-| $BED4BB-$BED4C4 make_partner | 5 | never seen running |
-| $BEDAD7-$BEDADA goes_to_148 | 2 | ran in a play, not in a compared call |
-| $BEDCA8-$BEDCAB set_state_0 | 2 | never seen running |
-| $BEDE69-$BEDE6C take_missile | 2 | ran in a play, not in a compared call |
-| $BEDE72-$BEDE72 throw_missile | 1 | never seen running |
-| $BEDF4F-$BEDF61 turn_with_16b | 9 | never seen running |
-| $BEDF86-$BEDF92 turned_to_16a | 5 | never seen running |
-| $BEE0E8-$BEE0FA turn_with_173 | 9 | ran in a play, not in a compared call |
-| $BEE11F-$BEE12B turned_to_172 | 5 | ran in a play, not in a compared call |
-| $BEE34A-$BEE34D shake_if_seen | 2 | ran in a play, not in a compared call |
-| $BEE3C1-$BEE3CD next_188_when_set | 6 | ran in a play, not in a compared call |
-| $BEE3D1-$BEE3E6 harmless_again | 8 | ran in a play, not in a compared call |
-| $BEE3F9-$BEE3FC turn_with_187 | 2 | ran in a play, not in a compared call |
-| $BEE5D9-$BEE5DC turn_like_kong | 2 | ran in a play, not in a compared call |
-| $BEE600-$BEE603 goes_to_192 | 2 | ran in a play, not in a compared call |
-| $BEE768-$BEE77C make_f8c5_in_state_4 | 7 | ran in a play, not in a compared call |
-| $BEE789-$BEE793 jump_again | 4 | ran in a play, not in a compared call |
-| $BEEB36-$BEEB40 make_fde1 | 4 | ran in a play, not in a compared call |
-| $BEEE51-$BEEE5B make_fd07 | 4 | ran in a play, not in a compared call |
-| $BEEE66-$BEEE69 goes_to_1a6 | 2 | ran in a play, not in a compared call |
-| $BEEEA9-$BEEEBD time_by_part | 10 | ran in a play, not in a compared call |
-| $BEEEBE-$BEEEE1 remove_part | 15 | ran in a play, not in a compared call |
-| $BEEF38-$BEEF3B land_with_owner | 2 | ran in a play, not in a compared call |
-| $BF88B8-$BF8952 mount | 58 | 41 never seen running, the others not in a compared call |
 | $BF8D60-$BF8D60 state_tossed | 1 | never seen running |
 | $BF8D6F-$BF8D6F state_8 | 1 | never seen running |
-| $BF8E0A-$BF8E0A state_take_over | 1 | ran in a play, not in a compared call |
-| $BF8EEC-$BF8FA6 state_take_over | 73 | 18 never seen running, the others not in a compared call |
-| $BF9043-$BF9043 state_roll_start | 1 | ran in a play, not in a compared call |
-| $BF909B-$BF90B3 state_ride | 9 | ran in a play, not in a compared call |
-| $BF912C-$BF9168 animal_hits | 24 | never seen running |
-| $BF92F1-$BF92F8 walk_animation | 3 | never seen running |
+| $BF8EEC-$BF8F03 state_take_over | 9 | never seen running |
+| $BF8F26-$BF8F83 state_take_over | 36 | ran in a play, not in a compared call |
+| $BF8F8F-$BF8F9D state_take_over | 6 | never seen running |
+| $BF90B3-$BF90B3 state_ride | 1 | ran in a play, not in a compared call |
+| $BF912C-$BF9168 animal_hits | 24 | ran in a play, not in a compared call |
 | $BF9359-$BF9359 state_float | 1 | never seen running |
-| $BF9890-$BF9890 state_held_51 | 1 | never seen running |
-| $BF98C9-$BF98D7 sword_touches | 7 | never seen running |
+| $BF98C9-$BF98D7 sword_touches | 7 | ran in a play, not in a compared call |
 | $BF98E5-$BF98FD thrust | 10 | ran in a play, not in a compared call |
-| $BF9933-$BF9936 end_walk_in | 2 | ran in a play, not in a compared call |
 | $BF9A28-$BF9A3D follow_rope | 10 | never seen running |
 | $BF9A50-$BF9A50 follow_rope | 1 | never seen running |
 | $BF9BC8-$BF9BC8 state_fallen | 1 | never seen running |
 | $BF9BF6-$BF9BFD swim_animation | 3 | never seen running |
-| $BF9C23-$BF9C32 state_exit_slow_walk | 6 | never seen running |
 | $BF9C7D-$BF9C7D state_left_51 | 1 | never seen running |
-| $BF9CFB-$BF9CFB state_won_nothing | 1 | never seen running |
-| $BF9E2F-$BF9E37 state_swim_thrown | 4 | never seen running |
+| $BF9E37-$BF9E37 state_swim_thrown | 1 | never seen running |
 | $BF9E51-$BF9E51 state_swim_dying | 1 | never seen running |
-| $BF9E76-$BF9E94 state_thrust | 11 | ran in a play, not in a compared call |
-| $BF9EA5-$BF9ED6 sword_hits | 20 | never seen running |
+| $BF9EA5-$BF9ED6 sword_hits | 20 | ran in a play, not in a compared call |
 | $BF9FD3-$BF9FDD state_wait_start | 5 | never seen running |
 | $BF9FE1-$BF9FEA state_wait_start | 4 | never seen running |
 | $BFA04F-$BFA059 state_swim_wait_start | 5 | never seen running |
 | $BFA05D-$BFA066 state_swim_wait_start | 4 | never seen running |
-| $BFA197-$BFA19A lose_ground | 2 | never seen running |
-| $BFA326-$BFA35B lose_animal | 19 | never seen running |
-| $BFA3EE-$BFA3EE be_hit_swimming | 1 | never seen running |
-| $BFA3F9-$BFA41F be_hit_swimming | 14 | ran in a play, not in a compared call |
-| $BFAD86-$BFAD91 swim_with_ground | 6 | ran in a play, not in a compared call |
-| $BFADA2-$BFADA2 swim_with_ground | 1 | never seen running |
-| $BFB2EA-$BFB2EA run_buttons | 1 | never seen running |
+| $BFA326-$BFA35B lose_animal | 19 | ran in a play, not in a compared call |
+| $BFA3EE-$BFA3EE be_hit_swimming | 1 | ran in a play, not in a compared call |
 | $BFB5D5-$BFB5DA walking_speed | 3 | ran in a play, not in a compared call |
-| $BFB906-$BFB925 get_off | 11 | never seen running |
 | $BFBB23-$BFBB23 jump_off_rope | 1 | never seen running |
-| $BFBC0A-$BFBC0A swim_stroke | 1 | ran in a play, not in a compared call |
 | $BFBCB0-$BFBCB3 press_thrust | 2 | ran in a play, not in a compared call |
-| $BFC023-$BFC023 change_places | 1 | ran in a play, not in a compared call |
-| $BFC153-$BFC18F change_places | 23 | ran in a play, not in a compared call |
-| $BFC6B0-$BFC6BF run_shown_only | 7 | never seen running |
-| $BFC71D-$BFC721 run_plain_mover | 2 | never seen running |
-| $BFC7AF-$BFC7B2 strike_kong_far | 2 | ran in a play, not in a compared call |
-| $BFC7DD-$BFC7DD hurt_unless_from_barrel | 1 | ran in a play, not in a compared call |
-| $BFCDF7-$BFCE72 take_message_held | 45 | 9 never seen running, the others not in a compared call |
-| $BFD36B-$BFD36E hit_enemies | 2 | never seen running |
-| $BFD3A7-$BFD3AA hit_kong | 2 | ran in a play, not in a compared call |
-| $BFD3CC-$BFD3CD new_wall | 2 | never seen running |
-| $BFD8ED-$BFD8ED fly_to_counter | 1 | ran in a play, not in a compared call |
-| $BFD90B-$BFD90B fly_to_counter | 1 | never seen running |
 | $BFD93B-$BFD93C fly_to_counter | 2 | never seen running |
-| $BFD946-$BFD952 drop_and_land | 5 | ran in a play, not in a compared call |
-| $BFD9BC-$BFD9E8 run_exit_51 | 17 | never seen running |
-| $BFDA24-$BFDA3B run_doorway | 11 | never seen running |
-| $BFDB5A-$BFDB5D direction_from_other_far | 2 | never seen running |
-| $BFDBC3-$BFDC75 direction_from_other | 91 | never seen running |
-| $BFF87E-$BFF8AF give_way | 24 | 1 never seen running, the others not in a compared call |
-| $BFF90D-$BFF92D gone_far_enough | 17 | 4 never seen running, the others not in a compared call |
-| $BFFB2D-$BFFB30 sound_of_defeat | 2 | never seen running |
-| $BFFB3C-$BFFB3F sound_of_defeat | 2 | never seen running |
-| $BFFB46-$BFFB4E sound_of_defeat | 4 | ran in a play, not in a compared call |
-| $BFFD71-$BFFD8B effect_asked_for | 12 | ran in a play, not in a compared call |

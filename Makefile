@@ -29,6 +29,7 @@ endif
 disasm: $(BASEROM)
 	$(PY) tools/code_map.py unpack
 	$(PY) tools/disasm.py
+	$(PY) tools/find_assets.py >/dev/null    # the account of every byte follows the listing (tools/check_assets.py catalogue only reads it)
 
 info:
 	$(PY) tools/rominfo.py $(BASEROM)
@@ -72,6 +73,7 @@ $(PCB)/dkc1_headless: $(foreach o,$(GEN) $(PC_COMMON) $(PC_LAKE) main $(C_AREAS:
 publish:
 	$(PY) tools/stage.py --publish $(AREA)
 -include pc/window.mk
+-include packaging/packages.mk
 .PHONY: pc publish
 pc: $(PCB)/dkc1_headless
 

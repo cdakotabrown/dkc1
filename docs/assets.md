@@ -14,7 +14,7 @@ A byte belongs to the first of these that has it:
 4. **Never read**, in this order: all zeros; all $FF; looked at by hand (`LOOKED_AT` in `tools/find_assets.py`, each with what was seen); reads as a row of pictures of sprites; reads as instructions
    (rule below); lies directly behind something a play read; unknown.
 
-`tools/find_assets.py` takes two seconds and writes the same file each time (`check_assets.py catalogue` runs it again and compares).
+`tools/find_assets.py` takes two seconds and writes the same file each time (`check_assets.py catalogue` runs it again, into a file of its own under `build/`, and compares). After a `make disasm` run it: the check only reads and is FAIL until then.
 
 ## The numbers
 `tools/find_assets.py`, 2026-12-25, as printed:
@@ -169,6 +169,7 @@ zeros (single end bytes of scripts). Nothing of what was called unused, of the p
 The larger part of the fall of the two figures (unknown 30917 -> 4731, behind a table 14820 -> 3437) comes from looking: the stretches of the table below that got a name on that day.
 
 ## Song $1A
+Since 2026-12-25 compared: `tools/spcmem.py` (line `sound-song1a` of `make test`): 44520 bytes of the song, the effects and the samples, 0 differ. What follows is the state before that.
 `$80E269` asks for it: when the map is entered and bit $0010 of $057D is set and bit $0002 (Funky's barrel) is not, the map starts with song $1A (564 bytes, 4 seconds) and not with $0C. Bit $0010 is set by
 `MarkLevel` ($BCB931) when a level is finished whose mark in `LevelMarks` was not set yet: the short tune of a level finished for the first time.
 The recordings of `play` that finish a level do ask for it: watched alone, `level1`, `level12`, `level22` and `game` each read the song's entry in the table $8AB15E (by $8AB1D9) and the head of its block

@@ -209,9 +209,11 @@ void hook_logic_done(uint32_t pc)
     } else if (logic_frames % 60 == 0 && !play_on && !rec_on) fingerprint();
 }
 
+static void apu_show(void);
 void frontend_vblank(void)
 {
     static int span;
+    apu_show();
     /* tools/playcheck.py: one draw for each counted wait, whether the pads are read in this blank or not. The original still loads with the reading switched on where the C, which takes
      * no console time, has no blank: drawn there, every button after a set-up in C came one draw late ($0500, logic frame 1105 of level 1). */
     if (hash_every && (frame_by_wai || logic_over)) { waits++; counted = 1; random_input(waits); } else counted = 0;
@@ -432,19 +434,21 @@ static void apply_lpokes(void)
     for (; lpoke_next < nlpokes && lpokes[lpoke_next].at <= logic_frames; lpoke_next++)
         snes.wram[lpokes[lpoke_next].addr & 0x1FFFF] = lpokes[lpoke_next].val;
 }
-/* APU_LOG=n (env): every n frames at line 0, "APU <frame> <SPC RAM hash> <DSP register hash> <echo buffer
- * hash> <hash of the RAM that has never been echo buffer>": the sound driver's state (RAM without the I/O registers and the echo buffer, DSP registers without
- * the voices' ENVX/OUTX), and separately the DSP's echo output (the same
- * as tools/lua/apu_log.lua; both emulators have the SPC caught up to the same point there) */
+/* APU_LOG=n (env): every n frames, "APU <frame> <SPC RAM hash> <DSP register hash> <echo buffer hash> <hash of the RAM that has never been echo buffer>":
+ * the sound driver's state (RAM without the I/O registers and the echo buffer), all 128 registers of the DSP, and separately what the DSP writes by itself, the
+ * echo buffer (the same as tools/lua/apu_log.lua). Shown when line 225 begins (frontend_vblank): with --parity the SPC has just been caught up to the clock of
+ * that line's start, as Mesen2's has (apu_glue.c, apu_sync); it is the one moment of a frame at which both stand at the same clock. Without --parity: as far as
+ * the SPC has been run by then. The frame's number is the one that line 0 behind it has. */
 const uint8_t *apu_debug_ram(void), *apu_debug_dsp(void);
 static unsigned long apu_log;
-static long apu_dump = -1;                /* APU_DUMP=frame: "APUDUMP <hex SPC RAM><hex DSP regs>" */
-static void apply_pokes(void);
-static void line0_hook(void)
+static long apu_dump[64], apu_dumps;      /* APU_DUMP=frame[,frame...]: "APUDUMP <hex SPC RAM><hex DSP regs>" in each, in rising order (tools/lua/apu_log.lua takes one) */
+static int apu_dump_next;
+static void apu_show(void)
 {
-    if (npokes) apply_pokes();
-
-    if (apu_dump == (long)snes.frame) {
+    if (!apu_log && !apu_dumps) return;
+    long frame = (long)snes.frame + (sw[SW_CYCLE_TIMING] != 0);       /* parity: the counter goes on at line 0; otherwise it has already */
+    while (apu_dump_next < apu_dumps && apu_dump[apu_dump_next] < frame) apu_dump_next++;
+    if (apu_dump_next < apu_dumps && apu_dump[apu_dump_next] == frame) {
         printf("APUDUMP ");
         for (int i = 0; i < 0x10000; i++) printf("%02X", apu_debug_ram()[i]);
         for (int i = 0; i < 0x80; i++) printf("%02X", apu_debug_dsp()[i]);
@@ -455,7 +459,7 @@ static void line0_hook(void)
     const uint8_t *r = apu_debug_ram(), *d = apu_debug_dsp();
     unsigned echo = d[0x6D] << 8, echo_end = echo + (d[0x7D] & 15 ? (d[0x7D] & 15) * 2048 : 4);
     if (!(d[0x6C] & 0x20)) for (unsigned i = echo; i < echo_end; i++) was_echo[i & 0xFFFF] = 1;
-    if (snes.frame % apu_log == 0) {
+    if (frame % (long)apu_log == 0) {
         uint32_t hr = 0, he = 0, hd = 0, hn = 0;
         for (unsigned i = 0; i < 0x10000; i++) {
             if (i >= 0xF0 && i <= 0xFF) continue;               /* I/O registers */
@@ -463,9 +467,15 @@ static void line0_hook(void)
             if (!was_echo[i]) hn = hn * 31 + r[i];
             if (in_echo) he = he * 31 + r[i]; else hr = hr * 31 + r[i];
         }
-        for (int i = 0; i < 0x80; i++) if ((i & 15) != 8 && (i & 15) != 9) hd = hd * 31 + d[i];   /* not ENVX/OUTX */
-        printf("APU %lu %08X %08X %08X %08X\n", snes.frame, hr, hd, he, hn);
+        for (int i = 0; i < 0x80; i++) hd = hd * 31 + d[i];     /* ENVX and OUTX, too */
+        printf("APU %ld %08X %08X %08X %08X\n", frame, hr, hd, he, hn);
     }
+}
+
+static void apply_pokes(void);
+static void line0_hook(void)
+{
+    if (npokes) apply_pokes();
 }
 
 static void apply_pokes(void)
@@ -540,8 +550,10 @@ int main(int argc, char **argv)
     if (getenv("HASH_EVERY")) hash_every = strtoul(getenv("HASH_EVERY"), NULL, 10);
     if (getenv("DUMP_AT")) dump_at = atol(getenv("DUMP_AT"));
     if (getenv("APU_LOG")) apu_log = atol(getenv("APU_LOG"));
-    if (getenv("APU_DUMP")) apu_dump = atol(getenv("APU_DUMP"));
-    if ((apu_dump >= 0 || apu_log) && !frame_start_hook) frame_start_hook = line0_hook;     /* also without a replay (LEVEL=, REC=): the hook only reads and prints then */
+    for (char *p = getenv("APU_DUMP"); p && *p && apu_dumps < 64; ) {
+        apu_dump[apu_dumps++] = strtol(p, &p, 10);
+        if (*p == ',') p++; else break;
+    }
     if (getenv("STATE_TEST")) {
         char *p = getenv("STATE_TEST");
         st_at = strtoul(p, &p, 10);

@@ -8,7 +8,14 @@
  * NATIVE_FUZZ=n after a real call, n more with 1 to 4 of the values changed that the original READ from WRAM or got in A, X, Y. States on which the
  *               original itself fails (crash, no return within the limit) are counted as "impossible", not as passed.
  * Works without cycle timing only (--enhanced): C takes no time. */
+#ifdef _WIN32            /* there the check (NATIVE=check) has no time limit, and a jump out of a memory fault is not promised */
+#define sigjmp_buf jmp_buf
+#define sigsetjmp(buf, mask) setjmp(buf)
+#define siglongjmp longjmp
+#define SIGVTALRM SIGTERM
+#else
 #include <sys/time.h>
+#endif
 #include <setjmp.h>
 #include <signal.h>
 #include <stdio.h>
@@ -117,7 +124,11 @@ static int on_cpu_fail(const char *what, uint32_t pc)
     siglongjmp(out, 1);
 }
 /* seconds of computing, not of the clock on the wall: on a busy computer a right routine would fail */
+#ifdef _WIN32
+static void time_limit(int seconds) { (void)seconds; }
+#else
 static void time_limit(int seconds) { struct itimerval t = { { 0, 0 }, { seconds, 0 } }; setitimer(ITIMER_VIRTUAL, &t, NULL); }
+#endif
 static void on_signal(int sig)
 {
     if (!guarded) { signal(sig, SIG_DFL); raise(sig); return; }
@@ -301,7 +312,7 @@ static void complain(const Native *n, Stat *st, const char *what, int fuzz)
 {
     st->fails++;
     if (getenv("NATIVE_DUMP") && st->fails <= 3) {              /* NATIVE_DUMP=<folder>: the memory a differing call began with, <routine>_<n>.bin: $7E0000-$7FFFFF */
-        char name[300]; snprintf(name, sizeof name, "%s/%s_%d.bin", getenv("NATIVE_DUMP"), n->name, st->fails);
+        char name[300]; snprintf(name, sizeof name, "%s/%s_%lu.bin", getenv("NATIVE_DUMP"), n->name, st->fails);
         FILE *f = fopen(name, "wb"); if (f) { fwrite(before.s.wram, 1, 0x20000, f); fclose(f); }
     }
     if (st->fails > 3 && !getenv("NATIVE_ALLFAILS")) return;         /* NATIVE_ALLFAILS=1: every difference is printed, not the first three of a routine */
@@ -408,7 +419,9 @@ over:
     time_limit(0); guarded = 0; bus_watch = 0;
     if (ok) {
         int bad = 0, low = before.c.s >= 0x100 && before.c.s < 0x2000 ? before.c.s + 1 : 0;       /* the stack below the entry's S */
-        int stack_floor = low > 0x100 ? low - 0x100 : 0;
+        /* ... down to the bottom of the stack page only (taken from ../dkc2 on 2026-12-25; "the 256 bytes below S" left $00F4-$00FF out with S = $01F3,
+         * where this game has SoundAsked, $00FC) */
+        int stack_floor = low > 0x100 && low <= 0x200 ? 0x100 : low > 0x100 ? low - 0x100 : 0;
         if (NEVER(n)) {
             /* The routine sets the stack pointer itself ($01FF; five screens $02FE). What lies between the lowest place the original's pushes reached since then and the pointer
              * at the end was written by `jsr` and `pha` only and is free again: the C has no return addresses to put there. Everything else is compared, the bytes above the
@@ -509,12 +522,20 @@ static uint8_t *cell(const Native *n, uint32_t a)   /* a byte of memory that may
     if (n->ret == 0 && a >= 0x5A8 && a < 0x5AC) return NULL;
     return before.s.wram + a;
 }
+/* A word must not begin at memory's last byte: its second byte would go into whatever follows (taken from ../dkc3 on 2026-12-25).
+ * Every place that writes two bytes takes its pointer from here. */
+static uint8_t *word_cell(const Native *n, uint32_t a)
+{
+    if ((a & 0x207FF) == 0x207FF || a == 0x1FFFF) return NULL;
+    return cell(n, a);
+}
 /* The number that was compared has been calculated, from two things in memory for example: moves one of the things that were read by just as much as the number was away from the
  * limit, up or down. Not every try hits it, but limits that are off by one in the C are hardly found otherwise. */
 static int move_an_input(const Native *n, const Seen *s, uint16_t by, int byte)
 {
     for (int tries = 0; s->n && tries < 6; tries++) {
-        uint8_t *p = cell(n, s->at[rnd() % s->n]);
+        uint32_t where = s->at[rnd() % s->n];
+        uint8_t *p = byte ? cell(n, where) : word_cell(n, where);
         if (!p) continue;
         uint16_t w = byte ? p[0] : p[0] | p[1] << 8, d = rnd() % 6 == 0 ? by * 2 : by;      /* twice: halved on the way */
         w = rnd() & 1 ? w + d : w - d;
@@ -545,6 +566,7 @@ static int plant_compared(const Native *n, const Seen *s)
         uint8_t *p = cell(n, s->at[k - 3]);
         if (!p) continue;
         if (c[3]) { if (*p == (uint8_t)r) { *p = want; return 1; } continue; }
+        if (!word_cell(n, s->at[k - 3])) continue;
         uint16_t w = p[0] | p[1] << 8; int16_t d = w - r;
         if (d >= -2 && d <= 2) want += d;
         else if ((uint16_t)(w * 2) == r) want /= 2;

@@ -12,10 +12,12 @@ mode (levels), which tools/pclockstep.py compares with Mesen2.
   tools/check_assets.py texts                      the texts against what the plays read: each text that was shown was read whole and no further; letters and lists have different readers
   tools/check_assets.py transfers                  every transfer by DMA from the ROM that a play made is one that a reader names: source, bytes, place in VRAM
   tools/check_assets.py catalogue                  cfg/assets.txt: every byte once, zeros are zeros, code is what the listing says, a second run of find_assets.py gives the same
+                                                   (into a file of its own: the check writes nothing in cfg/); --account FILE looks at another file than cfg/assets.txt
                                                    file; every transfer by DMA that a play made from ROM lies in data whose format is known, or is listed
   tools/check_assets.py faults                     plants one fault in a copy of each reader and expects `levels`, `sound` or `packed` to fail
 
---tools DIR takes the readers from another folder (the copies with a fault). Dumps are kept in build/assets/dumps. Exit status 1 if anything fails."""
+--tools DIR takes the readers from another folder (the copies with a fault). --exe PROGRAM is the program that `levels` (only for a dump that is not kept yet) and `sound` run.
+Dumps are kept in build/assets/dumps. Exit status 1 if anything fails."""
 import argparse, json, os, shutil, subprocess, sys, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -337,8 +339,8 @@ def sample_list(address):
 
 
 def catalogue(a):
-    import hashlib, find_assets, data_watch
-    path = os.path.join(game.ROOT, "cfg/assets.txt")
+    import tempfile, data_watch
+    path = os.path.abspath(a.account)
     ok = True
     def fail(text):
         nonlocal ok
@@ -361,10 +363,17 @@ def catalogue(a):
         want = {"code_seen_running": 1, "code_inferred": 2}.get(kind, 0)
         if any(v != want for v in code[at:at + n]): fail("%06X, %s: the listing says otherwise about code in it" % (cpu(at), kind))
     print("account: %d lines, every byte once: %s; %d bytes of code as the listing has them" % (len(entries), "yes" if seen.count(1) == SIZE else "NO", SIZE - code.count(0)))
-    before = hashlib.sha1(open(path, "rb").read()).hexdigest()
-    subprocess.run([sys.executable, os.path.join(HERE, "find_assets.py")], capture_output=True, timeout=600)
-    if hashlib.sha1(open(path, "rb").read()).hexdigest() != before: fail("a second run of tools/find_assets.py wrote another file")
-    else: print("a second run of tools/find_assets.py: the same file")
+    # the check only reads: the second run writes to a file of its own, and nothing here changes the account
+    os.makedirs(OUT, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=OUT, prefix="account_") as d:
+        again = os.path.join(d, "assets.txt")
+        p = subprocess.run([sys.executable, os.path.join(HERE, "find_assets.py"), "--out", again], capture_output=True, text=True, timeout=600)
+        if p.returncode or not os.path.exists(again): fail("a second run of tools/find_assets.py ended with %d: %s" % (p.returncode, (p.stderr.strip().splitlines() or ["(nothing said)"])[-1]))
+        else:
+            here, there = open(path).read().splitlines(), open(again).read().splitlines()
+            differ = [k for k in range(max(len(here), len(there))) if here[k:k + 1] != there[k:k + 1]]
+            if open(path, "rb").read() == open(again, "rb").read(): print("a second run of tools/find_assets.py: the same file")
+            else: fail("a second run of tools/find_assets.py writes another file (after `make disasm` run tools/find_assets.py); the first line that differs is %s" % (differ[0] + 1 if differ else "none: only the ends of lines"))
     # DMA: every transfer from ROM that a play made. Counted are the bytes the transfer really read (one byte for a transfer with a fixed address, which fills)
     kind_at = [None] * SIZE
     for at, n, kind, name in entries: kind_at[at:at + n] = [kind] * n
@@ -550,7 +559,7 @@ def faults(a):
         if text.count(old) != 1: print("  fault %d: the place in %s was not found once" % (k, name)); continue
         open(os.path.join(d, name), "w").write(text.replace(old, new))
         open(os.path.join(d, "game.py"), "a").write("\nROOT = DIR = %r\n" % game.ROOT)
-        p = subprocess.run([sys.executable, os.path.abspath(__file__), check] + args + ["--tools", d], capture_output=True, text=True, timeout=1200)
+        p = subprocess.run([sys.executable, os.path.abspath(__file__), check] + args + ["--tools", d, "--exe", EXE], capture_output=True, text=True, timeout=1200)
         last = (p.stdout.strip().splitlines() or [""])[-1]
         crashed = "Traceback" in p.stderr                    # the reader fell over its own fault: found, but not by a comparison
         print("  fault %d in %s (%s -> %s): %s: %s" % (k, name, old.split("\n")[-1].strip()[:50], new.split("\n")[-1].strip()[:50],
@@ -561,11 +570,15 @@ def faults(a):
 
 
 def main():
+    global EXE
     ap = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__)
     ap.add_argument("what", choices=["packed", "levels", "sound", "texts", "transfers", "catalogue", "faults"])
     ap.add_argument("--levels", default="all"); ap.add_argument("--part"); ap.add_argument("--later", type=int, default=0); ap.add_argument("--tools"); ap.add_argument("--frames", type=int, default=2600)
     ap.add_argument("--fresh", action="store_true"); ap.add_argument("--songs", default="0")
+    ap.add_argument("--exe", default=EXE, help="the headless program for `levels` (a dump that is not kept yet), `sound` and the `faults` of both (default build/play/dkc1_headless)")
+    ap.add_argument("--account", default=os.path.join(game.ROOT, "cfg/assets.txt"), help="the account that `catalogue` looks at (default cfg/assets.txt)")
     a = ap.parse_args()
+    EXE = os.path.abspath(a.exe)
     sys.exit(0 if {"packed": packed, "levels": levels, "sound": sound, "texts": texts, "transfers": transfers, "catalogue": catalogue, "faults": faults}[a.what](a) else 1)
 
 

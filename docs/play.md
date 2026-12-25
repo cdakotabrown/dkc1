@@ -59,6 +59,18 @@ The way in is that of `room:n`: Start again and again until the level's frames r
   When a level does not get on, the search now takes mostly any place or a new one (before: only under water).
 - **Two players**: `tools/play.py --game --two team` (or `contest`) presses Start to the choice of players ($1C = $E047), Up or Down, Start, and checks $116D and $42;
   the recording has `PADS 2`, pad 2 stays untouched, and it ends at the first level's goal.
+- **Third round (2026-12-25, noon).** What the search learned:
+  - *Level 48*: the platform there runs on fuel ($1E1B Fuel; drums of type $5C fill it; empty, it falls). The amount of fuel is part of a place, and a full tank
+    counts like 320 pixels. *Levels with lamps* (type $68, the crocodile that walks in the dark; $1E21 LampTime): lamp on or off is part of a place. With that, level 49
+    in the whole game took 3000 rounds.
+  - *The beginning of a fall*: walking off an edge keeps state 0 and for some frames a speed near the ground's ($FD20, $FF1F seen), so no rule on SpeedY catches it.
+    When a level does not get on, the 20 nearest places are each left alone for 60 frames; one from which the Kong falls or dies is not counted any more.
+  - *Bounces*: $1E17 HitsInARow counts enemies jumped on without touching the ground; going up after one is a place to go on from although in the air (a pit crossed
+    on flying enemies; 109 got from y $6AB5 to $6B85 with it).
+  - *The map* takes no direction for some hundred frames after a level, and a way that leads to the neighbouring map takes about 100 frames: the cursor waited
+    too short after level 49 and seemed stuck.
+  - `--state NN --near TT` ends a play when the Kong is in state NN and steers to the live thing of type TT; `--game --two takeover` and `--two turn` give the
+    second player the pad; `--game --funky` walks the map to Funky's house and flies.
 - **The last boss (104)**: a hit is his stage ($1539, slot $0C) coming to 5 (c/enemies2_king.c: stage 4 takes the hit and goes to 5), not ObjContact.
 - **Short cuts.** The game has barrels and places that lead from the start of a level to its end; the search finds them, since they are the shortest way.
   `--nowarp` throws away a round in which the Kong gets from one part of the level to another far away.
@@ -81,6 +93,9 @@ So the chain is: Mesen2 = the program with the original's code (every frame, all
 replaycheck, which leaves out what it says). That the C was in place there: the program's NATIVE lines (level224: 102 routines called, 18389 calls, 0 fails).
 **A second seed**: a recording fixes every button, so Mesen's seed changes nothing in it. Instead the search ran again with `--seed 2 --fresh` for 22, 224, 1, 12 and
 226: five other ways (`level<n>s2`), identical in Mesen2 and with the readable C.
+**Third round (2026-12-25, noon)**, program built at 11:23 (runtime of 04:09): `takeover`, `turn`, `funky` and the longer `game` in Mesen2: 4 of 4 identical
+(`2 of 2 runs identical` twice); with the readable C, `--every 1`: `4 of 4 recordings identical, 128275 fingerprints`. All 52 recordings in a cover build of 13:03:
+`52 runs; instructions seen: 47381, new: 115`.
 A recording with a false claim fails: level 224 with `want 003E>00F5&003E<00FE` gave `FAIL the scenario did not get to its end: STEPFAIL 2464 step 3`.
 
 | recording | logic frames | pictures | rooms (hex) | note |
@@ -119,7 +134,10 @@ A recording with a false claim fails: level 224 with `want 003E>00F5&003E<00FE` 
 | level227 | 5363 | 13/13 | E3 |  |
 | level228 | 7648 | 19/19 | E4 |  |
 | level229 | 5441 | 13/13 | E5 |  |
-| game | 39817 | 99/99 | 16 0C 01 BF 17 E0 D9 2E 07 | from power-on, nothing but buttons, as the map offers them: 22, 12, 1, 191, 23, the boss 224 (beaten at logic frame 28853; the island's map, then the next world's), 217, 46, 7; stops in 49 |
+| game | 72779 | 181/181 | 16 0C 01 BF 17 E0 D9 2E 07 31 42 E1 A5 A4 D0 | from power-on, nothing but buttons, as the map offers them: 22, 12, 1, 191, 23, the boss 224 (logic frame 28853), 217, 46, 7, 49, 66, the boss 225 (logic frame 53464; the island's map, then the next world's), 165, 164, 208; stops in 67 |
+| takeover | 4779 | 11/11 | 16 | two players as a team: the first player's Kong is hit at logic frame 3794, the other Kong waits blinking (state $53), the second player presses B and plays level 22 to its goal with pad 2 |
+| turn | 4913 | 12/12 | 16 | the contest: the first player loses a life in level 22, the turn changes on the map ($44 = 1), the second player goes in with pad 2 and plays it to its goal |
+| funky | 45804 | 114/114 | as game until 49 | `game` until level 49, then right to Funky's house (place $F5, on the neighbouring map), B into his barrel, the island (place $ED), over to world $EC and A: the first world's map again |
 | team | 3951 | 9/9 | 16 | from power-on: two players as a team chosen in the menu (Up, $42 = 1), level 22 to its goal; pad 2 is plugged in and not touched |
 | contest | 3695 | 9/9 | 16 | from power-on: two players against each other (Down, $42 = 2), level 22 to its goal by the first player |
 | level34 | 11070 | 27/27 | 22 | under water; through the passage from zone 30 to 31 |
@@ -135,16 +153,13 @@ Level 22: compared by the predecessor (3653 logic frames, 9/9 pictures) and agai
 ### Not finished
 | level | how far | what holds it |
 |---|---|---|
-| 48 (mine walkways) | room $8B, x $B32B of $C96A, after 800 + 900 s more | the same place as before; things of type $5C and $5A stand there (x $B360, $B490). Not looked at more closely |
-| 109 (ice cave) | x $0611 y $6A1D of the end at x $02C8 y $6E2F, after 800 + 900 s more | the way goes up a shaft on the right (x $06E0-$0760), away from the end; with the way up counted four times it got from y $6748 to $6A1D |
-| level47walk (47 without its short cut) | x $7684, after 800 + 600 s more | a pit; in the air beyond it things of type $4F (x $7670 to $7918). The place kept as nearest was the first frame of the fall into it (SpeedY just above $FD00); such places are not kept any more |
-| game, from level 49 on | room $31/$82 x $4FA5 after 1100 s | platforms of type $39 that stand lower each (x $4EF8, $4F70, $4FE8). Alone (`level49`) the same level is finished; in the game the way differs from its first frames on |
-
-The whole game (`tools/play.py --game`): the cursor is moved past the houses and finished levels by trying directions. Not reached in it: Funky's flight to an earlier
-world, a second boss.
+| 48 (mine walkways) | x $B6EC of $C96A, in the barrel (type $38) at y $0058, after 900 + 850 s in the third round | until x $B32B the platform runs out of fuel and falls; with the fuel in the place the search gets past it. After the barrel: frogs (type $4D), a drum, two more barrels (x $BA28, $BAC8). Not looked at more closely |
+| 109 (ice cave) | x $07A1 y $6B85 of the end at x $02C8 y $6E2F, after 1200 + 850 s in the third round | up the shaft on the right, on a rope (type $30) and over flying things of type $19 (x $0720, y $6AC0, $6B18, $6B70); it gets on by about $D0 in 850 s |
+| level47walk (47 without its short cut) | x $7684, after 600 + 650 s in the third round | a pit; beyond it vultures (type $4F) at x $7670 to $7918. No bounce on one was found |
+| game, from level 67 on | room $B2 x $5EA6, 1822 pixels from the end, after 1600 s | platforms of type $39 (x $5E7A, $5F04). Alone (`level67`) the same level is finished |
 
 ### Never played
-- A takeover by the second player (states $53, $56), and the second player's turn in the contest: `team` and `contest` end at the first level's goal with pad 2 untouched.
+- A takeover under water (state $56). A boss beaten with the second Kong in front (state $21): Select at the start of level 224 did not change the Kongs' places (one try).
 
 ### States of a Kong and object types that never ran
 Before these recordings 19 states and 17 types had never run (docs/parity.md). The recordings reached state $16 (mounting an animal: level18), $33 (level12), $34 (level10)
@@ -153,14 +168,19 @@ and type $12 (level46); the second round's reached $3C, $3D, $3E (the end of a l
 
 | state | would need |
 |---|---|
-| $4B, $56 | under water: dying there ($4B: "nobody found"); a takeover by the second player there |
-| $53 | two players as a team, after a takeover |
-| $07, $19 | thrown up (animation $16; message $40): no recording met what throws |
-| $21 | the second Kong's animation $64 when a boss is beaten ($BEAEBA): the bosses were beaten with both Kongs, it did not run; open why |
-| $45 | the cheer is over in a level that is no boss's ($BE8B5A) |
-| $10 | not a state of a Kong: $B69EC0 sets it as the state of the cart |
-| $08, $1C, $2D, $43 | docs/player.md: nobody found who sets them |
+| $53 | **ran: `takeover`** (two players as a team, a Kong is hit while both are there, $BF8EEC; the second player's B ends it) |
+| $56 | the same under water ($BF8F8F, `$42` = 1): a team game that comes to a level under water (191 is the fourth the map offers) and loses a Kong there. Not played |
+| $19 | $BFA158, message $40. Its one sender is $BFD07B: the played Kong, falling and not on an animal, lands at least 4 pixels above a thing of type $22 (the steel barrel) that flies or rolls. Steel barrels stand in 21 levels (13, 24, 36 ...). `--level 36 --state 19 --near 22` threw the barrel and stood 1 pixel beside it while it rolled, but did not land on it in 400 + 600 + 400 s. A play can, probably |
+| $07 | stored at $BE96D9 by animation $16, which only $BF8953 starts, and only when KongFlags bit $0010 is set; nobody sets that bit (docs/player.md). No play can, probably |
+| $21 | $BEAEA9, called from the script of animation $64 for the Kong in front. The bosses were beaten with Kong 1 in front and it did not run; with Kong 2 in front: not played (see "Never played"). Open |
+| $45 | $BE8B5A, when a cheer ends (EndOfCheer $BE8B31) in a room whose LevelLook is neither $0C nor $0D and whose LevelFlags bit $20 (bonus room) is clear. Every cheer met (bosses, bonus rooms) had one of them. Which room would not is open |
+| $43 | $BF9CAE: when state $41 (walks in far, the entry of kind 2 at $808608) ends and there are two Kongs. No recording ran $41, and no room begins with it when entered by `LEVEL=n` (all 229 tried, 300 frames each). Who asks for kind 2 is open |
+| $10 | not a state of a Kong: $B69EC0 stores it as the state of the cart |
+| $08 | the listing stores 8 at $81D722 (the cast at the end, another object) and $BFE52A; docs/player.md: nobody found for a Kong |
+| $1C, $2D, $4B | no instruction in the listing stores these numbers into ObjState with a value given in place (14 stores have a computed value); docs/player.md: nobody found. No play can, probably |
 
 | type | would need |
 |---|---|
-| $03 $04 $07 $11 $13 $21 $2D $33 $3A $49 $4E $59 $5F $60 | in no level's list of the 229 (tools/playmap.py reads every list and the scripts of its entries). Whether code makes them was not looked up here |
+| $03 $04 $11 $13 $21 $2D $33 $3A $49 $59 $5F $60 | in no level's list of the 229 (tools/playmap.py reads every list and the scripts of its entries), and none of the 121 places in the listing that make a thing from a script given in place makes one (18 more take the script from elsewhere: not followed) |
+| $07 | made only at $BEA9E4 and $BEAEA4, both in scripts of animations and never run |
+| $4E | made only at $819079, never run |

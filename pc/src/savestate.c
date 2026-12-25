@@ -11,7 +11,7 @@
 #include "statehandler.h"
 
 #define MAGIC 0x31434B44u            /* "DKC1" */
-#define VERSION 2                    /* one more whenever the table below changes */
+#define VERSION 3                    /* one more whenever the table below changes */
 
 /* what the runtime keeps outside cpu and snes */
 extern uint64_t frame_target, beam_event, irq_at;

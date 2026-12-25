@@ -34,6 +34,11 @@ C_LONG_REPLAYS = "start,world,cranky,candy,funky,gameover,bonus,pause,ending,con
 REPLAY_SHORT = ["world_1", "cranky_1", "gameover_1", "playlevel22_1"]
 LOCK_SHORT = "candy,bonus,room:1,room:104,play:level1"              # Mesen2's logs of these are kept in build/lockstep; without them Mesen runs
 ROOM_PIECES = [(1, 40), (41, 80), (81, 120), (121, 160), (161, 200), (201, 229)]
+# the sound (tools/pclockstep.py --apu 1: the sound CPU's memory, the chip's registers and the echo buffer in every video frame, a difference is a FAIL)
+SOUND_SHORT = "room:22"
+SOUND_SCREENS = "attract,start,world,cranky,water,beat:224,beatlast,ending"      # logos and title, the map, a house, water, two bosses, the ending
+SOUND_ROOMS = "8,1,10,34,39,36,53,64,43,98,101,94,2,84,33,92,104"               # one room for each of the 17 songs that a level's routine names
+SONG_1A = r"^song \$1A in the sound memory \(.*\): [1-9]\d* bytes of the song, the effects and the samples compared, 0 differ$"
 
 
 def last(text, pattern=None):
@@ -79,6 +84,7 @@ def checks(long, o):
     exe, win, t = o.program + "/dkc1_headless", o.program + "/dkc1", o.readers
     P = PY + " "
     readers = (" --tools " + t) if t else ""
+    runs = " --exe " + exe               # the assets- lines that run the program: levels (for a dump that is not kept yet), sound, faults; the others read kept logs, or run Mesen2
     c = [
         Check("make", "make", 120, want=r"^OK: \S+ matches$", program=False),
         Check("rom", [PY, os.path.abspath(__file__), "--rom-from", o.src], 300, want=r"^rom: 4194304 of 4194304 bytes equal", program=False),
@@ -97,10 +103,12 @@ def checks(long, o):
                   needs=["build/lockstep/cranky_1.replay"]),
             Check("spc", P + "tools/spccheck.py --quick", 600, want=r"^all equal$", lock="spc", program=False),
             Check("lockstep", P + "tools/pclockstep.py --scenario %s --jobs 1 --exe %s" % (LOCK_SHORT, exe), 600, want=same(5) + "runs identical$", emulator="maybe"),
+            Check("sound", P + "tools/pclockstep.py --scenario %s --apu 1 --jobs 1 --exe %s" % (SOUND_SHORT, exe), 600, want=same(1) + "runs identical$", emulator="maybe"),
+            Check("sound-song1a", P + "tools/spcmem.py --exe %s" % exe, 600, want=SONG_1A, needs=["build/play/level1.rec"]),
             Check("play", P + "tools/playcheck.py --levels 22 --jobs 1 --exe %s" % exe, 600, want=same(2) + r"plays identical, [1-9]\d* fingerprints, [1-9]\d* calls of C$"),
             Check("replay", [PY, "tools/replaycheck.py", "--every", "1", "--jobs", "1", "--exe", exe] + REPLAY_SHORT, 600, want=same(len(REPLAY_SHORT)) + r"recordings identical, [1-9]\d* fingerprints$",
                   needs=replays(REPLAY_SHORT)),
-            Check("assets-levels", P + "tools/check_assets.py levels --later 300" + readers, 600, want=r"^229 levels, 0 problems$", lock="assets", program=False),
+            Check("assets-levels", P + "tools/check_assets.py levels --later 300" + readers + runs, 600, want=r"^229 levels, 0 problems$", lock="assets"),
         ]
         for a in AREAS:
             need = replays(n + "_1" for n in C_SHORT[a].split()[1].split(",")) if "--replays" in C_SHORT[a] else []
@@ -110,10 +118,10 @@ def checks(long, o):
     c += [
         Check("spc", P + "tools/spccheck.py", 3600, want=r"^all equal$", lock="spc", program=False),
         Check("spc-faults", P + "tools/spccheck.py --faults", 3600, want=r"^(\d+) of \1 planted faults found$", lock="spc", program=False),
-        Check("assets-levels", P + "tools/check_assets.py levels --later 300" + readers, 3600, want=r"^229 levels, 0 problems$", lock="assets", program=False),
+        Check("assets-levels", P + "tools/check_assets.py levels --later 300" + readers + runs, 3600, want=r"^229 levels, 0 problems$", lock="assets"),
         Check("assets-packed", P + "tools/check_assets.py packed --fresh" + readers, 3600, want=r"^(\d+) packed blocks in the ROM, \1 unpacked by the original in Mesen2, 0 differ", emulator=True, lock="assets", program=False),
-        Check("assets-sound", P + "tools/check_assets.py sound" + readers, 5400, want=r"^sound memory: [1-9]\d* bytes .* compared in [1-9]\d* songs, 0 differ$", lock="assets", program=False),
-        Check("assets-faults", P + "tools/check_assets.py faults", 3600, want=r"^(\d+) of \1 planted faults found$", lock="assets", program=False),
+        Check("assets-sound", P + "tools/check_assets.py sound" + readers + runs, 5400, want=r"^sound memory: [1-9]\d* bytes .* compared in [1-9]\d* songs, 0 differ$", lock="assets"),
+        Check("assets-faults", P + "tools/check_assets.py faults" + runs, 3600, want=r"^(\d+) of \1 planted faults found$", lock="assets"),
         Check("window", P + "tools/check_window.py --jobs 1 --program %s" % win, 7200, line=r"^check_window: ", want=r"^check_window: all passed$", lock="window",
               needs=["build/lockstep/cranky_1.replay"]),
         Check("window-c", P + "tools/check_window.py --native --jobs 1 --program %s --out %s/check_native states_title states_recordings rewind_recordings" % (win, o.program), 3600,
@@ -127,7 +135,14 @@ def checks(long, o):
         Check("lockstep-screens", P + "tools/pclockstep.py --scenario random,attract,start,world,gameover,cranky,candy,load,funky,water,practice,codes,language,ending,erase,bonus,contest,team,pause,"
               "beatlast,contestsave,contestload --jobs 1 --exe %s" % exe, 7200, want=same(22) + "runs identical$", emulator="maybe"),
     ]
-    recs = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(ROOT, "build/play/level*.rec")) if ".part." not in p)
+    c += [
+        Check("sound-screens", P + "tools/pclockstep.py --scenario %s --apu 1 --jobs 1 --exe %s" % (SOUND_SCREENS, exe), 7200, want=same(len(SOUND_SCREENS.split(","))) + "runs identical$", emulator="maybe"),
+        Check("sound-rooms", P + "tools/pclockstep.py --scenario room:n --rooms %s --apu 1 --jobs 1 --exe %s" % (SOUND_ROOMS, exe), 7200, want=same(len(SOUND_ROOMS.split(","))) + "runs identical$", emulator="maybe"),
+        Check("sound-play", P + "tools/pclockstep.py --scenario play:level1 --apu 1 --jobs 1 --exe %s" % exe, 3600, want=same(1) + "runs identical$", emulator="maybe", needs=["build/play/level1.rec"]),
+        Check("sound-song1a", P + "tools/spcmem.py --exe %s" % exe, 600, want=SONG_1A, needs=["build/play/level1.rec"]),
+    ]
+    # every finished recording of tools/play.py: the levels, and game, team, contest, takeover, turn, funky, gameover, animal222 (docs/play.md)
+    recs = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(ROOT, "build/play/*.rec")) if ".part." not in p and ".guide" not in p and not os.path.basename(p).startswith("hang"))
     if recs:
         c.append(Check("lockstep-plays", P + "tools/pclockstep.py --scenario %s --jobs 1 --exe %s" % (",".join("play:" + r for r in recs), exe), 10800,
                        want=same(len(recs)) + "runs identical$", emulator="maybe"))

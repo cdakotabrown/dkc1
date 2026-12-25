@@ -1,0 +1,27 @@
+/* What Windows shows about dkc1.exe, and its manifest. After packaging/windows/umihara.rc of https://github.com/cdakotabrown/umihara-kawase (MIT, licences/umihara-kawase.txt).
+ * 1 = CREATEPROCESS_MANIFEST_RESOURCE_ID, 24 = RT_MANIFEST. No icon in the file: the window draws its own (pc/src/sdl_main.c). */
+1 24 "dkc1.manifest"
+
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Unofficial PC program for the player's own Donkey Kong Country ROM"
+            VALUE "ProductName", "dkc1"
+            VALUE "FileVersion", "0.1"
+            VALUE "ProductVersion", "0.1"
+            VALUE "OriginalFilename", "dkc1.exe"
+            VALUE "Comments", "Built from the player's own ROM; not to be passed on. Not connected with Nintendo or Rare."
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

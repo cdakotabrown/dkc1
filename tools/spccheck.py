@@ -2,8 +2,10 @@
 """The sound CPU's driver in C (c/spc_*.c) against the original's code on the SPC700 of pc/3rd/lakesnes. docs/sound.md, "Checked by"
 
   tools/spccheck.py [test ...] [--seed n] [--seconds n]     tests: songs effects mixed changes invented scratch; none named = all
-  tools/spccheck.py --faults                                one planted fault after the other, in a copy under build/sound: each has to be found
+  tools/spccheck.py --faults                                one planted fault after the other, in a copy (--build FOLDER/plant): each has to be found
   tools/spccheck.py --songs 1,1A                            only these songs (hexadecimal) in `songs`
+  tools/spccheck.py --build FOLDER ...                      builds in FOLDER/check and FOLDER/plant (default build/sound): two runs side by side each need one of their own.
+                                                            The listing (build/sound/*.s, tools/spcdis.py) is only read
 
 songs     each song from its start until all its channels have ended or gone round once more, loaded one after the other without a restart
 effects   each effect on voices 0 to 7, while a song plays; those without an end are ended with effect 0
@@ -311,14 +313,14 @@ def faults(o):
     todo = o.only or range(len(FAULTS))
     for k in todo:
         name, old, new = FAULTS[k]
-        src = ROOT / "build/sound/plant"
+        src = o.build / "plant"
         shutil.rmtree(src, ignore_errors=True)
         src.mkdir(parents=True)
         for f in SOURCES + ["spc_driver.h"]: shutil.copy(ROOT / "c" / f, src)
         text = (src / name).read_text()
         if text.count(old) != 1: sys.exit(f"fault {k}: {text.count(old)} places in {name}: {old}")
         (src / name).write_text(text.replace(old, new))
-        lib, found = build(ROOT / "build/sound/check", src), []
+        lib, found = build(o.build / "check", src), []
         for test in ("songs", "effects", "mixed", "changes", "invented"):
             try: TESTS[test](lib, random.Random(o.seed), argparse.Namespace(songs=[0, 5, 0x15], seconds=4, seed=o.seed, quick=True))
             except Differs as e: found.append(test)
@@ -337,12 +339,13 @@ def main():
     p.add_argument("--faults", action="store_true")
     p.add_argument("--quick", action="store_true", help="shorter: what --faults uses")
     p.add_argument("--only", type=lambda t: [int(x) for x in t.split(",")], help="with --faults: only these, by number from 0")
+    p.add_argument("--build", type=lambda t: pathlib.Path(t).resolve(), default=ROOT / "build/sound", help="the folder to build in (default build/sound)")
     p.add_argument("--missing", action="store_true", help="list the instructions that never ran")
     o = p.parse_args()
     if o.faults: return faults(o)
     unknown = [t for t in o.tests if t not in TESTS]
     if unknown: sys.exit(f"no such test: {' '.join(unknown)}")
-    lib = build(ROOT / "build/sound/check", ROOT / "c")
+    lib = build(o.build / "check", ROOT / "c")
     bad, code, all_seen = 0, instructions(), set()
     old = [0] * 10
     for name in o.tests or TESTS:

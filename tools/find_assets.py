@@ -183,12 +183,12 @@ def account():
     return entries, overlaps, runs
 
 
-def write(entries, overlaps, runs):
+def write(entries, overlaps, runs, path):
     lines = []
     for at, n, kind, name, source in entries:                # neighbours of one kind, name and source share a line
         if lines and lines[-1][0] + lines[-1][1] == at and lines[-1][2:5] == [kind, name, source] and at & 0xFFFF: lines[-1][1] += n; lines[-1][5] += 1
         else: lines.append([at, n, kind, name, source, 1])
-    with open(os.path.join(game.ROOT, "cfg/assets.txt"), "w") as f:
+    with open(path, "w") as f:
         f.write("# An account of the cartridge's 4,194,304 bytes. Written by tools/find_assets.py: do not edit. Addresses, sizes, kinds and names; no contents.\n"
                 "# address, bytes (decimal), kind, name ; where the knowledge comes from. Kinds and numbers: docs/assets.md; formats: docs/formats.md.\n"
                 "# Reads of the ROM were noted in %d plays (tools/data_watch.py).\n\n" % len(runs))
@@ -218,7 +218,7 @@ def totals(entries):
 
 def main():
     ap = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__)
-    ap.add_argument("--holes", type=int)
+    ap.add_argument("--holes", type=int); ap.add_argument("--out", default=os.path.join(game.ROOT, "cfg/assets.txt"), help="the file to write (default cfg/assets.txt)")
     a = ap.parse_args()
     entries, overlaps, runs = account()
     if a.holes:
@@ -230,8 +230,8 @@ def main():
         for at, n, never, source in merged:
             if n >= a.holes: print("%06X-%06X %6d  %s  %s  %s" % (cpu(at), cpu(at + n - 1), n, "never read" if never else "read      ", source, take(at, 12).hex()))
         return
-    lines = write(entries, overlaps, runs)
-    print("cfg/assets.txt: %d lines, %d overlaps, reads from %d plays" % (lines, len(overlaps), len(runs)))
+    lines = write(entries, overlaps, runs, a.out)
+    print("%s: %d lines, %d overlaps, reads from %d plays" % (os.path.relpath(a.out, game.ROOT), lines, len(overlaps), len(runs)))
     for name, n, parts in totals(entries):
         print("%-52s %8d  %6.2f %%" % (name, n, 100.0 * n / SIZE))
         if name.startswith("data") or "looked at" in name:

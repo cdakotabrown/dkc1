@@ -97,10 +97,22 @@ static uint64_t cycles_by(uint64_t m)
     return t <= 0 ? 0 : (uint64_t)(t + 1) / 2;
 }
 
+/* the sound CPU runs until it is where Mesen2's is at master clock m */
+static void catch_up(uint64_t m)
+{
+    uint64_t k = cycles_by(m);
+    if (k > spc_done) { spc_target = k; co_to_spc(); }
+}
+
+/* The frame's end (timing.c, line 225, parity): Mesen2 catches its sound CPU up when the beam enters line 225, to the clock of the line's start, in the middle of
+ * the CPU's instruction, and once more when that instruction is over. Nothing in the game depends on either. The first is the one moment of a frame at which
+ * both sound CPUs stand at a known clock without the game having touched a port: there the comparison looks (main.c APU_LOG in frontend_vblank, which timing.c
+ * calls next; tools/lua/apu_log.lua). So it has to be the line's start here, too, and not the end of the CPU's cycle that crossed it: with that, up to 7 clocks
+ * later, 10 of 1200 frames of the attract mode differed in a byte that the driver or the chip was just writing. Looked at at line 0, as before, Mesen2's had
+ * gone on to the end of the instruction, which this program does not know: there it was 10 of 1200 as well (8 in the echo buffer, 2 in the driver's memory). */
 void apu_sync(void)
 {
-    uint64_t k = cycles_by(mclk);
-    if (k > spc_done) { spc_target = k; co_to_spc(); }
+    catch_up(snes.line == 225 && snes.line_start <= mclk ? snes.line_start : mclk);
 }
 
 void apu_glue_init(void)
@@ -123,12 +135,12 @@ void apu_glue_init(void)
     co_start();
 }
 
-uint8_t apu_port_read(int p) { apu_sync(); return apu->outPorts[p & 3]; }
+uint8_t apu_port_read(int p) { catch_up(mclk); return apu->outPorts[p & 3]; }
 uint8_t apu_port_peek(int p) { return apu->outPorts[p & 3]; }       /* what it says now, without letting it go on */
 
 void apu_port_write(int p, uint8_t v)
 {
-    apu_sync();
+    catch_up(mclk);
     p &= 3;
     /* Mesen2: a write in the second half of the SPC's current cycle is seen a cycle later */
     if (mclk * RATIO - 2.0 * spc_done <= 1) apu->inPorts[p] = v;
@@ -143,7 +155,7 @@ void apu_port_write(int p, uint8_t v)
 /* Copy the DSP output produced since the last call (up to max stereo frames); returns the frame count. */
 int apu_take_samples(int16_t *out, int max)
 {
-    apu_sync();
+    catch_up(mclk);
     uint16_t end = apu->dsp->sampleOffset & 0x3FF;
     int n = 0;
     while (ring_read != end && n < max) {

@@ -723,7 +723,7 @@ static void checkpoint(uint32_t pc) {
         draw_picture(wait ? "Paused: the window is in the background" : "\u25C0\u25C0");
         window_show();
         window_events();
-        if (wait) { SDL_Delay(testing_fast ? 0 : 30); continue; }
+        if (wait) { SDL_Delay(testing_fast ? 0 : 30); next_picture = clock_now(); continue; }      /* without this, "late" counted the pause in the background (from ../dkc2, 2026-12-25) */
         if (!input_held(ACT_REWIND)) continue;
         double due = next_picture;
         go_elsewhere();

@@ -85,10 +85,7 @@ void (*apu_cycle_hook)(Apu* apu);  // libble: called before every SPC cycle (pc/
 
 static void apu_cycle(Apu* apu) {
   if(apu_cycle_hook) apu_cycle_hook(apu);
-  if((apu->cycles & 0x1f) == 0) {
-    // every 32 cycles
-    dsp_cycle(apu->dsp);
-  }
+  dsp_cycle(apu->dsp);   // libble: one of the chip's 32 steps a sample in every cycle (dsp.c)
 
   // handle timers
   for(int i = 0; i < 3; i++) {
