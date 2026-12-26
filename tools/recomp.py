@@ -80,10 +80,14 @@ def io_cost(name, mode, V):
     return " ".join(parts)
 
 
-def body(name, mode, V, PC, NEXT, BANK, goto, rel):
+def body(name, mode, V, PC, NEXT, BANK, goto, rel, FB=lambda b: "FETCHB(1, %s);" % b, NEXTOP=None):
     """The C statements of one instruction after its first fetches. V: the operand, PC: its address, NEXT: the low 16 bits after it, BANK: K << 16
-    (all C expressions). goto(target expression, new K or None) -> statement that jumps; rel(name) -> the target of a relative branch."""
+    (all C expressions). goto(target expression, new K or None) -> statement that jumps; rel(name) -> the target of a relative branch.
+    FB: the statement for one more fetch, of the byte given. NEXTOP: the opcode behind this instruction (a C expression), named before a write:
+    a DMA that the write starts begins with that byte on the bus (pc/src/snes.h, next_op). Both from ../dkc3."""
     s = []
+    if NEXTOP and (name in WRITES or name in ("tsb", "trb") or (name in RMW and mode != "acc")):
+        s.append("NEXT_OP(%s);" % NEXTOP)
     if mode == "dpiy":
         ea = "ea_dpiy(%s, %d)" % (V, 1 if name in WRITES else 0)
     elif mode == "sriy":
@@ -124,9 +128,9 @@ def body(name, mode, V, PC, NEXT, BANK, goto, rel):
         if mode == "abs":
             s.append(goto("%s | %s" % (BANK, V), None))
         else:
-            s.append("FETCH(1); IO(1); g_pc = %s | rd16(%s | (uint16_t)(%s + cpu.x)); return;" % (BANK, BANK, V))
+            s.append(FB("(%s) >> 8" % V) + " IO(1); g_pc = %s | rd16(%s | (uint16_t)(%s + cpu.x)); return;" % (BANK, BANK, V))
     elif name == "jsl":
-        s.append("push8(cpu.k); IO(1); FETCH(1); push16((uint16_t)(%s - 1));" % NEXT)
+        s.append("push8(cpu.k); IO(1); " + FB("(%s) >> 16" % V) + " push16((uint16_t)(%s - 1));" % NEXT)
         s.append(goto(V, 1))
     elif name == "rts":
         s.append("{ uint16_t r = pull16(); IO(1); g_pc = (uint32_t)cpu.k << 16 | (uint16_t)(r + 1); } return;")     # the live bank: the start runs in $00
@@ -167,22 +171,24 @@ def interpreter():
          "static void noted_and(uint16_t v) { if (cmp_watch) cmp_note(cpu.a, v, 1, cpu.m); op_and(v); }",
          "static void noted_bit(uint16_t v, int imm) { if (cmp_watch) cmp_note(cpu.a, v, 1, cpu.m); op_bit(v, imm); }",
          "#define op_cmp noted_cmp", "#define op_cpx noted_cpx", "#define op_cpy noted_cpy", "#define op_and noted_and", "#define op_bit noted_bit", "",
+         "static inline uint8_t fetch_byte(uint32_t a) { tick(code_speed_at(a)); return fetch_at(a); }", "",
          "void interp_one(void)", "{",
          "    const uint32_t pc = g_pc, bank = pc & 0xFF0000;", "    EV(pc);", "    PRE(pc);",
-         "    const uint8_t op = code_byte(pc);", "    uint16_t next = (uint16_t)pc; uint32_t v = 0;",
-         "#define OPERAND(n) do { for (int k_ = 0; k_ < (n); k_++) v |= (uint32_t)code_byte(bank | (uint16_t)(pc + 1 + k_)) << (8 * k_); "
-         "next = (uint16_t)(pc + 1 + (n)); g_pc = bank | next; } while (0)", "    switch (op) {"]
+         "    /* Code may lie where nothing answers: each byte is then what the bus holds when its cycle comes. So each byte is read in its own cycle (as in ../dkc3). */",
+         "    const uint8_t op = fetch_byte(pc);", "    uint16_t next = (uint16_t)pc; uint32_t v = 0;",
+         "#define OPERAND(n, all) do { for (int k_ = 0; k_ < (n); k_++) v |= (uint32_t)fetch_byte(bank | (uint16_t)(pc + 1 + k_)) << (8 * k_); "
+         "next = (uint16_t)(pc + 1 + (all)); g_pc = bank | next; } while (0)", "    switch (op) {"]
     for op in range(256):
         name, mode = OPS[op]
         n = MODE_LEN[mode]
         ln = "(cpu.m ? 1 : 2)" if mode == "immM" else "(cpu.xf ? 1 : 2)" if mode == "immX" else str(n)
-        fetch = "3" if name == "jsl" else "2" if name == "jsr" and mode == "absix" else "1 + " + ln
-        s = ["OPERAND(%s);" % ln, "FETCH(%s);" % fetch]
+        late = name == "jsl" or (name == "jsr" and mode == "absix")       # their last operand byte is fetched after a push
+        s = ["OPERAND(%s, %s);" % ("%d" % (n - 1) if late else ln, ln)]
         if not (name == "jsr" and mode == "absix"):
             s.append(io_cost(name, mode, "v"))
         rel = lambda nm: "bank | (uint16_t)(next + %s)" % ("(int8_t)v" if mode == "rel8" else "v")
         goto = lambda t, k: ("cpu.k = (uint8_t)((%s) >> 16); " % t if k else "") + "g_pc = %s; return;" % t
-        s.append(body(name, mode, "v", "pc", "next", "bank", goto, rel))
+        s.append(body(name, mode, "v", "pc", "next", "bank", goto, rel, lambda b: "v |= (uint32_t)fetch_byte(bank | (uint16_t)(pc + %d)) << %d;" % (n, 8 * (n - 1)), "code_byte(bank | next)"))
         w.append("    case 0x%02X: /* %s %s */ %s break;" % (op, name, mode, " ".join(x for x in s if x)))
     w += ["    }", "}"]
     return "\n".join(w) + "\n"
@@ -252,10 +258,12 @@ def main():
                 s.append("if (native_mode && native_call(0x%06X)) return;" % pc)
             if mode in ("immM", "immX"):
                 s.append("if (cpu.%s != %d) { g_pc = 0x%06X; interp_one(); return; }" % (("m", m8, pc) if mode == "immM" else ("xf", x8, pc)))
-            s.append("FETCH(%d);" % (3 if name == "jsl" else 2 if name == "jsr" and mode == "absix" else size))
+            nf = 3 if name == "jsl" else 2 if name == "jsr" and mode == "absix" else size
+            s.append("FETCHB(%d, 0x%X);" % (nf, int.from_bytes(rom[off:off + nf], "little")))
             if not (name == "jsr" and mode == "absix"):
                 s.append(io_cost(name, mode, V))
-            s.append(body(name, mode, V, "0x%06X" % pc, "0x%04X" % ((pc + size) & 0xFFFF), "0x%06X" % bank, goto, rel))
+            s.append(body(name, mode, V, "0x%06X" % pc, "0x%04X" % ((pc + size) & 0xFFFF), "0x%06X" % bank, goto, rel,
+                          NEXTOP="0x%02X" % rom[(off + size) % len(rom)]))
             nxt = off + size
             if name not in TERMINAL and (nxt not in insns or chunk_of[nxt] != c):
                 s.append("g_pc = 0x%06X; return;" % cpu_addr(nxt) if nxt < len(rom) else 'cpu_fail("end of ROM", 0);')
@@ -280,7 +288,8 @@ def main():
              "const uint32_t chunk_start[%d] = {%s};" % (len(chunks), ", ".join("0x%06X" % ch[0] for ch in chunks)), ""]))
     write("interp.c", interpreter())
     open(os.path.join(OUT_DIR, "stamp"), "w").write("")
-    json.dump(wai, open("build/logic_done.json", "w"))
+    text = json.dumps(wai)                     # written only when it changes: tools/pclockstep.py refuses a program that is older than this list, and other builds share the file
+    if not os.path.exists("build/logic_done.json") or open("build/logic_done.json").read() != text: open("build/logic_done.json", "w").write(text)
     print("%s: %d instructions in %d chunks, %d files; %d ends of logic" % (os.path.relpath(OUT_DIR), len(offs), len(chunks), NFILES, len(wai)))
 
 

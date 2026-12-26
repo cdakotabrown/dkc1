@@ -108,7 +108,7 @@ void king_boss(u16 o)
         remove_object();
         CurObject = o;
         break;
-    case 5: step_animation(); blink_ends(); break;
+    case 5: step_animation(); blink_ends(after_animation()); break;
     /* 6 to 8: runs to the other side */
     case 6: {
         hurt_on_touch();
@@ -263,7 +263,7 @@ void king_crown(u16 o)
     }
 }
 
-void king_blinks(u16 o) { (void)o; step_animation(); blink_ends(); }
+void king_blinks(u16 o) { (void)o; step_animation(); blink_ends(after_animation()); }
 
 /* ---- a ball: waits at the ceiling, falls, bounces once, falls out ---------------------------------------------------------------------- */
 void king_ball(u16 o)

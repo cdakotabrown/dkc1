@@ -230,6 +230,9 @@ static void collect_balloon(u16 o)
     OBJ_STATE(o) = 2;
 }
 
+/* $B6A801, $B6A806, $B6A80B: a balloon that is given at once, with 1 to 3 lives */
+static void give_at_once(u16 o, u16 lives) { OBJ_OWN3(o) = lives; collect_balloon(o); }
+
 /* $B6A702 */
 static void type_34(void)
 {
@@ -269,10 +272,9 @@ static void type_34(void)
         OBJ_OWN2(o) = 0;
         OBJ_STATE(o) = 1;
         return;
-    default:                                            /* 7-9: given at once */
-        OBJ_OWN3(o) = OBJ_STATE(o) - 6;
-        collect_balloon(o);
-        return;
+    default: give_at_once(o, OBJ_STATE(o) - 6); return; /* 7-9 */
     }
 }
 NATIVE(0xB6A702, type_34, RTL, 0) { type_34(); }
+/* $B6A80B: the last entry of the table $B6A70C, state 9, also compared by itself. No script and no code sets the states 7 to 9 (docs/enemies1.md) */
+NATIVE(0xB6A80B, balloon_of_three, RTL, 0) { u16 o = CurObject; ASSUME(IS_OBJECT(o) && o != 0); check_counter(); give_at_once(o, 3); }

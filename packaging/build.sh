@@ -8,8 +8,9 @@
 # program is built). Not needed: the assembler (cc65), the emulator (Mesen2), tools/setup.sh, any Python package.
 # What it does: checks the ROM (docs/packages.md), reads the game's code out of it (tools/disasm.py), translates that code
 # to C (tools/recomp.py, by `make pc`) and compiles it with the readable C (c/) and the machine under it (pc/).
-# Everything made from the ROM stays in build/, which git ignores. The program that comes out contains the game's code:
-# it is yours to play, not to pass on (docs/packages.md).
+# Everything made from the ROM stays in build/, which git ignores. The program takes the game's data (pictures, sound, levels, texts) out of
+# your ROM at its first start, into a folder "assets" beside it, and needs no ROM after that. It is made for this computer; the packages that
+# run on others are made and checked by packaging/make_packages.py (docs/packages.md).
 # Environment: JOBS (default: all cores), CC, MAKE, PYTHON, SDL_CONFIG; for --windows MINGW_CC, SDL2_WIN.
 set -e
 cd "$(dirname "$0")/.."
@@ -79,7 +80,7 @@ EOF
     fi
     "$MAKE" -j"$JOBS" pc window PY="$PY" PCB=build/win PC_CC="$CC -static" SDL_CONFIG=packaging/windows/sdl_config.sh \
         PC_DEFS=-D__USE_MINGW_ANSI_STDIO=1 PC_LDFLAGS="$RES -mwindows" >build/win/build.log 2>&1 || { tail -20 build/win/build.log >&2; stop "the build failed: build/win/build.log"; }
-    say "built build/win/dkc1.exe and build/win/dkc1_headless.exe. Start: dkc1.exe <your ROM>   (once; it keeps a copy)"
+    say "built build/win/dkc1.exe and build/win/dkc1_headless.exe. Start: dkc1.exe <your ROM>   (the ROM once: it takes the data into a folder assets)"
     exit 0
 fi
 
@@ -107,5 +108,5 @@ mkdir -p build/pc
 if [ "$GOALS" = pc ]; then
     say "built build/pc/dkc1_headless (no window: SDL2 is missing)"
 else
-    say "built build/pc/dkc1. Start: build/pc/dkc1 baserom/game.sfc   (the ROM once; it keeps a copy)"
+    say "built build/pc/dkc1. Start: build/pc/dkc1 baserom/game.sfc   (the ROM once: it takes the data into a folder assets)"
 fi

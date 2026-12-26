@@ -295,18 +295,11 @@ static void hide_and_seek(u16 o)
 }
 
 /* ---- OBJ_STAGE 2: a row of enemies (its state 6 has made them); all beaten: the prize OBJ_ANIM_NUMBER ------------------------------- */
-static void row_of_enemies(u16 o)
+/* $B6CE43: all are beaten and the smoke is gone: the prize appears in the middle of the row */
+static void row_gives_prize(u16 o)
 {
-    ASSUME(OBJ_STEP(o) < 2);
-    if (OBJ_STEP(o) == 0) {
-        if (!negative(OBJ_OWN6(o))) return;
-        OBJ_STEP(o)++;
-        OBJ_ANIM_TIME(o) = 0x2D;
-        for (int n = 1; n <= 4; n++) smoke_alone(MEMBER(o, n));
-        return;
-    }
     if (!COUNT_DOWN(OBJ_ANIM_TIME(o))) return;
-    /* the middle of the row, probably: OBJ_FRAC_X holds two borders. Quirk: the code that would make a negative half never runs, since the shift of a byte clears bit 7 */
+    /* the middle of the row, probably: OBJ_FRAC_X holds two borders. Quirk: the code that would make a negative half ($B6CE5D) never runs, since the shift of a byte clears bit 7 */
     OBJ_X(o) += (u8)(W8(0x0DB9 + o) - W8(0x0DBA + o)) >> 1;
     OBJ_Y(o) += 0x60;
     make_quiet(SMOKE);
@@ -328,12 +321,35 @@ static void row_of_enemies(u16 o)
     }
     OBJ_STATE(o) = ENDS;
 }
+static void row_of_enemies(u16 o)
+{
+    ASSUME(OBJ_STEP(o) < 2);
+    if (OBJ_STEP(o) == 0) {
+        if (!negative(OBJ_OWN6(o))) return;
+        OBJ_STEP(o)++;
+        OBJ_ANIM_TIME(o) = 0x2D;
+        for (int n = 1; n <= 4; n++) smoke_alone(MEMBER(o, n));
+        return;
+    }
+    row_gives_prize(o);
+}
 
 /* ---- OBJ_STAGE 3: cards that circle; the Kong takes them in their order -------------------------------------------------------------- */
 #define NEXT_CARD(o)    OBJ_OWN1(o)
 #define TOUCHED(o)      OBJ_OWN2(o)     /* bits 0-4 the card (it writes itself there), bit 15 the Kong has not stood on the ground since, bit 14 seen here */
 #define CARDS(o)        OBJ_OWN3(o)
 #define ORDER(o)        OBJ_OWN5(o)     /* what all cards shall do in this frame: how, and in the high byte who; $FF all */
+
+/* $B6CFF1: the prize is taken: this master goes, the next one comes (its script is OBJ_OWN3) */
+static void next_master_comes(u16 o)
+{
+    ASSUME(IS_OBJECT(OBJ_OWN1(o)));
+    if (OBJ_TYPE(OBJ_OWN1(o))) return;
+    u16 next = OBJ_OWN3(o);
+    clear_slot();
+    make_without_tiles(next);
+    OBJ_PICTURE(NewObject) = 0;
+}
 
 /* $B6D00E: what is won here */
 static void give_prize(u16 kind)
@@ -403,14 +419,7 @@ static void cards_in_order(u16 o)
         }
         break;
     }
-    case 3:                                             /* the prize is taken: this master goes, the next one comes */
-        ASSUME(IS_OBJECT(OBJ_OWN1(o)));
-        if (OBJ_TYPE(OBJ_OWN1(o))) break;
-        u16 next = OBJ_OWN3(o);
-        clear_slot();
-        make_without_tiles(next);
-        OBJ_PICTURE(NewObject) = 0;
-        break;
+    case 3: next_master_comes(o); break;
     }
 }
 
@@ -703,3 +712,7 @@ static void type_6c(void)
     }
 }
 NATIVE(0xB6C718, type_6c, RTL, 0) { type_6c(); }
+/* $B6CE43, $B6CFF1: the last entries of the tables $B6CE05 (row of enemies) and $B6CED6 (cards), also compared by themselves, entered as the tables do it.
+ * $B6CE43 takes the object from Y: $B6CDFB loads it there for the jump through the table, the only way to this address */
+NATIVE(0xB6CE43, row_gives_prize, RTL, 0) { ASSUME(cpu.y == CurObject); row_gives_prize(here()); }
+NATIVE(0xB6CFF1, next_master_comes, RTL, 0) { next_master_comes(here()); }

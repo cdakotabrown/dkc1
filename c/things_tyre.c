@@ -215,6 +215,7 @@ static void push_kong_out(void)
     }
     if (now_in_ground(kong)) OBJ_Y(kong) = was;
 }
+NATIVE(0xBFDE60, push_kong_out, RTS, 0) { if (stands_on()) push_kong_out(); }
 static void run_moving_tyre(void)
 {
     u16 o = here();

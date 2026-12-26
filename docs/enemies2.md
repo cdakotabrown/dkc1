@@ -80,6 +80,20 @@ A bee or bird begins each round with values from the master's script; after a hi
 **The king** goes on by a list ($B6EB7A). Stages: 0 1 waits for the camera, 2 reads the list, 3-5 crown off, can be hit, 6-8 runs to the other side, 9 10 jumps, 11-13 balls, 14 15 an animation, 16 sends a number to the master (1: false credits, 5: beaten),
 17 waits, 18 the false end: the Kong walks to the middle and cheers, 19 stops the camera, 20 a pause. The false credits happen once: GameFlags bit 14.
 
+### Who writes the state of a type $70
+$B6D95E jumps through the table $B6D961-$B6D97E (15 words) by the state, without a check; behind the table stands code. A state from 15 on leads anywhere: an invented $FFCD went to a `plb` at $B6BD9D whose `phk`
+had not run, and the data bank became a byte of a return address (build/handoff/faults.md, B1). So there is nothing the C could repeat, and the C assumes a state below 15 (c/enemies2_boss.c, `type_70`).
+The states a type $70 can get, from every write to ObjState in the listing (build/scratch/fin_things/statevals.py: 418 writes; 408 are a constant, `inc`, `dec`, `stz` or `sty`):
+its 13 scripts give 0, 5, 7-$E; its own code writes 1, 3, 4 and steps down once (6 to 5); its master writes 4 ($B6D1FB); the steps of its animations give 2, 4, 6. The 10 computed writes are not for it:
+$81D516, $BF9CB5, $BFE8F0, $BE80DD (puts back what the state was), $B6F7BE and $B6F7D7 (the Kongs' kept states), $B6D2F8, $B6D308, $B6D559 and $B6D7FD (types $6D, $6E). Not followed: writes through pointers that the listing does not name.
+The assumption has to stand twice. The type's own one holds when its C is called. Where the frame's logic ($8099E9, levelrun) is compared as a whole, the original's side runs without any C, and an invented
+state from 15 on broke it there; `assume_objects` of c/levelrun_frame.c says the same for every slot (written by that area on 2026-12-25). With it the one-off failure is gone:
+`build/scratch/faults/one.py <program> levelrun 17 playlevel227 NATIVE_SWEEP=-` gives 2 fails of `logic_boss` ("brk executed at $B600B9") without the line and none with it (a copy, build/fin_things/v/b1_state70).
+
+### X after an animation
+$B6D99B, $B6DA4F, $B6E06F, $B6E132, $B6E901 and $B6F065 go on with X as $BE80E1 leaves it and do not load it again; `blink_ends` and `fade_colours` take their object from X. In the game that is the object.
+The C follows X (`after_animation`), as `type_69` of the first half does: with invented values the animation leaves another slot there, and the bee's hunt and the thrower differed (2026-12-25, 493 and 623 differences, 0 after).
+
 ## The animals' rooms
 $72 counts seconds; a "second" is the low byte of OWN4 + 1 frames, different in each room ($10-$25). At 0 the bananas become lives, two bananas a frame, a hundred for a life; 999 count as 1000. $76, when touched, stops the clock (bit 7 of $0685), blinks, and the
 bananas that were there at that moment are counted twice, at most 999.
@@ -123,14 +137,28 @@ $0565 where a room leads back to; $0685 who doubles; $1E0F (`PictureZone`) here 
 
 ## Never reached
 Code that nothing found calls or jumps to (searched: every `jsr`, `jmp`, `jsl`, `jml`, branch and table entry of the listing, and the ROM for the bytes of such instructions; docs/dispatch.md lists the tail, too).
-Decoded since 2026-12-24 through cfg/entries.d/enemies2.txt, left from the makers:
-- $B6C5B8-$B6C5C8: two ends of a door's way. $B6C5C1: `ReturnLevel` into $40 (`LevelOnMap`) unless it is 0, ends with `rtl`; if it is 0, on to $B6C5B8: $40, then OWN2 into `ReturnLevel`, ends with `rts`. The two
-  returns do not fit each other: called either way it would crash in one of the cases. The live code beside it ($B6C5A3) does the second half.
-- $B6DA07-$B6DA24: puts the current object into state 1, clears $11A1, speed up $0600, a height $F4 in $0B8D, animation $010A. A beginning of the thrower that was replaced, probably.
+Decoded since 2026-12-24 through cfg/entries.d/enemies2.txt, left from the makers; in C since 2026-12-25, compared in invented calls only (no real call can exist):
+- $B6C5B8-$B6C5C8, `unused_set_way_back` and `unused_note_way_back`: two ends of a door's way. $B6C5C1: `ReturnLevel` into $40 (`LevelOnMap`) unless it is 0, ends with `rtl`; if it is 0, on to $B6C5B8: $40, then OWN2 into `ReturnLevel`, ends with `rts`. The two
+  returns do not fit each other: called either way it would crash in one of the cases, so the C of $B6C5C1 assumes ReturnLevel is not 0. The live code beside it ($B6C5A3) does the second half.
+- $B6DA07-$B6DA24, `unused_fall_out`: puts the current object into state 1, clears $11A1, speed up $0600, a height $F4 in $0B8D, animation $010A. A beginning of the thrower that was replaced, probably.
+How it is known that nothing reaches them: no `jsr`, `jmp`, `jsl`, `jml`, branch or table entry of the listing names $C5B8, $C5C1 or $DA07; the tables beside them end before ($B6D961-$B6D97E has 15 words, none is $DA07).
 Not code of this ROM:
 - $B6FDB0-$B6FF4B is what an earlier, longer build left behind the end of the bank's code: the same 412 bytes as $B6FC14-$B6FDAF, 339 of them equal, the others are addresses: its own, $019C higher, and the fields
   of the objects, $12 higher ($103B for $1029), and the routines of other banks at other places. It begins in the middle of an instruction. $B6FF4C-$B6FFFF are zeros. It stays `.incbin`.
+  Looked at again on 2026-12-25: 339 of 412 bytes equal, 57 stretches differ, 41 of them by $12 and 10 by $019C; $B6FF4C-$B6FFFF are 180 zeros; $B6FDB0 is the fourth byte of the copy of `lda $1017,y / cmp #$0063` ($B6FC13),
+  so the copy lacks its beginning. No decoded instruction of the listing has a target from $B6FDB0 on (the 13 places of the ROM whose bytes look like a `jsr`, `jmp`, `jsl` or `jml` to there are no beginnings of instructions).
 State 2 of $6C (one barrel): no script uses it. $0D was compared with invented calls only: it never appeared in our runs.
+
+## Finished, 2026-12-25
+Every instruction of $B6C000-$B6FDAF belongs to a routine with a NATIVE line (`tools/left.py`: in no C 0, comment 0, range 0; before: 32 in no C). New lines on entries of tables, so that what stood behind them is compared by itself:
+`row_gives_prize` $B6CE43 and `next_master_comes` $B6CFF1 (stages of the master), `bee_begins_round` $B6DEA8, `bee_hunts` $B6E08C, `nut_flies` $B6E711, and the three unused ones above.
+Never compared, 5 instructions, read against the listing: $B6CE5D and $B6E721 cannot run (above, "Quirks"); $B6E124-$B6E12A, the hunting bee hurts the Kong in a frame in which its own picture is hidden: it gets the picture back
+(`OBJ_PICTURE = BLINK_PICTURE`), then the animation alone, without the fading: not met in play or in invented calls (it needs a hurt Kong and a picture of 0 at once). $B6DED6-$B6DED9 and $B6CFFB-$B6D00A ran in comparisons now.
+Runs (short ones only): the 12 routines in rooms 195, 190 and the recordings playlevel229, playlevel225 with invented values: 0 FAIL; the bee alone, recordings playlevel229 and beatthrow229, 400 invented calls for each real one: 0 differences in 259322;
+`type_70` in the recordings beatlast, beatdrum227, beat224, playlevel104: 63265 real calls, none breaks the assumption. `tools/results.py enemies2`: 0 of 130. `tools/test.py --only c-enemies2`: PASS.
+Planted faults, each in a copy: 9 found (way back twice, the row's height, the next master's picture, the unused fall, the bee's goal `>` for `>=`, the hunt's $5A, the nut's speed, `o` for X after the animation);
+not found: the next master without `OBJ_PICTURE = 0` (the new object has none anyway) and with `> 1` for "its prize is gone" (no invented call had a type 1 there).
+The long series of the area was not repeated on these files (owed).
 
 ## Checked, 2026-12-24 22:20, with the comparing runtime published at 21:28
 Series: `build/enemies2/all.sh`, `cov3.sh` (the predecessor's rooms, seed 1-2) and `mine.sh` (seeds 3-5, 33 other rooms, 22 recordings of goals, whole levels and rooms), `--sweep` for doors, exits, prizes.

@@ -110,7 +110,7 @@ static void fade_colours(u16 o)
     if (PALE_FRAMES(o) == 0) return;
     other_palette(o, PALE_FRAMES(o)-- & 3 ? PALE : ITS_COLOURS);
 }
-NATIVE(0xB6E2DC, fade_colours, RTS, 0) { ASSUME(IS_OBJECT(CurObject) && cpu.x == CurObject); fade_colours(cpu.x); }
+NATIVE(0xB6E2DC, fade_colours, RTS, 0) { ASSUME(IS_OBJECT(cpu.x)); fade_colours(cpu.x); }
 
 /* $B6DF3A: hit, or hits */
 static void bee_touch(void)
@@ -139,23 +139,61 @@ static void bee_touch(void)
 }
 NATIVE(0xB6DF3A, bee_touch, RTS, 0) { ASSUME(IS_OBJECT(CurObject)); bee_touch(); }
 
+/* $B6DEA8: a round begins */
+static void bee_begins_round(u16 o, u16 m)
+{
+    OBJ_SPEED_X(m) = OBJ_SPEED_Y(m) = OBJ_OWN7(m);
+    ON_THE_WAY(o) = 0;
+    next_goal_x();
+    ON_THE_WAY(o) = 3;
+    OBJ_LAST_Y(o) = (HEIGHT(m) & 0xFF) + OBJ_Y(m);
+    OBJ_WANTED_Y(o) = OBJ_LAST_Y(o) >= OBJ_Y(m) ? OBJ_SPEED_Y(m) : -OBJ_SPEED_Y(m);     /* downwards only when the height wraps past $FFFF */
+    OBJ_STAGE(o)++;
+    bee_touch();
+    step_animation();
+}
+/* $B6E08C: hunts the Kong; nothing beats it */
+static void bee_hunts(u16 o, u16 m)
+{
+    hum(0x0F + (u16)(HITS_LEFT(m) << 1) + (HITS_LEFT(m) >> 15), 0x0F);
+    OBJ_MESSAGE(o) = 0;
+    if (--OBJ_OWN5(o) == 0) {                           /* the next round is harder */
+        OBJ_OWN7(m) += OBJ_OWN8(m);
+        OBJ_WANTED_X(m) += OBJ_EACH_FRAME(m);
+        OBJ_WANTED_Y(m) += OBJ_EACH_FRAME_BANK(m);
+        OBJ_ANIM_TIME(m) += OBJ_ANIM_SPEED(m);
+        OBJ_STAGE(o) = 0;
+        other_palette(o, ITS_COLOURS);
+        return;
+    }
+    OBJ_OWN4(o) = OBJ_Y(o);
+    fly(1);
+    bool below = OBJ_Y(m) >= OBJ_Y(o), was_below = OBJ_Y(m) >= OBJ_OWN4(o);
+    W16(0x4C) = W16(0x4C) << 1 | below;
+    if (below != was_below) turn_to_kong(o);            /* passes the middle */
+    arrive_x(o);
+    bool arrived = !(ON_THE_WAY(o) & 1);
+    next_goal_x();
+    if (arrived) turn_to_kong(o);
+    arrive_y(o);
+    next_goal_y();
+    if (hurt_on_touch() && OBJ_PICTURE(o) == 0) {       /* it is seen again when it has hurt him, and keeps its colours in this frame */
+        OBJ_PICTURE(o) = OBJ_OWN8(o);
+        step_animation();
+        return;
+    }
+    step_animation();
+    u16 x = after_animation();
+    if (OBJ_OWN5(x) < 0x5A) fade_colours(x);
+}
+
 void bee_boss(u16 o)
 {
     camera_to_kong();
     u16 m = bee_master();
     ASSUME(OBJ_STAGE(o) < 7);
     switch (OBJ_STAGE(o)) {
-    case 0:                                             /* a round begins */
-        OBJ_SPEED_X(m) = OBJ_SPEED_Y(m) = OBJ_OWN7(m);
-        ON_THE_WAY(o) = 0;
-        next_goal_x();
-        ON_THE_WAY(o) = 3;
-        OBJ_LAST_Y(o) = (HEIGHT(m) & 0xFF) + OBJ_Y(m);
-        OBJ_WANTED_Y(o) = OBJ_LAST_Y(o) >= OBJ_Y(m) ? OBJ_SPEED_Y(m) : -OBJ_SPEED_Y(m);
-        OBJ_STAGE(o)++;
-        bee_touch();
-        step_animation();
-        break;
+    case 0: bee_begins_round(o, m); break;
     case 1:                                             /* in waves up or down ... */
         hum(0x2D, 0x1F);
         fly(0);
@@ -203,7 +241,7 @@ void bee_boss(u16 o)
             swing_height(o);
             fly(0);
             step_animation();
-            fade_colours(o);
+            fade_colours(after_animation());
             break;
         }
         PALE_FRAMES(o) = 0x5A;
@@ -213,40 +251,13 @@ void bee_boss(u16 o)
         OBJ_STAGE(o)++;
         other_palette(o, PALE);
         break;
-    case 6: {                                           /* hunts the Kong; nothing beats it */
-        hum(0x0F + (u16)(HITS_LEFT(m) << 1) + (HITS_LEFT(m) >> 15), 0x0F);
-        OBJ_MESSAGE(o) = 0;
-        if (--OBJ_OWN5(o) == 0) {                       /* the next round is harder */
-            OBJ_OWN7(m) += OBJ_OWN8(m);
-            OBJ_WANTED_X(m) += OBJ_EACH_FRAME(m);
-            OBJ_WANTED_Y(m) += OBJ_EACH_FRAME_BANK(m);
-            OBJ_ANIM_TIME(m) += OBJ_ANIM_SPEED(m);
-            OBJ_STAGE(o) = 0;
-            other_palette(o, ITS_COLOURS);
-            break;
-        }
-        OBJ_OWN4(o) = OBJ_Y(o);
-        fly(1);
-        bool below = OBJ_Y(m) >= OBJ_Y(o), was_below = OBJ_Y(m) >= OBJ_OWN4(o);
-        W16(0x4C) = W16(0x4C) << 1 | below;
-        if (below != was_below) turn_to_kong(o);        /* passes the middle */
-        arrive_x(o);
-        bool arrived = !(ON_THE_WAY(o) & 1);
-        next_goal_x();
-        if (arrived) turn_to_kong(o);
-        arrive_y(o);
-        next_goal_y();
-        if (hurt_on_touch() && OBJ_PICTURE(o) == 0) {
-            OBJ_PICTURE(o) = OBJ_OWN8(o);
-            step_animation();
-            break;
-        }
-        step_animation();
-        if (OBJ_OWN5(o) < 0x5A) fade_colours(o);
-        break;
-    }
+    case 6: bee_hunts(o, m); break;
     }
 }
+/* $B6DEA8, $B6E08C: the first and the last entry of the table $B6DE9A, also compared by themselves, entered as the table does it: behind camera_to_kong(), with
+ * the object in Y ($B6D957 loads it there, $B6FBBA keeps it), which $B6DE97 alone leads to */
+NATIVE(0xB6DEA8, bee_begins_round, RTL, 0) { ASSUME(cpu.y == CurObject); bee_begins_round(CurObject, bee_master()); }
+NATIVE(0xB6E08C, bee_hunts, RTL, 0) { ASSUME(cpu.y == CurObject); bee_hunts(CurObject, bee_master()); }
 
 /* ---- state 9: the bird, or its head: comes from a side, throws nuts, goes back --------------------------------------------------------- */
 #define NUTS(o)         OBJ_OWN1(o)             /* left; bit 15: the animation says "now" */
@@ -480,6 +491,28 @@ void bird_boss(u16 o)
 }
 
 /* ---- state 10: a nut: jumps up once, breaks at the ground, falls out --------------------------------------------------------------------- */
+/* $B6E711: it flies until it is down at the master's height, where it breaks */
+static void nut_flies(u16 o, u16 m)
+{
+    OBJ_SPEED_Y(o) -= 0x70;                             /* quirk: the limit -$800 behind it ($B6E721) is only looked at when the speed becomes negative, so it never works */
+    step_both();
+    if (OBJ_Y(m) >= OBJ_Y(o)) {
+        OBJ_Y(o) = OBJ_Y(m);
+        OBJ_SPEED_Y(o) = 0x0500;
+        if (!((OBJ_SPEED_X(o) ^ OBJ_OWN6(o)) & 0x4000)) OBJ_WANTED_X(o) = OBJ_SPEED_X(o) = -OBJ_SPEED_X(o);
+        OBJ_STAGE(o)++;
+        u16 attr = OBJ_ATTR(o);
+        OBJ_ATTR(o) = attr & ~(FLIP_X | FLIP_Y);        /* the three pieces take it over */
+        make_quiet_without_tiles(0xFB09);
+        make_quiet_without_tiles(0xFB1D);
+        make_quiet_without_tiles(0xFB39);
+        OBJ_ATTR(o) = attr;
+        effect_voice_5(0x08);
+    }
+    hurt_on_touch();
+    step_animation();
+    remove_if_out();
+}
 void bird_nut(u16 o)
 {
     u16 m = BOSS_MASTER(o);
@@ -490,27 +523,17 @@ void bird_nut(u16 o)
         return;
     }
     ASSUME(OBJ_STAGE(o) < 2);
-    if (OBJ_STAGE(o) == 0) {
-        OBJ_SPEED_Y(o) -= 0x70;                         /* quirk: the limit -$800 behind it is only looked at when the speed becomes negative, so it never works */
-        step_both();
-        if (OBJ_Y(m) >= OBJ_Y(o)) {
-            OBJ_Y(o) = OBJ_Y(m);
-            OBJ_SPEED_Y(o) = 0x0500;
-            if (!((OBJ_SPEED_X(o) ^ OBJ_OWN6(o)) & 0x4000)) OBJ_WANTED_X(o) = OBJ_SPEED_X(o) = -OBJ_SPEED_X(o);
-            OBJ_STAGE(o)++;
-            u16 attr = OBJ_ATTR(o);
-            OBJ_ATTR(o) = attr & ~(FLIP_X | FLIP_Y);    /* the three pieces take it over */
-            make_quiet_without_tiles(0xFB09);
-            make_quiet_without_tiles(0xFB1D);
-            make_quiet_without_tiles(0xFB39);
-            OBJ_ATTR(o) = attr;
-            effect_voice_5(0x08);
-        }
-    } else {
-        OBJ_SPEED_Y(o) -= 0x40;
-        step_both();
-    }
+    if (OBJ_STAGE(o) == 0) { nut_flies(o, m); return; }
+    OBJ_SPEED_Y(o) -= 0x40;
+    step_both();
     hurt_on_touch();
     step_animation();
     remove_if_out();
+}
+/* $B6E711: the first entry of the table $B6E70D, also compared by itself, entered as the table does it */
+NATIVE(0xB6E711, nut_flies, RTL, 0)
+{
+    u16 o = CurObject;
+    ASSUME(IS_OBJECT(o) && IS_OBJECT(BOSS_MASTER(o)));
+    nut_flies(o, BOSS_MASTER(o));
 }

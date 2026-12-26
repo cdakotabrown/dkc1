@@ -1,5 +1,6 @@
 /* Tables by level number in bank $BC, and what is remembered between levels: zones of the camera, the way of the Kong behind, progress on the map,
- * collected things. $BCB050-$BCBF1F, $BCF15C-$BCF359. docs/loader.md */
+ * collected things. $BCB051-$BCB111, $BCB39E-$BCB3ED, $BCB791-$BCBF1F, $BCF15C-$BCF359. docs/loader.md
+ * (The makers' displays between them: c/loader_makers.c.) */
 #include "game.h"
 #include "loader.h"
 
@@ -14,7 +15,7 @@ static u16 zone_word(u16 zone, u16 i) { return rom16(0xBC0000 | (u16)(zone + 2 *
 static u16 first_zone(void) { ASSUME(LevelNumber < 230); return rom16(ZONES + 2 * LevelNumber); }
 
 /* $BCB051 */
-static u16 current_zone(void) { ASSUME(CameraZone < 58); /* the longest list has 57 zones */ return first_zone() + ZONE_SIZE * CameraZone; }
+u16 current_zone(void) { ASSUME(CameraZone < 58); /* the longest list has 57 zones */ return first_zone() + ZONE_SIZE * CameraZone; }
 NATIVE(0xBCB051, current_zone, RTS, X) { cpu.x = current_zone(); }
 
 /* $BCB062: the two words in front: probably how far left and right the camera may go */
@@ -353,6 +354,14 @@ static void draw_way(u16 from, u16 to, u16 delay)
         W16(OamPos + 2) = 0x2C60;
         OamPos += 4;
     }
+}
+
+NATIVE(0xBCF236, draw_way, RTS, 0)
+{
+    ASSUME(cpu.db == 0xBC);                     /* draw_ways sets it: the places' tables are read through it */
+    ASSUME(cpu.x < 0x100 && cpu.y < 0x100);     /* places are bytes of the lists, or the constants of the bends */
+    ASSUME(OamPos >= OAM_BUFFER && OamPos <= 0x0400);
+    draw_way(cpu.x, cpu.y, cpu.a);
 }
 
 /* $BCF15C: a list for each map: from, to, ...; 0 ends it. Drawn are those that are open. Three of them have bends, places $70-$73. */

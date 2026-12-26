@@ -128,10 +128,10 @@ bool touches_object_box(u16 who, u16 box)
 }
 NATIVE(0xBBA663, touches_object_box, RTL, C) { ASSUME(cpu.y >= 0x8000); cpu.c = touches_object_box(cpu.a, cpu.y); }
 
-/* ---- $BBA6EF-$BBA771: only the makers' own displays ($BCB14A, $BCB4B6) use these, and nothing calls those ----------- */
+/* ---- $BBA6EF-$BBA771: only the makers' own displays ($BCB14A, $BCB4B6; c/loader_makers.c) use these, and nothing calls those ----------- */
 
 /* $BBA6EF: where the box of the object's picture is. Leaves the data bank at $BB. */
-static u16 box_address(void)
+u16 box_address(void)
 {
     check_object(CurObject);
     cpu.db = 0xBB;
@@ -140,7 +140,7 @@ static u16 box_address(void)
 NATIVE(0xBBA6EF, box_address, RTL, Y) { cpu.y = box_address(); }
 
 /* $BBA6FE: how many pictures right before this one have the same box */
-static u16 pictures_with_same_box(void)
+u16 pictures_with_same_box(void)
 {
     check_object(CurObject);
     ASSUME(OBJ_PICTURE(CurObject) <= PICTURE_LIMIT && OBJ_PICTURE(CurObject) >= 0x100);         /* the first ones would be compared with what is in front of the table */
@@ -152,7 +152,7 @@ static u16 pictures_with_same_box(void)
 NATIVE(0xBBA6FE, pictures_with_same_box, RTL, A) { cpu.a = pictures_with_same_box(); }
 
 /* $BBA71D: how many tiles the picture of the first Kong loads */
-static u16 tiles_of_picture(void)
+u16 tiles_of_picture(void)
 {
     ASSUME(OBJ_PICTURE(2) <= PICTURE_LIMIT && OBJ_PICTURE(2) % 4 == 0);
     W16(0x007A) = rom16(0xBBCC9C + OBJ_PICTURE(2));
@@ -164,7 +164,7 @@ static u16 tiles_of_picture(void)
 NATIVE(0xBBA71D, tiles_of_picture, RTL, A) { cpu.a = tiles_of_picture(); }
 
 /* $BBA74D */
-static void box_to_scratch(void)
+void box_to_scratch(void)
 {
     check_object(CurObject);
     u16 box = box_of_object(CurObject);

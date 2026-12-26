@@ -38,5 +38,11 @@ $80E964: 2 KiB of SRAM must repeat (docs/ROM.md).
 ## Checked by
 `tools/pclockstep.py`, 2026-12-24: random, attract and levels 1, 22, 30, 60: all WRAM after every logic frame, and the beam position, identical. `tools/ccheck.py kernel`: 11 routines, 266 of 268 instructions; whole plays with the C in place are identical (tools/playcheck.py, levels 1, 22, 60, 104, attract).
 
+## Finishing, 2026-12-25 evening
+Never compared before: 6 instructions; now 3, and these cannot be: the `wai` at $8080F5 and `wai`, `bra` at $80C223 are where a frame's logic ends; the runtime leaves there and never runs
+them as part of a compared call (docs/frames.md). Closed: $8080E3 (the play time stays at 5999 minutes: invented calls of level_frame with the time one frame before the limit, 0 differences);
+$80C147-$80C14A (no pad in the first port: a copy of the program whose port $4016 answers $40 instead of $41, recording attract: 927 real calls compared, 0 differences, 41 of 41 instructions).
+`tools/test.py --only c-kernel`: 11 PASS of 11, 0 FAIL; `tools/results.py kernel`: 0 of 11. Nothing in c/kernel.c was changed.
+
 ## Open
 What $057D, $0579, $057F hold bit by bit ($0579/0040 stops the play time: probably pause). The steps of a level's list.

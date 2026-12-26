@@ -260,12 +260,11 @@ NATIVE(0xB6BD3D, type_60, RTL, 0) { type_60(); }
 static void animation_with_speed(u16 number) { start_animation(number); OBJ_ANIM_SPEED(CurObject) = OBJ_OWN3(CurObject); }
 NATIVE(0xB6BE47, animation_with_speed, RTS, X | Y) { ASSUME(IS_OBJECT(CurObject)); u16 x = cpu.x, y = cpu.y; animation_with_speed(cpu.a); cpu.x = x; cpu.y = y; }
 
-/* $B6BD9C */
-static void shooter_command(void)
+/* $B6BDA3: the commands from `at` on, up to one that takes time */
+static void shooter_commands_from(u16 at)
 {
     static const u16 animation[7] = { 0x17F, 0, 0, 0x181, 0, 0, 0x180 };
-    u16 o = CurObject, at = OBJ_OWN2(o);
-    own_bank();
+    u16 o = CurObject;
     for (;;) {
         ASSUME(at >= 0x91CE && at < 0x929B);            /* all lists that scripts of this type name, followed to their ends, lie there without a gap */
         u8 command = byte(at++);
@@ -296,7 +295,18 @@ static void shooter_command(void)
         return;
     }
 }
+/* $B6BD9C */
+static void shooter_command(void) { own_bank(); shooter_commands_from(OBJ_OWN2(CurObject)); }
 NATIVE(0xB6BD9C, shooter_command, RTS, 0) { ASSUME(IS_OBJECT(CurObject)); shooter_command(); }
+/* $B6BE29: command 5, the sixth entry of the table $B6BDAF, also compared by itself: Y is the place behind the command's byte. No list has this command (docs/enemies1.md) */
+NATIVE(0xB6BE29, shooter_command_5, RTS, 0)
+{
+    u16 o = CurObject, at = cpu.y;
+    ASSUME(IS_OBJECT(o) && cpu.db == 0xB6);             /* reached from $B6BDAC alone, behind the `phk`, `plb` of $B6BD9C */
+    ASSUME(at >= 0x91CE && at < 0x929B);                /* as in shooter_commands_from() */
+    OBJ_OWN3(o) = word(at);
+    shooter_commands_from(at + 2);
+}
 
 static void type_61(void)
 {

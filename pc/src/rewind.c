@@ -11,7 +11,7 @@
 enum { WARM_UP = 2 };                             /* frames run to get a whole picture */
 /* The same buttons, `n` reads one after the other. Between two checkpoints there is mostly one read, but loading a level takes 250 frames. */
 typedef struct { uint16_t joy[2]; uint8_t pad2; uint32_t n; } Pads;
-typedef struct { uint8_t *d; size_t n; Pads *pads; int runs; } Entry;      /* turns state k + 1 into state k; the pads between the two */
+typedef struct { uint8_t *d; size_t n; Pads *pads; int runs; bool jump; } Entry;      /* turns state k + 1 into state k; the pads between the two. jump: no run leads from k to k + 1 */
 static Entry *ring;
 enum { CAP = 1 << 16 };                           /* 18 minutes; the bytes are used up before that */
 static size_t head, len, bytes, most;             /* ring[head - 1] is the newest */
@@ -108,16 +108,13 @@ void rewind_pad(const uint16_t joy[2])
     pads_now[runs_now++] = (Pads){ { joy[0], joy[1] }, (uint8_t)snes_pad2, 1 };
 }
 
-void rewind_push(uint32_t resume_pc)
+static void keep(uint8_t *b, size_t n, bool jump)
 {
-    if (!most) return;
-    uint8_t *b;
-    size_t n = state_save(&b, resume_pc);
-    if (!n) return;
     if (newest && size == n) {
         if (len == CAP - 1) drop_oldest();
         Entry *e = &ring[head];
         e->runs = runs_now;
+        e->jump = jump;
         e->pads = malloc((size_t)(runs_now + 1) * sizeof *e->pads);
         if (e->pads && runs_now) memcpy(e->pads, pads_now, (size_t)runs_now * sizeof *e->pads);
         bool kept = e->pads && !pads_lost && encode(e, b, newest, n);
@@ -132,6 +129,20 @@ void rewind_push(uint32_t resume_pc)
     newest = b; size = n;
     runs_now = 0; pads_lost = false;
 }
+void rewind_push(uint32_t resume_pc)
+{
+    if (!most) return;
+    uint8_t *b;
+    size_t n = state_save(&b, resume_pc);
+    if (n) keep(b, n, false);
+}
+void rewind_jump(const uint8_t *state, size_t n)
+{
+    uint8_t *b = most ? malloc(n) : NULL;
+    if (!b) { rewind_open(most); return; }
+    memcpy(b, state, n);
+    keep(b, n, true);
+}
 
 void rewind_let_go(void)
 {
@@ -143,18 +154,23 @@ void rewind_let_go(void)
 static void replay_begin(void) { replay = entry((size_t)running - 1); replay_run = 0; replay_read = reads_over = 0; }
 int rewind_step(void)
 {
-    if (!newest || len < WARM_UP + 1) return 0;
+    /* The wanted frame: the one before the newest. But the frames run up to it must follow each other: the first two behind a jump are left out */
+    size_t back = 1;
+    while (back + WARM_UP <= len && (entry(back)->jump || entry(back + 1)->jump)) back++;
+    if (!newest || back + WARM_UP > len) return 0;
     if (!past) {
         if (!(past = malloc(size))) return 0;
         memcpy(past, newest, size);
         ahead = 0;
     }
-    while (ahead < WARM_UP + 1) apply(past, entry(ahead++));
-    /* `past` is three frames before `newest`. The wanted frame, one before it, becomes the newest */
-    Entry *gone = entry(0);
-    apply(newest, gone);
-    forget(gone);
-    head = (head + CAP - 1) % CAP; len--; ahead--;
+    while (ahead < WARM_UP + back) apply(past, entry(ahead++));
+    /* `past` is two frames before the wanted one, which becomes the newest */
+    while (back--) {
+        Entry *gone = entry(0);
+        apply(newest, gone);
+        forget(gone);
+        head = (head + CAP - 1) % CAP; len--; ahead--;
+    }
     running = WARM_UP;
     replay_begin();
     memcpy(battery, snes.sram, sizeof battery);

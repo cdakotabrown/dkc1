@@ -98,6 +98,22 @@ static void set_ways(u16 o)
 }
 NATIVE(0xB6C5A3, set_ways, RTS, 0) { ASSUME(IS_OBJECT(CurObject)); set_ways(CurObject); }
 
+/* $B6C5B8, $B6C5C1: left from the makers; nothing calls or jumps to them (docs/enemies2.md, "Never reached"). $B6C5C1 notes for the map where the room leads back to, if that is
+ * known. If it is not (0), it runs on into $B6C5B8, which takes A for the map and the door's OBJ_OWN2 as the way back, and ends with `rts`, where $B6C5C1 itself ends with `rtl`:
+ * called with `jsl` that case would leave a byte of the return address on the stack and go on somewhere else. */
+static void unused_set_way_back(u16 map, u16 o) { LevelOnMap = map; ReturnLevel = OBJ_OWN2(o); }
+NATIVE(0xB6C5B8, unused_set_way_back, RTS, 0)
+{
+    ASSUME(IS_OBJECT(cpu.x));                           /* the door, as in the live code beside it ($B6C5A9 loads CurObject): nothing says what X would be, nothing gets here */
+    unused_set_way_back(cpu.a, cpu.x);
+}
+static void unused_note_way_back(void)
+{
+    ASSUME(ReturnLevel != 0);                           /* with 0 the original leaves by the `rts` of $B6C5B8: no return that a caller with `jsl` could come back from */
+    LevelOnMap = ReturnLevel;
+}
+NATIVE(0xB6C5C1, unused_note_way_back, RTL, 0) { unused_note_way_back(); }
+
 /* $B6C604: OtherObject is the Kong */
 static void send_in(u16 o)
 {

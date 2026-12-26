@@ -182,3 +182,21 @@ $B88131 was compared with an enemy put before the Kong by writing to memory, not
 differ (the zone $1E0F ends $17 / $13). The three that are printed begin with an odd zone ($0F): in the screens that word is no zone. c/screens_levels.c:118 hands $B8A975 to the original's code (`original(0xB8A975, RTL)`),
 so the ASSUMEs of this file (the zone is even and in the table: zone_record) are never asked. With `keep_goal_in_zone()` called there in a copy: 0 differences, 109 of 3707 calls impossible (94 before).
 The C here is right; the line is the screens' owner's to change.
+
+## Finish, 2026-12-25
+- **The parade's scripts** (c/ground_cast.c): command $83 ($81D981) keeps the place and jumps to the routine named behind it (`jmp ($007A)`, A = the routine, Y = the place behind the command): the step is
+  over when that routine returns. Command $84 ($81D992) is a sound on voice 4; no script has it. A routine for each frame (ObjEachFrameBank, $81D937) is called with the carry and overflow of the
+  step's last sum; no figure of the parade sets one, so both were compared by aimed invented calls only (build/scratch/fin_player/hooks/ground1.c). Not found by a planted fault: the Y that $83 hands on
+  (none of the routines the scripts name reads it, probably).
+- `restart_game` ($B8974B) is of kind GO: it ends with `jml $808047` and never comes back. `wait_for_end_of_credits` ($81D5EA) ends with a jump to it ($81D5F0-$81D600): kind RTL_OR_JMP with
+  `leave_to(0xB8974B)` since 2026-12-25: `ccheck.py wait_for_end_of_credits --replays ending --sweep`: 1 PASS, 13336 comparisons, 10 of 10 instructions; a copy that does not leave: FAIL;
+  `replaycheck.py --every 1 ending_1 gameover_1`: 2 of 2 recordings identical.
+- `scroll_credits` ($81EEEE) and `two_digits` ($B8A16B) have lines of their own; `two_digits` counts the tens by subtracting, so a number from $8000 on gives 0 tens (kept).
+- **$3E in the middle of levels 48 and 49** is not changed inside a level: every store to LevelNumber is at a load. LoadLevel ($808279) takes `PlacesSeen[level]` ($7EF9FC,x) when PlaceFromList ($0527)
+  is set (from the map, $80E133, $80E1C3). PlacesSeen holds the room where the level begins: its own number ($B89B2E), the room of the half-way barrel once it is broken (type $4A, OWN1, written at
+  $BCB96C; levels 48 and 49: rooms $3A and $3C), the level again at its end ($BCB97B). Rooms $8B and $82 are where a bonus room gives back to: levels $30, $8B, $3A share one list of things ($BDB658),
+  $31, $82, $3C another ($BDB9C0); the barrels that lead to a bonus room carry the room to return to (script $B5ACD9: ObjStep $8B9F; type $14 in level $31 at x $4AD1: OWN2 $82). So after a bonus room
+  the same level goes on under another room number. Probably that is all; who else writes ReturnLevel ($0565) for these two was not followed: later.
+- **The zone's y** (c/ground_zones.c): Top and Bottom are compared with the camera's goal ($1A4F), in the same unit; whether that is counted from the level's top or from ScreenBottom was not settled: later.
+- **Type $5D** (c/enemies1_thing.c, $B6BC13; fin_things' file): inside = (x >= X) != (x >= OWN1) and (y >= Y) != (y >= OWN2): an exclusive or of two comparisons each, so the corners may stand in either order. Read, not run with both orders.
+- "Probably" about bank $81 that is left: see the lines above; nothing else was taken up. Later.

@@ -127,6 +127,47 @@ Each of these was a difference between a reader and the running game, and each w
 - The check `texts` fell over a kind of the catalogue added later, and so its two planted faults counted as found by the crash; one of them was not found once it ran. It now names the nine instructions
   that fetch letters and demands that they read nothing but texts; both faults are found by that.
 
+## The asset files: the first start from the player's ROM
+Since 2026-12-25 (part `start`; `GAME_ASSETS` 1 in pc/src/game_port.h) the program needs the player's ROM once. At the first start it checks the file (size, a copier's 512 bytes taken off, SHA-1) and writes the
+folder `assets/` beside the program; from then on it reads only that folder, and keeps no copy of the ROM. The idea, `assets.c`, `assets_files.c`, `assets_forms.c` and `assets_png.c` are DKC2's
+(its docs/DECISIONS.md 5 and 8, docs/FROM_DKC2.md); this game's own part is `pc/src/game_assets.c` (which file has which form) and `tools/asset_files.py` (which files there are).
+
+**What the folder holds:** every byte of the ROM in exactly one file, 613 files in 13 folders, and the list `contents.txt`. Every byte, code included, because the game reads some of its own code as data
+(above, "For the listing"), and an index that passes the end of a table reads whatever lies behind it: what the original does then has to happen here, too. The files are made on the player's computer from the player's ROM; none is in
+git or in a package.
+
+| form | files | what |
+|---|---|---|
+| `.wav` | 70 | each sample as sound of 16 bits, 32000 a second, with its loop; the ROM's own bytes in a chunk `brr ` of the same file, and both must agree |
+| `.png` | 37 | lists of colours: a field of 8 x 8 dots for each, 16 in a row; more than 256 colours in several files (`_00`, `_01`); a list with bit 15 set in a word stays plain |
+| `.bin` | 506 | everything else as it is in the ROM, one file for each name of cfg/assets.txt |
+
+DKC2's further forms (tiles and sprites as pictures, texts, scripts) were not taken over: the program needs none of them, and no mods were asked for.
+
+**The table in the program**, `pc/src/assets_table.h`, is written by `tools/asset_files.py` from cfg/assets.txt (run it after `tools/find_assets.py`; `--check` compares). It holds for each file its name, the places in the ROM
+(offset, bytes) and the first 8 bytes of its SHA-1: **no contents**. For the 42 files under 32 bytes there is no sum: the sum of 2 or 4 bytes would give them away to whoever tries all values. Those are covered by the SHA-1 of
+the whole, which `assets.c` compares at every start (new here; DKC2's program has the sums of small files in its table). `tools/check_start.py table` looks at the text of the file: places, sizes, names and sums, nothing else.
+
+**Order of events.** Import: all files into `assets.new`, flushed to the disk, `contents.txt` last (name, size, CRC-32, bytes in the ROM and their places; its own CRC-32 at the end), all of it read back and compared with the ROM, then renamed
+to `assets`. A damaged `assets` goes to `assets.old1` just before and is removed just after. What an interrupted import leaves is never used and goes away at the next start. Start: presence, size and CRC-32 of each
+file, the form read back, the program's own sums, the SHA-1 of the whole; only then the game gets it. If anything is wrong, a sentence names the file and the program asks for the ROM once more. The headless program takes the
+folder in place of the ROM as its first argument, and `--import <rom> <folder>` writes one.
+
+**A player with files of an earlier version** has a copy of the ROM, `dkc1.sfc`: the next start makes `assets/` of it without a question. In the system's usual folder the copy is removed then (only that name, only there, only with the ROM's SHA-1);
+**beside the program it stays**, since there it cannot be told from the player's own file.
+
+| check (2026-12-25) | last line, as printed |
+|---|---|
+| `tools/check_start.py` (table, image, play, spoiled, together, wrong; about 2 min) | `check_start: PASS: 6 of 6 parts` |
+| in it `play`: with all of baserom/ covered up, four recordings in parity mode and with the readable C, and `play:level1` | `9 runs without the ROM equal to those with it, 30854 fingerprints; replaycheck: 4 of 4 recordings identical, 2570 fingerprints; play: level1: OK` |
+| `tools/check_window.py first_start` | `8 wrong files explained, 9 kinds of damage named and repaired` |
+| `tools/check_window.py killed` (killed at each step of the import that is not one of a single file's, and at every 19th of those: the old folder, none, or the whole new one) | `steps: state 7, load 7, settings 7, battery 14, assets 5531 (304 of them)` |
+| `tools/check_window.py disk_full rom_beside_program not_writable files_*` | `check_window: all passed` |
+
+Planted faults in copies of the program: 14 of 16 found: 11 of 13 by `check_start.py --short`, and 3 of 3 in the order of the install by `check_window.py first_start killed` (written straight into `assets/`, twice; leftovers not tidied). A wrong length in the table: `asset_files.py --check` says FAIL. Not found, because another line of defence sees the same damage first: the comparison of a file's size taken out (the CRC-32 follows), and the test for
+bit 15 in a colour taken out (the generator already leaves such lists plain).
+**Not tried:** a folder made by an older version of this table (there is none yet; DKC2 has a test for it), a disk that lies about flushing.
+
 ## Stretches nobody reads
 `tools/find_assets.py --holes N` lists the unexplained ones of N bytes and more. Looked at one by one, from the largest:
 
@@ -143,16 +184,16 @@ Each of these was a difference between a reader and the running game, and each w
 | $E9DD2D, $E9DCDC | 1583, 64 | a second set of letters; four more letters of the first | drawn and looked at (`build/assets/tiles/zoom_E9DCDC_2.png`) |
 | $CC0010 | 1584 | a third set of letters, never loaded | drawn with 2 bits a pixel from $CC0000 (`build/assets/tiles/zoom_CC0000_2.png`): 100 letters of 16 bytes with a shadow, capitals, small letters, digits, accented letters. Nothing points to it |
 | $EFE67E | 3212 | a second copy of five pictures of sprites | byte for byte the 3212 bytes at $EF775E, zeros between the pictures included; the table names the first copy |
-| $E700E9 | 1461 | **not determined**; probably tiles | between two blocks of plain tiles; a third of it zeros, equal bytes at distance 2; drawn with 4 bits a pixel thin scattered lines; no copy elsewhere, nothing points to it |
+| $E700E9 | 1461 | probably tiles (see the second pass below) | between two blocks of plain tiles; a third of it zeros, equal bytes at distance 2; drawn with 4 bits a pixel thin scattered lines; no copy elsewhere, nothing points to it |
 | $B9E145 | 480 | probably palettes that nothing loads | 90 % of it stands in pieces of 16 bytes and more in palettes that are loaded |
 | $BEEF57 | 355 | probably an older copy of animation scripts | 322 of its bytes stand in the scripts (222 at $BEC222) |
 | $D4E752 | 1024 | probably a piece of tile map | words with a small high byte, between the two blocks of set 14 |
 | $BD.. (9 stretches) | 280 | groups of objects that no entry of a list names | each reads as a group: 8 bytes 0, entries of 8 bytes, the end |
 | $D2AD7A | 492 | ten greetings of Cranky that no list names | read as text |
 | $82FD00 | 177 | a list of 59 addresses of 3 bytes | the first in bank $81; 3 are beginnings of instructions: probably left by the makers' tools |
-| 54 stretches | 4819 | code that the listing does not have | see "For the listing" |
-| $90F4B4 | 524 | **not determined**: the same 10 bytes of a sprite's picture ($C01090) many times, between runs of $FF | |
-| $D7610A, $BCB3EE, $BFFF94, $B8CAE3 | 256, 200, 108, 106 | **not determined** | not looked at further |
+| 54 stretches | 4819 | code that the listing does not have | settled in the second pass below |
+| $90F4B4 | 524 | filler: the same 10 bytes of a sprite's picture ($C01090) many times, between runs of $FF | |
+| $D7610A, $BCB3EE, $BFFF94, $B8CAE3 | 256, 200, 108, 106 | 8 more tiles; the table of an unreachable routine; an older copy of a table of routines; lists of bananas nobody names | the second pass below |
 
 "Behind a table that a play read" (14820 bytes) says only where a stretch lies: it may be the rest of that table, which a longer play would read (the paths of the flying enemies at $B68BDC-$B69386, the
 sine table at $81CCEE), or something else that happens to follow. The small rest (under 120 bytes each, 2274 bytes in banks $80-$BF) was not looked at one by one; in bank $BE it is mostly single bytes
@@ -161,6 +202,51 @@ behind animation scripts (a 0 behind a command $81 with its address, a command $
 Read by a play without a format named here (21885 bytes): tables that single routines index; the account names the routine that read each (`read by the CPU in <name>`), and the areas' documents
 describe them. The largest: what `CopyToVram` sends behind a screen's piece (7104), the shapes' neighbourhood read by `ShapeAt` (1434), tables of `BeginBananas` (1188), `tbl_B6E821` (992),
 `PrepareEvening` (960), HDMA tables of `LinkToTheRight` (864), `RunWeather` (833), `WavingTitleFrame` (773).
+
+## Every byte settled: the second pass (2026-12-25, evening)
+**Written since (2026-12-25, 20:50, `make disasm` with the new entries): cfg/assets.txt has 4285 lines, 0 bytes "unknown", 0 "reads as code", 3394 "behind a table", 155 in "a table that an instruction names", and 91 stretches with 3299 bytes of code nothing reaches; the numbers below are those of the pass itself.**
+`tools/find_assets.py` after this pass, written to a file beside the account (`--out`; `cfg/assets.txt` itself is written again with the lead's next `make disasm`, 525 lines differ):
+"never read by anything, unknown" 4731 -> **0**, "reads as code that the listing does not have" 4819 (4772 at the pass's start) -> **0**, "behind a table that a play read" 3437 -> 3394, and new
+"a table that an instruction of the listing names" 355. `tools/check_assets.py catalogue --account <that file>`: every byte once, a second run writes the same file, exit 0. Against the old
+`cfg/assets.txt` the same check fails on "a second run writes another file" until the account is written again: that is the check doing its work.
+
+What was added to the tool, in the order in which a free stretch is tried:
+- **Rest of an animation script** (bank $BE): the bytes behind a script parse as steps of 3 bytes and commands $80-$91 with the lengths of `tools/find_entries.py`. 550 bytes.
+- **Camera zones nobody names** (bank $BC): 4 bytes of head, zones of 8 bytes, $FFFF; mostly complete lists of one zone between the lists of the levels. 374 bytes.
+- **Lists of bananas nobody names** (bank $B8): groups of 4 bytes, a word 0 ends. 205 bytes.
+- **A table that an instruction names**: the stretch begins at an address that an instruction of the listing has as its operand (`lda $xxxx,x` and the like); no play asked for these entries. 355
+  bytes at 15 places, each with the instruction and its routine in the account.
+- **Code that nothing reaches**: the stretch decodes whole from its first byte with opcodes that the listing's code uses, every branch, call and jump with a fixed target goes to the beginning of an
+  instruction (of the listing, of the stretch, or of another such stretch), and it ends with a return, a jump, a `bra`, or runs into an instruction of the listing. Tried with 16-bit registers first.
+  Not taken when the stretch follows a table that a play read (118 equal bytes behind the bananas' pictures decode as 118 `rti`). 96 stretches, 4333 bytes.
+- The rest by hand (`LOOKED_AT`, 66 lines with their evidence), and two stretches of code that a transfer reads along (`SENT_ALONG`).
+
+### Code that nothing reaches
+96 stretches, 4334 bytes, 125 beginnings: `build/scratch/fin_screens/entries_proposed.txt` has a line in the form of `cfg/entries.d` for each beginning that the flow from the lines before does not
+reach, by the area that owns the address (kernel 6, levelrun 7, screens 1, ground 12, enemies1 6, loader 15, objects 23, player 38, things 17). Asked of each address: does a 3-byte address anywhere
+in the ROM, or a word in data of the same bank, name it (`build/scratch/fin_screens/ptrcheck.py`)? The hits in pictures, tiles and songs are chance (131 of three bytes among 4 MiB); the real ones:
+- **$80A99E** (`sei`, `rti`) is named by the **IRQ vector** of the header. Not dead, only never run: the game keeps interrupts masked, so the timer's IRQ ends a `wai` and no more (docs/ROM.md).
+- **$8081B4 (11 bytes) and $8081FE (46)** are code, too; the account had them as "read by DMA in CopyToVram, format unknown", because Candy's screen sends more than its picture has and the
+  transfer runs on through the first 2262 bytes of bank $80. $808218 calls $809730 (itself unreachable: `jmp ($C56C,x)` by the place on the map, the vblank routines' table).
+- **$B8C20A**, the last byte behind the bananas' pictures, is one `rtl`: a routine that was emptied. Only the two pieces at $8081FE and $808218 call it.
+- **The makers' page, $B89B93-$B89F99**: code $B89B93 (468 bytes), three short lines of capital letters ended by $FF at $B89D67 (47 bytes: dividers, the label of a date, a heading; the text is not
+  quoted here), code $B89D96 (96 bytes: draws such a line through the table at $B89DF6, 33 zeros and 93 bytes, the tile of each character), and $B89E9E (252 bytes: five routines that write
+  numbers of the level, of the camera and of objects with $B89F9E). $B88441 (54 bytes) calls it. Two instructions in $B89E9E are `eor long,x`, an opcode that no other code of the game uses.
+  $BCACA2 (942 bytes, asks single bits of the pads) with its table of two characters for 0-99 at $BCB3EE belongs to the same kind of tool.
+- **$80E9B5** (28 bytes) is a third screen of warning, built like the two before it; the tile map it would send ($E5E8BB, $380 bytes, nearly empty) lay in the account as six unknown stretches.
+- **Remains of an earlier build**, not code to enter: $80FE51 (351 bytes: 221 are the code 333 bytes before, 89 more the code 84 before), $B6FDB0 (412: 339 are the code 412 before), $BDFFF6
+  (10: the 8 bytes before once more), each at the end of its bank's code and beginning inside an instruction; $BFFF94 (108: 54 words behind the levels' table of routines, addresses of the same
+  routines, 19 of them 7 bytes lower than today). Probably what stood in the makers' buffer behind a bank that had become shorter.
+
+### What stays a guess
+- **$E70000-$E7069D** (1694 bytes; the first 233 are read only because a block at the bank's end is sent past the end): "probably tiles of 4 bits a pixel". Tried: `tools/unpack.py` (no packed
+  block: 0-3 bytes come out), a search for copies (18 runs of 8-12 bytes elsewhere, 170 bytes: chance), drawn with 4 bits a pixel on the grids of both neighbours and from three beginnings
+  (`build/assets/tiles/zoom_fin_E70000_*.png`: scattered thin lines, no shape), counted (a third zeros; a byte equals the one two places on 128 times, one place on 46 times, as bit planes in
+  pairs do), searched for a 2- or 3-byte address of it (none).
+- $D7610A, $B9FF65, $B9FFD0 (tiles), $B9B065, $B9BA83 (palettes), $CC649E (a row of tile map), $8DF32E, $A2B612 (heads of pictures without tiles), $B6BD3E (12 words): named by their look and
+  their neighbours, with "probably" in the account; nothing names their address.
+- 21 single bytes and pairs between blocks and at the ends of banks ("stray bytes"): nothing reads them, they belong to no format.
+- "Behind a table that a play read" (3394 bytes) still says only where a stretch lies.
 
 ## What the recordings of whole levels changed
 On 2026-12-25 the 46 recordings of `play` were watched again (28 plays more than before). Of what the account of 2026-12-24 called never read, the plays now read: 149 of 30917 bytes of the unknown rest

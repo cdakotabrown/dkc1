@@ -15,6 +15,7 @@
 #include "snes.h"
 #include "native.h"
 #include "profile.h"
+#include "early.h"
 extern uint16_t dead_top; extern int stack_watch; void dma_source(uint32_t ea);       /* bus.c */
 
 #define LINE_MCLK 1364
@@ -34,19 +35,31 @@ uint8_t fastrom;
 uint64_t frame_target;              /* enhanced: mclk of the next vblank */
 void (*frame_start_hook)(void);     /* line 0 of every frame (pclockstep's RAM pokes) */
 
-void apu_sync(void);
+void apu_sync(void), apu_sync_line(void);
+/* Parity: Mesen2 catches the sound CPU up at the start of line 225, to the clock of the line's start, and once more when its CPU is done with what it
+ * was doing there: the instruction, with the interrupt entry behind it if one is taken at its end, or one cycle of a wai (the fetch, each idle cycle).
+ * A DMA belongs to its instruction. Nothing in the game can tell: it only decides how far the sound CPU has got when somebody looks at its memory.
+ * The comparison (tools/pclockstep.py --apu, main.c APU_LOG) looks right behind the first one (frontend_vblank), where both sound CPUs stand at the
+ * same clock, and again at line 0; the second one decides where the sound CPU stands in a saved state (0 to 4 of its cycles, more after a DMA).
+ * (The merged sound chip of the three projects: ../dkc2's two catch-ups, the first to the line's start as this project found it.) */
+uint8_t apu_sync_due;                       /* line 225 has begun, the second catch-up is to come (save states keep it) */
+static void unit_end(void)
+{
+    if (apu_sync_due) { apu_sync_due = 0; if (!early_running) apu_sync(); }
+}
 
 static void vblank_start(int *nmi)
 {
     if (!(snes.ppureg[0] & 0x80)) snes.oam_addr = snes.oam_reload;
     if (!sw[SW_CYCLE_TIMING]) snes.nmi_flag = 1;        /* parity: at H=2 (EV_NMI_FLAG) */
-    if (sw[SW_CYCLE_TIMING]) apu_sync();                /* as Mesen's end-of-frame catch-up (any time is fine) */
-    frontend_vblank();                                  /* present + pace first, then latch fresh input */
+    if (sw[SW_CYCLE_TIMING]) { if (!early_running) apu_sync_line(); apu_sync_due = 1; }   /* as Mesen's end-of-frame catch-up, to the line's start; the second one: unit_end() */
+    if (early_running) early_vblank();                  /* a copy that nobody sees or plays: early.c */
+    else { frontend_vblank(); early_shown(); }          /* present + pace first, then latch fresh input */
     if (snes.nmitimen & 1) {                            /* auto-joypad read enabled */
         /* Mesen2: the read begins at the first multiple of 256 clocks after H=130 and is busy for 33 * 128 clocks */
         snes.autojoy_start = (snes.line_start + 130 + 255) & ~255ull;
         snes.autojoy_end = sw[SW_CYCLE_TIMING] ? snes.autojoy_start + 4224 : 0;
-        frontend_joypad();
+        if (!early_running) frontend_joypad();
     }
     if (snes.nmitimen & 0x80) *nmi = 1;
 }
@@ -87,6 +100,7 @@ void timing_set_mode(int cycle)
     } else {
         frame_target = mclk;
         next_event = mclk + 3 * (uint64_t)FRAME_MCLK;
+        apu_sync_due = 0;
     }
 }
 
@@ -98,19 +112,23 @@ void timing_set_mode(int cycle)
 void (*checkpoint_hook)(uint32_t resume_pc);
 uint8_t logic_fresh;                        /* the logic is done and nobody has waited yet */
 static int resuming;                        /* just loaded: this wai has had its checkpoint */
-static void sleep_until_interrupt(uint32_t next)
+void sleep_until_interrupt(uint32_t next)
 {
     uint64_t limit = mclk + 4 * (uint64_t)FRAME_MCLK;
     for (;;) {
+        if (early_due) early_run(next, 1);
         int over = wai_over;
         tick(6);
         if (over) return;
+        unit_end();
         if (mclk > limit) cpu_fail("wai without an interrupt", next);
     }
 }
 void op_wai(uint32_t next)
 {
     if (bus_watch & 1) cpu_fail("wai inside a checked routine", next);
+    if (!nmi_ready) unit_end();             /* the wai's fetch is done; with an NMI seen in it, its entry comes first */
+    if (early_due) { wai_over = 0; g_pc = next; early_run(next, 1); }
     if (resuming) resuming = 0;
     else if (logic_fresh) {
         logic_fresh = 0;
@@ -129,12 +147,13 @@ void op_wai(uint32_t next)
         nmi_ready = 0;
         wai_over = 0;
         snes_interrupt(next, 0xFFEA);
+        unit_end();
         sleep_until_interrupt(next);
         return;
     }
     wai_over = 0;
+    g_pc = next;                            /* an interrupt that is not masked is entered before the next instruction (set first: early.c copies g_pc inside the sleep) */
     sleep_until_interrupt(next);
-    g_pc = next;                            /* an interrupt that is not masked is entered before the next instruction */
 }
 
 /* after a state load (savestate.c): what the rest of hook_wait would have done, and if the state was taken
@@ -142,6 +161,7 @@ void op_wai(uint32_t next)
 void timing_resume(int saved_cycle_timing)
 {
     if (saved_cycle_timing != sw[SW_CYCLE_TIMING]) timing_set_mode(sw[SW_CYCLE_TIMING]);
+    early_forget();
     resuming = 1;
 }
 
@@ -157,8 +177,8 @@ static void run_events(void);
  * cycle's clocks, reckoned from its beginning. HDMA also gets in between two bytes of a DMA; then the DMA has done the waiting, HDMA adds its
  * clocks to the DMA's count, and a channel that both use is lost for the DMA.
  * nmi_lock: a DMA has been asked for and has not begun (the name is from the time when it only held the NMI back). */
-static uint8_t dma_active;                  /* channels of a DMA that are not done */
-static unsigned dma_clocks;                 /* since the DMA began, without the DRAM refresh */
+uint8_t dma_active;                  /* channels of a DMA that are not done (not static: early.c keeps both for its copy) */
+unsigned dma_clocks;                 /* since the DMA began, without the DRAM refresh */
 
 void timing_dma_start(uint8_t channels)
 {
@@ -209,12 +229,13 @@ static void run_dma(unsigned speed)
         do {
             uint16_t a = r[2] | r[3] << 8;
             uint32_t ea = (uint32_t)r[4] << 16 | a;
-            uint8_t b = r[1] + pattern[r[0] & 7][i & 3], v;
+            uint8_t b = r[1] + pattern[r[0] & 7][i & 3], v = 0xFF;
+            int port = dma_wram_port(ea, b);            /* the work RAM and its own port: no read; into the RAM $FF, into the port nothing */
             dma_wait(4);
             if ((dead_top || stack_watch) && !(r[0] & 0x80)) dma_source(ea);
-            v = r[0] & 0x80 ? bbus_read(b) : bus_read(ea);
+            if (!port) v = r[0] & 0x80 ? dma_bbus_read(b) : dma_bus_read(ea);
             dma_wait(4);
-            if (r[0] & 0x80) bus_write(ea, v); else bbus_write(b, v);
+            if (r[0] & 0x80) dma_bus_write(ea, v); else if (!port) dma_bbus_write(b, v);
             if (!(r[0] & 0x08)) a += r[0] & 0x10 ? -1 : 1;
             r[2] = a & 0xFF; r[3] = a >> 8;
             left--;
@@ -256,6 +277,8 @@ void timing_mid(void)
 
 int timing_event(uint32_t pc)
 {
+    if (early_due) early_run(pc, 0);
+    if (!((nmi_ready && !nmi_hold) | irq_ready)) unit_end();
     if (mclk >= next_event) {
         if (sw[SW_CYCLE_TIMING]) run_events();
         else whole_frame();
@@ -263,8 +286,8 @@ int timing_event(uint32_t pc)
     /* nmi_hold (native.c, the check of the readable C): the NMI waits until the routine under comparison is over. The C takes no time, so an NMI that the console
      * delivers inside the routine comes behind it in a play with the C; held here, the original's run is cut at the same place. Without it LoadChosenLevel ($8082AF),
      * which switches the NMI on at its end, differed in real calls inside the vblank: the handler's two writes to $2100 came before the `rts` in the original only. */
-    if (nmi_ready && !nmi_hold) { nmi_ready = 0; snes_interrupt(pc, 0xFFEA); return 1; }
-    if (irq_ready) { irq_ready = 0; snes_interrupt(pc, 0xFFEE); return 1; }
+    if (nmi_ready && !nmi_hold) { nmi_ready = 0; snes_interrupt(pc, 0xFFEA); unit_end(); return 1; }
+    if (irq_ready) { irq_ready = 0; snes_interrupt(pc, 0xFFEE); unit_end(); return 1; }
     return 0;
 }
 
@@ -308,14 +331,16 @@ static void run_events(void)
             irq_arm();
             if (snes.line == 0) {
                 snes.nmi_flag = 0;
-                if (frame_start_hook) frame_start_hook();
+                if (frame_start_hook && !early_running) frame_start_hook();
                 ppu_frame_begin();
                 ev_kind = EV_HDMA_INIT;
                 beam_event = snes.line_start + 12 + (snes.line_start & 7);
                 break;
             }
+            if (snes.line == 224 && early_on && !early_running) early_due = 1;
             if (snes.line <= 224) ppu_draw(snes.line);
             else if (snes.line == 225) {
+                early_due = 0;                          /* still set: one instruction since line 224, too late for a copy */
                 vblank_start(&nmi);
                 ev_kind = EV_NMI_FLAG;                  /* Mesen2: RDNMI at H=2, the NMI edge at H=6 */
                 beam_event = snes.line_start + 2;
@@ -352,4 +377,5 @@ static void run_events(void)
         }
     }
     next_event = beam_event < irq_at ? beam_event : irq_at;
+    if (apu_sync_due | early_due) next_event = 0;       /* the next instruction's EV() comes to timing_event() */
 }

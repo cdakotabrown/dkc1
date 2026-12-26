@@ -17,7 +17,7 @@ BEGIN
             VALUE "FileVersion", "0.1"
             VALUE "ProductVersion", "0.1"
             VALUE "OriginalFilename", "dkc1.exe"
-            VALUE "Comments", "Built from the player's own ROM; not to be passed on. Not connected with Nintendo or Rare."
+            VALUE "Comments", "The game's data comes from the player's own ROM. Not connected with Nintendo or Rare."
         END
     END
     BLOCK "VarFileInfo"

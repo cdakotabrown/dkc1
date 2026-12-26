@@ -224,3 +224,27 @@ NATIVE(0xB99036, play_song, RTL, 0) { play_song(cpu.a); }
 /* $B99049 */
 void change_song(u16 song) { if (song != SongPlaying) play_song(song); }
 NATIVE(0xB99049, change_song, RTL, 0) { change_song(cpu.a); }
+
+/* ---- $B9916D-$B991BB: the makers' player of songs. Nothing calls it: no call, jump or table of the listing names it, and no play has run it ---------------- */
+#define ChosenSong  W16(0x1E3D)
+enum { SONG_COUNT = 27, SONG_NOT_PLAYED = 10 };
+
+/* $B991A2: song 10 is left out. (The interrupts are not stopped as in play_song.) */
+static void unused_play_chosen_song(void)
+{
+    if (ChosenSong == SONG_NOT_PLAYED) return;
+    stop_sound();
+    load_song_samples(ChosenSong);
+    start_song(ChosenSong);
+}
+NATIVE(0xB991A2, unused_play_chosen_song, RTS, 0) { unused_play_chosen_song(); }
+
+/* $B9916D: B plays the chosen song, L and R choose the one before and the next, round all 27 */
+void unused_sound_player(void)
+{
+    enum { B = 0x8000, L = 0x0020, R = 0x0010 };
+    if (PadPressed1 & B) unused_play_chosen_song();
+    if (PadPressed1 & L && --ChosenSong & 0x8000) ChosenSong = SONG_COUNT - 1;
+    if (PadPressed1 & R && ++ChosenSong == SONG_COUNT) ChosenSong = 0;
+}
+NATIVE(0xB9916D, unused_sound_player, RTL, 0) { unused_sound_player(); }

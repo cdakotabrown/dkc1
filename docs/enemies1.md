@@ -149,3 +149,9 @@ Not reached by anything found: $B69B78 (7 bytes), $B6AD67 ($36 bytes of code), $
 - 2026-12-25, three differences of the long test (invented values), all real and repaired by `enemies2`: `burn_fuel` ($B6AFB6) adds the carry of its second `asl` to the picture (a number of lights from $4000 on);
   `type_69` ($B6A892), state 2, goes on with X as $BE80E1 leaves it, not with CurObject; `collect_token` ($B683D2) with a count of 0 (the byte of the kind was $FF) reads its three words from bank $B7,
   since the index $FFFE does not wrap. No ASSUME was added.
+- **2026-12-25, finished**: every instruction of $B68000-$B6BFFF belongs to a routine with a NATIVE line (`tools/left.py`: in no C 0, range 0; before 10 and 21). Lines added on entries of tables:
+  the mine cart's `cart_stranger_runs_begins` $B69D7E (a second cart is made and runs ahead), `cart_level_gets_dark` $B69E73 (after the crash the picture darkens every 16th frame, then the level is left),
+  `cart_caught_again` $B69ECD; `platform_shakes` $B6AD9D and `platform_sinks` $B6ADFD; `balloon_of_three` $B6A80B (given at once); `shooter_command_5` $B6BE29 (the clam's command that no list uses; assumes the
+  place lies in the lists $91CE-$929A). Ran in comparisons now: $B6AB89-8F, $B6B02E-39, $B6AE63, $B6ADF9-FC, $B6A80B, $B6BE29-33, $B69E86, $B69ECD on. Read only, 3 instructions: $B69DC1-$B69DC6 (no slot for
+  the stranger's cart: the state steps back and it is tried again; the C does the same). `tools/results.py enemies1`: 0 of 134; `tools/test.py --only c-enemies1`: PASS. Planted faults: 7 of 8 found (`platform_shakes`
+  only with 3000 invented calls a frame); not found: `& 0x1F` for `& 0x0F` in `cart_level_gets_dark` (1027232 invented calls: the frame counter's bit 4 was never the only one set, probably). The long runs were not repeated (owed).

@@ -163,3 +163,24 @@ After them: level 57 `21 PASS, 110 FORCED, 5 WEAK, 0 FAIL, 10 NODATA of 146 rout
   which holds other return addresses under C. `assume_objects` now says the turn is 0 or 1, with its six writers. After it: 0 FAIL in the same run.
 - **logic_cave** (recording playlevel1) **and logic_boss** (playlevel227, "brk executed at $B600B9") did not come again with the check as it is now: 0 FAIL in both recordings. Their states were not seen;
   probably reads of the free stack, which the check refuses since 23:56. Not proved.
+
+## Finishing, 2026-12-25 evening
+**The two faults of the lead's hunt** (build/handoff/faults.md) are states the game cannot be in; both are refused now, each with its reason from the listing:
+- logic_cave (playlevel1): an invented map bank `$D5` = $26 led ShapeAt ($818103) through `[$D3]` into the stack in use. `$D3`-`$D5` and the map's limits are written by $818C66 alone
+  ($818C74-$818CAB, from the table of 14 maps at $818B94; the address also at $818B77/$818B87), so run_all_objects begins with ground's `assume_level_map()`.
+- logic_boss (playlevel227): type $70 with state $FFCD went past its table of 15 states ($B6D961-$B6D97E) into data. enemies2's C says so already (`TYPE_ROUTINE(o, 15)`), but its ASSUME is not in
+  force when levelrun is checked alone (the type's routine then runs as the original). assume_objects has the line too. This holds for **every** type with a table of states: when one area is
+  checked alone, the other areas' ASSUMEs are not there. Not changed here (the runtime is another project's); the lead has it in the report.
+With the two states put in again by a hook (build/scratch, a copy of pc/src/native.c): refused, 0 differences in both recordings.
+
+**Never compared, before 73 instructions, now 37** (all cover files, `tools/left.py --area levelrun`):
+- closed by real calls: $8083E8-$8083F3 (a level under water: rooms 34, 92), $80844B (back from a room, room 34), $809E27 (look 9 with the flag $0020, which only rooms 197 and 202 have: room 197),
+  $809F6A (rooms 34, 92), $8098CA (dark mine, room 54).
+- closed in the same runs, by real or invented calls (the cover file does not say which): $8088DE-$8088ED (way_out), $80A344-$80A34D and $80A79A/$80A7AB (letters), $80B04C-$80B063 (the thunder: room 111), $80A3B3 (the three digits at 999 while the count
+  goes on: a hook sets the digits, the game cannot get there below 100 bananas, and at 100 they are set to 0).
+- **read, not run** (37): $8082B3-$8082B6 (2: level 0 becomes 22; the check's own choice of the level happens at $8082AF, inside this call, so the original does not come back from it and the
+  call is not compared. Read: `lda #$0016; sta $3E`); $8082D2-$8082EA (12, LoadLevelAgain) and $808344-$808364 (10, LoadLevelPartsAgain): nothing calls them, and an invented call ends in the
+  talk with the sound CPU, which the check holds back ("no return" at $8AB20E, $8AB20C); each part they call is compared by itself; $809B5F-$809B81 (13, Select in the pause: leaves the level
+  and does not come back; seen in a whole play, recording `pause`).
+Checks: `tools/test.py --only c-levelrun`: 17 PASS, 112 FORCED, 3 WEAK, 0 FAIL, 14 NODATA of 146; `tools/results.py levelrun`: 0 of 146; plays 1 and 57 and recordings playlevel1, playlevel227 with
+the C identical. No routine was added or changed but by the two ASSUMEs, so no fault was planted in the C; the two states above are the test of them.

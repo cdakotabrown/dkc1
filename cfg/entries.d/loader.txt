@@ -37,3 +37,9 @@ B9930A m16 x16
 BCB14A m16 x16 ; shows the numbers of the current object
 BCB27C m16 x16 ; shows the borders of the camera
 BCB4B6 m16 x16 ; moves the current object and its box with the pads
+# the makers' leftovers in front of $BCB050: nothing reaches them (no call, no table, no play); read with tools/lin.py on 2026-12-25. C: c/loader_makers.c
+BCACA2 m16 x16 ; things of type 3 by the second pad
+BCACE9 m16 x16 ; songs and effects by the second pad
+BCAD3D m16 x16 ; a list of times at $7E7A00: emptied; nothing calls it
+BCAD4F m16 x16 ; a time added to the list; nothing calls it
+BCAE72 m16 x16 ; camera and zones by the first pad

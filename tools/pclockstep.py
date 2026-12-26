@@ -14,8 +14,10 @@ called "<name>:n" there: the new game goes to level n, then its steps.
 Scenarios with STEPS (tools/lua/steps.lua) must get to their last step, otherwise they FAIL; --frames is only a limit for them (at least 30000).
 SRAM_FROM names the scenario whose battery memory at its end is there at the start; PADS 2 plugs a second pad in; LIMIT: video frames that
 it may take (default 30000).
---apu N: every N video frames, when line 225 begins (tools/lua/apu_log.lua), also the sound CPU's memory, all registers of the sound chip and the
-echo buffer. A difference there, or no sample at all, is a FAIL like any other."""
+--apu N: every N video frames, at two moments (tools/lua/apu_log.lua: when line 225 begins, and at line 0 behind it), also the sound CPU's memory, all
+128 registers of the sound chip and the echo buffer. A difference at either moment, a sample the program lacks, or no sample at all, is a FAIL like any other.
+APU_POKE=frame:kind:address:value,... (environment): a constructed case, the same writes into the sound CPU's memory (r) or the chip's registers (d) on both sides.
+APU_VOLUMES=music,effects (environment, in %): the program plays with these two volumes; everything compared must stay the same."""
 import argparse, glob, hashlib, importlib.util, json, os, re, shutil, subprocess, sys, uuid
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -101,7 +103,9 @@ def original(sc, seed, frames, extra=None):
             end = [l.split()[1] for l in original(cfg.pop("SRAM_FROM"), seed, frames).splitlines() if l.startswith("SRAMEND ")]
             cfg["SRAM_HEX"] = end[0] if end else "00" * 2048
     if "ROOMS" in cfg: cfg.pop("LEVEL", None)
-    if "APU_LOG" in cfg: probe += open(os.environ.get("APU_LOG_LUA") or os.path.join(ROOT, "tools/lua/apu_log.lua")).read()      # APU_LOG_LUA: a trial version of the probe
+    if "APU_LOG" in cfg:
+        probe += open(os.environ.get("APU_LOG_LUA") or os.path.join(ROOT, "tools/lua/apu_log.lua")).read()      # APU_LOG_LUA: a trial version of the probe
+        if os.environ.get("APU_POKE"): cfg["APU_POKE"] = os.environ["APU_POKE"]      # a constructed case: the same writes on both sides (main.c takes them from the environment)
     if cfg.get("PADS") == 2: m = two_pads()
     lua = {k: ('"%s"' % v if isinstance(v, str) else v) for k, v in cfg.items()}
     prelude = open(mesen.PRELUDE).read()
@@ -115,7 +119,7 @@ def original(sc, seed, frames, extra=None):
         os.makedirs(LOGS, exist_ok=True)
         script = "%s.%s.lua" % (path[:-4], uuid.uuid4().hex[:8])     # two runs may want the same log at the same time
         open(script, "w").write(probe + END_MARK)
-        out = m.run(script, seed, frames, lua, timeout=max(100, frames // 25))
+        out = m.run(script, seed, frames, lua, timeout=max(100, frames // 25) * (6 if cfg.get("APU_LOG", 99) < 10 else 1))    # the probe reads 64 KiB for each look, two looks a frame
         os.unlink(script)
         if "STEPS" in cfg and not re.search(r"^(STEPS|STEPFAIL|LUAERR)", out, re.M): return out          # cut off: not kept
         if "STEPS" not in cfg and not re.search(r"^LOGEND", out, re.M): return out + "\nCUTOFF\n"                  # the same
@@ -158,7 +162,9 @@ def compare(sc, seed, frames, shots, exe, apu=0, log=None):
         extra[k] = int(shots[6:]) if k == "SHOT_EVERY" else shots
     if apu: extra["APU_LOG"] = apu; env["APU_LOG"] = str(apu)
     out = log or original(sc, seed, frames, extra)
-    spc = {l.split()[1]: l.split()[2:] for l in out.splitlines() if l.startswith("APU ")}
+    MOMENTS = (("APU", "sound CPU"), ("APU0", "at line 0"))       # when line 225 begins; at line 0 behind it
+    looks = lambda text: {tag: {l.split()[1]: l.split()[2:] for l in text.splitlines() if l.startswith(tag + " ")} for tag, _ in MOMENTS}
+    spc = looks(out)
     ref, joys, tm, pics, writes, sram, end, said = [], [], {}, {}, [], [], "", []
     pad2 = 0
     for l in out.splitlines():
@@ -238,15 +244,17 @@ def compare(sc, seed, frames, shots, exe, apu=0, log=None):
         pic = " | pictures %d/%d identical" % (same, same + len(wrong)) + ("; wrong pixels: " + ", ".join("%d:%d" % x for x in wrong[:8]) if wrong else "")
     sound = []                      # why the sound CPU is not identical: it decides like memory, beam and pictures
     if apu:
-        mine = {l.split()[1]: l.split()[2:] for l in out.splitlines() if l.startswith("APU ")}
-        want = [k for k in spc if int(k) <= tm[ref[n - 1][0]][2]] if n else []
-        pairs = [(k, spc[k], mine[k]) for k in want if k in mine]
-        k3 = [sum(a[i] == b[i] for _, a, b in pairs) for i in range(4)]
-        first = [next((k for k, a, b in pairs if a[i] != b[i]), "-") for i in range(4)]
-        pic += " | sound CPU, %d samples identical: RAM without the present echo buffer %d, registers %d, echo buffer %d, RAM that was never echo buffer %d; first difference in video frame %s" % (len(pairs), *k3, "/".join(first))
-        if not pairs: sound.append("no sample of the sound CPU was compared")
-        elif len(pairs) < len(want): sound.append("the program has only %d of the %d samples of the sound CPU" % (len(pairs), len(want)))
-        if min(k3) < len(pairs): sound.append("the sound CPU differs")
+        mine = looks(out)
+        for tag, name in MOMENTS:
+            want = [k for k in spc[tag] if int(k) <= tm[ref[n - 1][0]][2]] if n else []
+            pairs = [(k, spc[tag][k], mine[tag][k]) for k in want if k in mine[tag]]
+            k3 = [sum(a[i] == b[i] for _, a, b in pairs) for i in range(4)]
+            first = [next((k for k, a, b in pairs if a[i] != b[i]), "-") for i in range(4)]
+            pic += " | %s, %d samples identical: RAM without the present echo buffer %d, registers %d, echo buffer %d, RAM that was never echo buffer %d; first difference in video frame %s" % (name, len(pairs), *k3, "/".join(first))
+            where = "" if tag == "APU" else " at line 0"
+            if not pairs: sound.append("no sample of the sound CPU was compared" + where)
+            elif len(pairs) < len(want): sound.append("the program has only %d of the %d samples of the sound CPU%s" % (len(pairs), len(want), where))
+            if min(k3) < len(pairs): sound.append("the sound CPU differs" + where)
     head = "%-14s seed %d: " % (sc, seed)
     if said: pic += " | reached: " + "; ".join(said)
     if still:
@@ -291,10 +299,12 @@ def main():
     ap.add_argument("--shots", default="")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--exe", default=os.path.join(ROOT, "build/pc/dkc1_headless"))
-    ap.add_argument("--apu", type=int, default=0, help="compare the sound CPU's RAM, the sound chip's registers and the echo buffer, too, every so many video frames, as they are when line 225 begins; a difference is a FAIL")
+    ap.add_argument("--apu", type=int, default=0, help="compare the sound CPU's RAM, all registers of the sound chip and the echo buffer, too, every so many video frames, as they are when line 225 begins and at line 0; a difference is a FAIL")
+    ap.add_argument("--volumes", default="", metavar="MUSIC,EFFECTS", help="the program plays with these two volumes in %% (APU_VOLUMES); everything compared must stay the same")
     ap.add_argument("--rooms", default="", help="with --scenario room:n (or goal:n, the word 'n' itself): these levels, e.g. 1-12, all from one run of Mesen; one that fails is run again by itself")
     ap.add_argument("--waits", default=WAITS, help="where a frame's logic ends: the file tools/recomp.py wrote when the program was made")
     a = ap.parse_args()
+    if a.volumes: os.environ["APU_VOLUMES"] = a.volumes
     globals()["WAITS"] = os.path.abspath(a.waits)
     if os.path.getmtime(a.exe) < os.path.getmtime(WAITS):
         sys.exit("%s is older than %s: the program was made with another list of waits, its logic frames are not the ones Mesen would be asked for. Build it again." % (a.exe, WAITS))

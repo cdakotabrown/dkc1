@@ -24,7 +24,8 @@ B983B6 SongOfLevel                ; 230 words
 B9859E SetUpLook0                 ; what $B98590 and $B98597 share
 B98649 StartStorm                 ; the flags for $80AF61
 B98659 SetUpSkyHdma               ; look 0
-B9870A UnusedSong4                ; in no level
+B986FC SongOfLevel0               ; c/loader_level.c; song $11, level 0 only
+B9870A UnusedSong4                ; c/loader_level.c; in no level
 B98766 ReplaceLevel71             ; c/loader_level.c
 B98854 SetUpLook1
 B98877 ResetFarScrollToo
@@ -43,11 +44,12 @@ B990C6 RoomsWithASign             ; 3 words
 B990CE StartSong                  ; c/loader.c
 B990E7 StopSound                  ; c/loader.c
 B99100 DrawFarLayer4
-B9916D UnusedSoundPlayer          ; the makers': songs and effects by pad
+B9916D UnusedSoundPlayer          ; c/loader.c; the makers': songs by pad
+B991A2 UnusedPlayChosenSong       ; c/loader.c
 B991BC DrawFarLayer1
 B9921D DrawFarLayer7
 B992B2 DrawFarLayer9
-B9930A UnusedDrawFarLayer         ; as $B992B2, other map
+B9930A UnusedDrawFarLayer         ; c/loader_level.c; as $B992B2, other map
 B99362 DrawFarLayer11
 B993BA DrawFarLayer12             ; looks 12, 13
 B99412 DrawFarLayer0              ; c/loader_level.c
@@ -94,17 +96,64 @@ BBAFAD DrawPictureHV
 BBCC9C PictureTable               ; 2749 * 4 bytes
 BC8000 ZonesOfLevel               ; 230 words
 BC81CC SpritePalettes             ; $DF0 bytes
-BCACA2 UnusedMoveCameraByPad      ; the makers'
+BCACA2 UnusedPlaceThings          ; the makers': things of type 3 by the second pad. c/loader_makers.c
+BCACE9 UnusedSoundTester          ; songs and effects by the second pad
+BCAD3C UnusedTesterNothing
+BCAD3D UnusedClearTimes           ; nothing calls it
+BCAD4E UnusedTesterNothingToo
+BCAD4F UnusedNoteTime             ; nothing calls it
+BCAD63 UnusedTestSong
+BCAD86 UnusedTestEffect
+BCAD95 UnusedEffectBefore
+BCADA2 UnusedSongBefore
+BCADAF UnusedEffectNext
+BCADBF UnusedSongNext
+BCADCF UnusedChooseBefore
+BCADEB UnusedChooseNext
+BCAE0A UnusedThingLeft
+BCAE24 UnusedThingRight
+BCAE3E UnusedThingUp
+BCAE58 UnusedThingDown
+BCAE72 UnusedEditZones            ; camera and zones by the first pad
+BCAF49 UnusedCameraUp
+BCAF60 UnusedCameraDown
+BCAF71 UnusedCameraLeft
+BCAF8B UnusedCameraRight
+BCAF9C UnusedZoneX
+BCAFCB UnusedZoneHighest
+BCAFFA UnusedZoneLowest
+BCB029 UnusedZoneBefore
+BCB039 UnusedZoneNothing
+BCB03A UnusedZoneNext
+BCB050 UnusedNothing              ; c/loader_makers.c
 BCB051 CurrentZone                ; c/loader_map.c
 BCB062 LevelBorders               ; c/loader_map.c
 BCB079 LimitCameraY               ; c/loader_map.c
 BCB0C1 CameraSpeeds               ; 2 * 2 words
 BCB0C9 FollowZone                 ; c/loader_map.c
-BCB14A UnusedShowObject           ; the makers': numbers of object and box
-BCB27C UnusedShowZones            ; the makers'
+BCB112 UnusedBeginDisplay         ; c/loader_makers.c
+BCB14A UnusedShowObject           ; c/loader_makers.c; the makers': numbers of object and box
+BCB268 UnusedLetter               ; c/loader_makers.c
+BCB27C UnusedShowZones            ; c/loader_makers.c; the makers'
+BCB30C UnusedShowCamera           ; c/loader_makers.c
+BCB331 UnusedMarkZone             ; c/loader_makers.c
 BCB39E DrawCorners                ; c/loader_map.c
 BCB3A2 DrawCornersNear            ; c/loader_map.c
-BCB4B6 UnusedEditBoxes            ; the makers': moves object and box by pad
+BCB3EE UnusedDigitPairs           ; 100 * 2 letters: the numbers 0-99 for $BCB14A
+BCB4B6 UnusedEditBoxes            ; c/loader_makers.c; the makers': moves object and box by pad
+BCB5B3 UnusedTurnRound            ; c/loader_makers.c
+BCB5C8 UnusedBoxUp                ; c/loader_makers.c
+BCB5E7 UnusedBoxDown              ; c/loader_makers.c
+BCB606 UnusedBoxLeft              ; c/loader_makers.c
+BCB625 UnusedBoxRight             ; c/loader_makers.c
+BCB644 UnusedMoveUp               ; c/loader_makers.c
+BCB651 UnusedMoveDown             ; c/loader_makers.c
+BCB664 UnusedMoveLeft             ; c/loader_makers.c
+BCB677 UnusedMoveRight            ; c/loader_makers.c
+BCB684 UnusedPictureBefore        ; c/loader_makers.c
+BCB6B9 UnusedPictureBehind        ; c/loader_makers.c
+BCB6F4 UnusedDrawBox              ; c/loader_makers.c
+BCB77F UnusedDrawCorner           ; c/loader_makers.c
 BCB791 ClearLevelMemory           ; c/loader.c
 BCB7B0 LevelMemoryPieces          ; 34 * 2 words
 BCB83A MakeWayToLastPlace         ; c/loader_map.c
@@ -181,7 +230,7 @@ BCEE21 ShowTwoPieces              ; c/loader_show.c
 BCEE6B ShowLandAndRise            ; c/loader_show.c
 BCF0D9 CallShowRoutine
 BCF15C DrawWays                   ; c/loader_map.c
-BCF236 DrawWay
+BCF236 DrawWay                    ; c/loader_map.c
 BCF35A WaysOfMap                  ; 13 words by map
 BCF47B MapOfPlace                 ; 256 bytes
 BCF57B PlaceX                     ; 256 bytes

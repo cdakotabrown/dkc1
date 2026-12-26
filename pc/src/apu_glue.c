@@ -6,7 +6,8 @@
  * cycles, r = 32040*64/21477270. LakeSnes runs whole instructions, so the SPC runs as a coroutine (its own
  * stack) and stops at that cycle even mid-instruction, through LakeSnes's per-cycle hook. A CPU write lands
  * at once, or one SPC cycle later when it falls in the second half of the SPC's cycle (Mesen2's rule).
- * Ports are also synced at line 225 (Mesen2's end-of-frame catch-up) and whenever the frontend takes audio.
+ * The SPC is also caught up when line 225 begins, to the clock of the line's start (Mesen2's end-of-frame catch-up; apu_sync_line), and whenever
+ * the frontend takes audio.
  * Save states need the SPC between instructions: apu_glue_state lets it finish the current one first.
  *
  * The DSP writes 32 kHz stereo into a 1024-frame ring; the frontend drains the new samples once per video
@@ -19,6 +20,14 @@
 #include "dsp.h"
 #include "cpu.h"
 #include "snes.h"
+
+/* ---- THIS GAME'S PART (a sister game has another sound program: its own value, 0 = no split of tune and effects) ----
+ * Where the game's sound program notes, voice by voice, that an effect has the voice (see apu_set_volumes below): game_port.h says it. */
+#include "game_port.h"
+#ifndef GAME_APU_EFFECT_FLAGS
+#define GAME_APU_EFFECT_FLAGS GAME_SPC_EFFECT_FLAGS
+#endif
+/* ---- end of this game's part ---- */
 
 static LakeHost host;
 static Apu *apu;
@@ -104,22 +113,21 @@ static void catch_up(uint64_t m)
     if (k > spc_done) { spc_target = k; co_to_spc(); }
 }
 
+void apu_sync(void) { catch_up(mclk); }
+
 /* The frame's end (timing.c, line 225, parity): Mesen2 catches its sound CPU up when the beam enters line 225, to the clock of the line's start, in the middle of
- * the CPU's instruction, and once more when that instruction is over. Nothing in the game depends on either. The first is the one moment of a frame at which
- * both sound CPUs stand at a known clock without the game having touched a port: there the comparison looks (main.c APU_LOG in frontend_vblank, which timing.c
- * calls next; tools/lua/apu_log.lua). So it has to be the line's start here, too, and not the end of the CPU's cycle that crossed it: with that, up to 7 clocks
- * later, 10 of 1200 frames of the attract mode differed in a byte that the driver or the chip was just writing. Looked at at line 0, as before, Mesen2's had
- * gone on to the end of the instruction, which this program does not know: there it was 10 of 1200 as well (8 in the echo buffer, 2 in the driver's memory). */
-void apu_sync(void)
-{
-    catch_up(snes.line == 225 && snes.line_start <= mclk ? snes.line_start : mclk);
-}
+ * the CPU's instruction. Nothing in the game depends on it. It is the one moment of a frame at which both sound CPUs stand at a known clock without the game
+ * having touched a port: there the comparison looks (main.c APU_LOG in frontend_vblank, which timing.c calls next; tools/lua/apu_log.lua). So it has to be the
+ * line's start here, too, and not the end of the CPU's cycle that crossed it (dkc1's finding; measured on this ROM: build/handoff/chip.md). */
+void apu_sync_line(void) { catch_up(snes.line_start <= mclk ? snes.line_start : mclk); }
 
 void apu_glue_init(void)
 {
     if (!apu) apu = apu_init(&host);
     apu_reset(apu);
+    apu->dsp->split.effectFlags = GAME_APU_EFFECT_FLAGS;
     apu->dsp->ram[0x7C] = 0;            /* ENDX: undefined at power-on; LakeSnes says $FF, Mesen (zeroed) $00 */
+    apu->dsp->ram[0x6C] = 0;            /* FLG: the chip starts with $E0 (dsp->flg) and works with that; Mesen's register reads $00 until it is written */
     /* reset as Mesen2's: no BRK-like sequence, just the vector read (2 cycles), then the IPL ROM runs */
     apu_cycle_hook = NULL;
     apu->spc->resetWanted = false;
@@ -135,12 +143,12 @@ void apu_glue_init(void)
     co_start();
 }
 
-uint8_t apu_port_read(int p) { catch_up(mclk); return apu->outPorts[p & 3]; }
+uint8_t apu_port_read(int p) { apu_sync(); return apu->outPorts[p & 3]; }
 uint8_t apu_port_peek(int p) { return apu->outPorts[p & 3]; }       /* what it says now, without letting it go on */
 
 void apu_port_write(int p, uint8_t v)
 {
-    catch_up(mclk);
+    apu_sync();
     p &= 3;
     /* Mesen2: a write in the second half of the SPC's current cycle is seen a cycle later */
     if (mclk * RATIO - 2.0 * spc_done <= 1) apu->inPorts[p] = v;
@@ -152,10 +160,16 @@ void apu_port_write(int p, uint8_t v)
     }
 }
 
+/* Volumes for the tune and the effects, 0 to 1; both 1 = every sample as the chip makes it. The game's sound program has 16 channels for 8 voices and
+ * notes in one byte for each voice (GAME_SPC_EFFECT_FLAGS + voice, game_port.h) whether an effect has it; the chip looks there when a voice is keyed on
+ * (pc/3rd/lakesnes/dsp.c, "the tune and the effects apart"). Why that byte says for certain whose note it is: docs/sound.md, "Two volumes". */
+void apu_set_volumes(double tune, double effects) { apu->dsp->split.tune = tune; apu->dsp->split.effects = effects; }
+void apu_set_effect_flags(uint16_t address) { apu->dsp->split.effectFlags = address; }       /* for a test: eight bytes that are never 0 make every note an effect's */
+
 /* Copy the DSP output produced since the last call (up to max stereo frames); returns the frame count. */
 int apu_take_samples(int16_t *out, int max)
 {
-    catch_up(mclk);
+    apu_sync();
     uint16_t end = apu->dsp->sampleOffset & 0x3FF;
     int n = 0;
     while (ring_read != end && n < max) {
@@ -181,6 +195,7 @@ void apu_glue_state(StateHandler *sh)
     sh_handleLongLongs(sh, &spc_done, &pend_at, NULL);
     sh_handleBytes(sh, &pend_mask, &pend_val[0], &pend_val[1], &pend_val[2], &pend_val[3], NULL);
     if (!sh->saving) {
+        dsp_splitClear(apu->dsp);
         ring_read = apu->dsp->sampleOffset & 0x3FF;   /* drop audio from before the load */
         spc_target = spc_done;
         boundary_stop = at_boundary = 0;
@@ -191,3 +206,5 @@ void apu_glue_state(StateHandler *sh)
 /* verification (main.c APU_LOG): the SPC's RAM and the DSP registers */
 const uint8_t *apu_debug_ram(void) { return apu->ram; }
 const uint8_t *apu_debug_dsp(void) { return apu->dsp->ram; }
+uint8_t *apu_debug_ram_w(void) { return apu->ram; }                 /* constructed cases of the comparison only (main.c APU_POKE) */
+void apu_debug_dsp_write(uint8_t adr, uint8_t val) { dsp_write(apu->dsp, adr, val); }

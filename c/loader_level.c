@@ -20,12 +20,17 @@ void play_level_song(void)
     static const struct { u16 routine; u8 song; } songs[] = {
         { 0x8582, 0x10 }, { 0x8589, 0x15 }, { 0x86FC, 0x11 }, { 0x8703, 0x00 }, { 0x8908, 0x01 }, { 0x89F0, 0x02 }, { 0x8A84, 0x03 }, { 0x8B75, 0x05 }, { 0x8BC1, 0x04 },
         { 0x8C16, 0x08 }, { 0x8C59, 0x04 }, { 0x8CE8, 0x07 }, { 0x8D5F, 0x06 }, { 0x8DC3, 0x0B }, { 0x8E1B, 0x13 }, { 0x8E61, 0x0D }, { 0x8FB4, 0x18 }, { 0x9015, 0x17 }, { 0x901C, 0x0E },
-    };                                          /* $B9870A, song 4, is in no level */
+    };                                          /* unused_song_4, below, is in no level */
     u16 routine = routine_of_level(0xB983B6);
     for (unsigned i = 0; i < sizeof songs / sizeof *songs; i++)
         if (songs[i].routine == routine) play_song(songs[i].song);
 }
 NATIVE(0xB98017, play_level_song, RTL, 0) { play_level_song(); }
+
+/* $B986FC: the entry of the table for song $11. Only level 0 has it, which is no level that is played. */
+NATIVE(0xB986FC, song_of_level_0, RTL, 0) { play_song(0x11); }
+/* $B9870A: an entry for song 4 that the table does not name; nothing else names it either */
+NATIVE(0xB9870A, unused_song_4, RTL, 0) { play_song(0x04); }
 
 /* ---- the second map of tiles --------------------------------------------------------------------------------
  * The far layer is not scrolled in by the frame. It is drawn once: the camera goes over it column by column, which writes the near layer's map; that is read back
@@ -110,13 +115,22 @@ static void draw_far_layer_7(void)
     buffer_to_vram(0x6800, 0x2000);
 }
 
-/* $B992B2, look 9. ($B9930A is the same with fetch_map_column and to $5800; nothing calls it.) */
+/* $B992B2, look 9 */
 static void draw_far_layer_9(void)
 {
     camera_to_origin();
     draw_columns(-0x108, 0x100, fetch_wide_map_column);
     move_map(0x7800, 0x7000, 0x1000);
 }
+
+/* $B9930A: the same for a map that is not wide, to $5800. Nothing calls it: no call or jump of the listing names it, no look's routine reaches it. */
+static void unused_draw_far_layer(void)
+{
+    camera_to_origin();
+    draw_columns(-0x108, 0x100, fetch_map_column);
+    move_map(0x7800, 0x5800, 0x1000);
+}
+NATIVE(0xB9930A, unused_draw_far_layer, RTS, 0) { unused_draw_far_layer(); }
 
 /* $B99362, look 11 */
 static void draw_far_layer_11(void)

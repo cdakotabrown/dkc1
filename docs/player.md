@@ -172,7 +172,7 @@ place 28 pixels behind its back, else before it, where the ground is less than 2
 | $39 | SWIM_HURT_AWAY | $9B68 | | after $3A ($BE9DD2): swims off with $0400 | out of the picture: $0C | x |
 | $3A | SWIM_HURT | $9B95 | | HURT under water | $39 | x |
 | $3B | FALLEN | $9BA1 | | has fallen out of the level: shakes $60 frames below the picture | a life is lost | x |
-| $3C | EXIT_SLOW | $9BC9 | | nobody found: as $1B, with $0100 and all other objects waiting | $3D | |
+| $3C | EXIT_SLOW | $9BC9 | | set at $B6C444 (the end of a level under water; ran in the recording level34): as $1B, with $0100 and all other objects waiting | $3D | |
 | $3D | EXIT_SLOW_WALK | $9BFE | | walks out of the picture ($100 pixels) | $3E | |
 | $3E | EXIT_SLOW_DARK | $9C33 | | as $1E | leaves the level | |
 | $3F | BONUS_FALLEN | $9C3F | | has fallen out of a bonus room; nothing is lost | leaves the room | x |
@@ -295,3 +295,26 @@ In the C these calls stand last, after all memory is written: what follows them 
 - Who sets states 8, $1C, $2D, $3C, $4B, and KongFlags bit $0010.
 - What $1925 was for.
 - State $45: why a life.
+
+## States no play ran: what leads to them (finish, 2026-12-25)
+Read from the listing: every store to ObjState ($0D45+... field of the state; 288 places), the scripts of bank $B5 (they write the state's field only with 0-$0E) and the callers. All of these
+states have their C; "compared" means by invented calls of tools/ccheck.py (the routine forced with random memory), not by a call of the game. The user's word of 2026-12-25: they do not hold the
+game back; what is not settled here is "later".
+
+| state | what stores it | settled? |
+|---|---|---|
+| $07 | immediate stores at $80877D, $81D713, $B6C531, $BFCDB8, $BFCEAC, $BFCF7D, $BFD619 (and probably $BE96D9, $BEB702): which of them aim at a Kong was not followed | later |
+| $08 | $81D722 (a figure of the parade), $BFE52A (a thing's own state, type's routine): no store aims at a Kong among those read | later: confirm $BFE52A's X |
+| $10 | $B69EC0: the state of the cart, not of a Kong | settled |
+| $19 | $BFA164, on message $40; its one sender is $BFD07B (the played Kong falls on a flying or rolling steel barrel, type $22, at least 4 pixels above it, no animal) | reachable; no play did it |
+| $1C, $2D, $4B | no store with these numbers given in place. Computed stores found: 10, not the 14 that docs/play.md counts: $81D516 (the parade's record, its own figures, states up to 16), $B6D2F8 / $B6D308 and $B6D7FD (a type's own or linked object), $B6D559 (table $B6F17B: states 0-9 for a new object), $B6F7BE / $B6F7D7 (give back what $B6F821 / $B6F840 kept), $BE80DD and $BFE8F0 (`pla`: the state kept before), $BF9CB5 (Speak: $42 or $43). None can give $1C, $2D or $4B unless the state was that before. `inc`/`dec` of the state stand only in routines of types on their own objects ($81, $B6). So nothing sets them, probably: the 4 stores of the 14 that were not found again are open | later |
+| $21 | $BEAEBA in FloatToMiddle ($BEAEA9), called by the script of animation $64 (+$68), which $BFFDA6 starts | later: who calls $BFFDA6 |
+| $43 | $BF9CAE: state $41 ends (walk in, $808824, levels 27 80 87 103 152 159 163 220 per docs/levelrun.md) and GameFlags bit 0 (two Kongs) is set: the second Kong speaks | reachable, probably; no recording |
+| $45 | $BE8B5F: a cheer ends ($BE8B31) where LevelLook is neither $0C nor $0D and LevelFlags bit $20 is clear | later: which room |
+| $56 | $BF8F94: a Kong is lost under water in a team game | reachable; not played |
+
+$53 ran in the recording `takeover`, $3C $3D $3E in `level34` (build/play/INDEX.txt).
+
+Two instructions inside compared routines cannot run: $BF9BC8 (`rtl` behind the call that loses a life and never comes back) and $BFBB23 (`rts` when $7E has neither of bits $0300: the way to
+$BFBAD1 is only the branch at $BFBAC4, taken when the same test at $BFBABA found one; between them $7E is not written: its writers are $808235, $BCB4BF, $BFB31C, $BFC047, $BFC153, all the
+pads' readers, and animation $52 (+$68), started at $BFBB18, begins with a step, not with a call).

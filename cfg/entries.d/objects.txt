@@ -1,0 +1,3 @@
+# <CPU address> m8|m16 x8|x16 ; code in $BD that nothing reaches
+BDFD5E m16 x16 ; event: bit 0 of $1DF3 on; beside the events of the lists' kind 8, named by no entry
+BDFDC3 m16 x16 ; event: bit 2 of $1DF3 on; the same

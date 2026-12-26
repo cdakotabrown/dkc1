@@ -195,7 +195,11 @@ static bool kind_14_quiet(u16 entry)
     if (!GONE(ListEntry) && new_quiet_object()) make_from_entry(entry);
     return true;
 }
-NATIVE(0xBDF8F7, kind_14_quiet, RTS, C) { IS_KIND(14); cpu.c = kind_14_quiet(cpu.y); }
+NATIVE(0xBDF8F7, kind_14_quiet, RTS, C) { cpu.c = kind_14_quiet(cpu.y); }      /* no list has the kind, so nothing is asked of the entry: the routine does not read its kind */
+/* $BDF8F4, $BDF8F6: the table's entries for the kinds 0 and 12. 0 is never called: $BDFE8D leaves at a 0 before it looks into the table. 12 stands only in groups, where nothing looks it up;
+ * in a list it would end the search like an entry that is not reached, with the carry that the doubling of the kind left clear. */
+NATIVE(0xBDF8F4, unused_kind_0, RTS, C) { cpu.c = 0; }
+NATIVE(0xBDF8F6, unused_kind_12, RTS, 0) { }
 
 /* $BDF9C4: as 6, right at the start and the top of the level, too */
 static bool kind_15_at_height(u16 entry)
@@ -460,6 +464,13 @@ static void event_weather_5(void) { event_weather(5); make_without_tiles(0x8C1B)
 NATIVE(0xBDFDB3, event_weather_5, RTS, 0) { event_weather_5(); }
 static void event_bit_2_off(void) { Weather &= ~4; }
 NATIVE(0xBDFDCD, event_bit_2_off, RTS, 0) { event_bit_2_off(); }
+/* $BDFD5E and $BDFDC3: the two that turn bit 0 (rain) and bit 2 (lightning) on, ten bytes each between the others. None of the 112 entries of kind 8 in the 229 lists names them, and no
+ * other code does: nothing reaches them. (The listing has them as data until cfg/entries.d/objects.txt names them.) Without $BDFDC3 nothing turns bit 2 on alone, so $819079 never
+ * makes the lightning (type $4E). */
+static void unused_event_bit_0_on(void) { Weather |= 1; }
+NATIVE(0xBDFD5E, unused_event_bit_0_on, RTS, 0) { unused_event_bit_0_on(); }
+static void unused_event_bit_2_on(void) { Weather |= 4; }
+NATIVE(0xBDFDC3, unused_event_bit_2_on, RTS, 0) { unused_event_bit_2_on(); }
 
 /* ---- back into the list ------------------------------------------------------------------------------------- */
 /* $BDF6CB: gone, and the entry may make it again. Without a look at whether it came from the list at all. */

@@ -6,17 +6,17 @@
 #include "snes.h"
 
 uint32_t g_pc;
-static uint8_t *chunk_at;                   /* ROM offset -> chunk + 1; 0 = nothing decoded near there */
+static uint16_t *chunk_at;                  /* ROM offset -> chunk + 1; 0 = nothing decoded near there */
 static uint8_t missed[0x400000 / 8];
 int missed_count;
 
 static void index_chunks(void)
 {
-    chunk_at = calloc(0x400000, 1);
-    if (!chunk_at || chunk_count > 254) { fprintf(stderr, "game_run: %d chunks\n", chunk_count); exit(2); }
+    chunk_at = calloc(0x400000, sizeof *chunk_at);
+    if (!chunk_at || chunk_count > 65534) { fprintf(stderr, "game_run: %d chunks\n", chunk_count); exit(2); }
     for (int c = 0; c < chunk_count; c++) {
         uint32_t end = c + 1 < chunk_count ? chunk_start[c + 1] : 0x400000;
-        memset(chunk_at + chunk_start[c], c + 1, end - chunk_start[c]);
+        for (uint32_t a = chunk_start[c]; a < end; a++) chunk_at[a] = c + 1;
     }
 }
 

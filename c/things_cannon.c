@@ -193,9 +193,11 @@ static u16 eighth(u16 v) { return (u16)((s16)v >> 3); }
 static void make_smoke(u16 kong)                        /* $BFE6A1 */
 {
     if (!make_quiet(0x89D1)) return;
+    ASSUME(kong == 2 || kong == 4);                     /* its only caller, $BFE68F, comes from $BFE8F4, which leaves the Kong inside in Y (OBJ_STAGE, `tay` at $BFE904): kong_inside() */
     OBJ_SPEED_X(NewObject) = eighth(OBJ_SPEED_X(kong));
     OBJ_SPEED_Y(NewObject) = eighth(OBJ_SPEED_Y(kong));
 }
+NATIVE(0xBFE6A1, make_smoke, RTS, 0) { make_smoke(cpu.y); }
 static void leave_level_by(u16 o, u16 kong)
 {
     enum { LEVEL_FLAGS = 0x81D102 };                    /* a word for each level */

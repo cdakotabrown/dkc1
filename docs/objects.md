@@ -223,3 +223,22 @@ Probably complete; not proved for the steps, since nothing forbids starting a Ko
 - $BEE808 is to give the enemy a new speed, and takes its attributes for the speed.
 - $BED1D9 works out how high the spring throws, and then does not use it: always $0600.
 - $BEEE6D goes on when no part could be made, and writes into the arrays of slot 0.
+
+## Finish, 2026-12-25
+- New C for what nothing reaches (compared by aimed invented calls, build/scratch/fin_player/hooks/objects1.c): `unused_command_kong_animation` ($B581A3, command $8D of the scripts of things: a Kong's
+  animation for the new object; none of the 1437 scripts has it), `unused_kind_0` ($BDF8F4: $BDFE8D leaves at kind 0 before the table is asked), `unused_kind_12` ($BDF8F6: kind 12 stands in groups
+  only, which $BDFC7B makes itself). Kind 14 ($BDF8F7) stands in no list; its line no longer asks for the entry's kind, and all 58 instructions ran by invented calls. $BDFC3C-$BDFC79 (a group's
+  member of kind 12 becomes a thing of type $5B that does nothing) ran by aimed calls, $BDFC41 (no slot) too.
+- `unused_event_bit_0_on` ($BDFD5E) and `unused_event_bit_2_on` ($BDFDC3): 10 bytes each among the events of kind 8, named by none of the lists' entries and by no code. C is written; the listing has
+  them as data until `make disasm` takes cfg/entries.d/objects.txt, so they are not compared yet.
+- Cannot run: $BE993A (`rtl` behind the lost life), $BED262 in `throw_up`.
+- **Types in no list**: no script of bank $B5 sets $03, $04, $11, $21, $2D, $33, $3A, $49, $59, $5F, $60. Stores with a number given in place: $03 at $BDF983, $BDFAED, $BDFCE1 (in the code of the lists'
+  kinds, so $03 is made there; which kinds: not followed); the others only for the screens' actors in $80 and $BC (the same memory, other tables). Computed stores: command $94 of scripts, $B6D55F (table: $16,
+  $34, $15), $B8841A and $BF849F (give back). The 18 make-calls with a script from elsewhere all end at a word given in place or at a table ($B6BCD8, $B6CDA5, $B6CCEA, $BFE265) or at a field a
+  script filled (OWN1-3: $B6C941, $B6CA00, $B6CA2E, $B6D004, $B6E65E); the tables' words were not all followed to their types: later. $13: its script $B5E27D is named by no list, no code and no
+  table (the ROM was searched for the word in the code banks): nothing makes it. $07: scripts $B585D1 ($BEA9E1) and $B585ED ($BEAEA1), animations $CB and $CC; build/play/INDEX.txt has type $07 in the
+  recording `game`. $4E (lightning, script $B58DA7, $819079): needs bit 2 of the wanted weather on while it is off in the shown one, outside the snow; only $BDFDC3 would set it alone, and nothing
+  reaches that: nothing makes $4E.
+- Still only forced: the weather events $BDFD9D, $BDFDA2 (x 2281 / 2840 in rooms 36, 40: no recording gets there), the 31 step routines of the list above, and `script16` at place $FFFF (aimed only:
+  no script lies there). Later.
+- $BDF69F-$BDF6CA: undecoded code that only the makers' routines $BCAE0A-$BCAE6D call (found by fin_loader; entries BDF69F, BDF6AA): no C yet. Later.

@@ -5,6 +5,7 @@
 #include "player.h"
 #include "screens.h"
 #include "things.h"
+#include "frames.h"
 
 /* ---- memory ---- */
 static void clear(u16 from, u16 end) { for (u16 a = end; a != from; ) W8(--a) = 0; }
@@ -310,14 +311,19 @@ void go_on_from_level(void)
 }
 NATIVE(0xB884B6, go_on_from_level, RTL, 0) { go_on_from_level(); }
 
-/* $B8974B: the game begins again, as after the reset but for the logos' first part. Does not come back */
-void restart_game(void)
+/* $B8974B: the game begins again, as after the reset but for the logos' first part. It is entered by a jump ($81D600) and ends with one: of the kind GO (docs/frames.md), so that its
+ * calls are compared up to the entry of restart() ($808047). The registers are the original's: `sep #$20`, the last `lda #$8F` at 8 bits, `rep #$30`. */
+NATIVE(0xB8974B, restart_game, GO, 0)
 {
     reg8(0x420C, 0);
+    lda8(0x01);
     reg8(0x4200, 0x01);
+    lda8(0x8F);
     reg8(0x2100, 0x8F);
     reg8(0x2101, 0);
     reg8(0x2133, 0);
-    original(0x808047, RTL);
+    cpu.m = 0; cpu.xf = 0;
+    jump_far(0x808047);
 }
-NATIVE(0xB8974B, restart_game, RTL, 0) { restart_game(); }
+/* for C that ends there: the original's `jml`. Does not come back (pc/src/native.c: the game goes on from the top at a GO routine) */
+void restart_game(void) { original(0xB8974B, RTL); }

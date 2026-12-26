@@ -20,12 +20,15 @@ static u16 face(u16 at, u16 place, u16 tile)
 static u16 one_digit(u16 at, u16 digit) { u16 place = DigitX; DigitX += 8; return sprite(at, place, 0x3490 + digit); }
 static u16 two_digits(u16 number, u16 place)
 {
-    u16 at = OamPos;
+    u16 at = OamPos, tens = 0;
+    ASSUME(at >= OAM_BUFFER && at % 4 == 0 && at + 8 <= 0x400);     /* the caller's ASSUME: the map has few sprites */
     DigitX = place;
-    if (number >= 10) at = one_digit(at, number / 10);
-    W16(0x4E) = number % 10;
-    return one_digit(at, number % 10);
+    while (!((number - 10) & 0x8000)) { number -= 10; tens++; }     /* the original counts by subtracting while the rest is not negative: $E6 levels at most */
+    if (tens) at = one_digit(at, tens);
+    W16(0x4E) = number;
+    return one_digit(at, number);
 }
+NATIVE(0xB8A16B, two_digits, RTS, X) { cpu.x = two_digits(cpu.a, cpu.y); }
 /* levels finished by the first Kong, or by the second one */
 static u16 finished(u8 mark) { u16 count = 0; for (u16 level = 0; level < LEVELS; level++) count += (W8(LEVEL_MARKS_AT + level) & 0x81) == mark; return count; }
 

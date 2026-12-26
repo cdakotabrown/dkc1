@@ -30,6 +30,7 @@ disasm: $(BASEROM)
 	$(PY) tools/code_map.py unpack
 	$(PY) tools/disasm.py
 	$(PY) tools/find_assets.py >/dev/null    # the account of every byte follows the listing (tools/check_assets.py catalogue only reads it)
+	$(PY) tools/asset_files.py               # and the program's table of asset files follows the account (docs/assets.md)
 
 info:
 	$(PY) tools/rominfo.py $(BASEROM)
@@ -49,7 +50,7 @@ ifneq ($(filter pc window,$(MAKECMDGOALS)),)
 C_AREAS    := $(shell $(PY) tools/stage.py $(PCB) $(AREA))
 endif
 PC_HDRS    := $(wildcard $(PCB)/s/pc/src/*.h $(PCB)/s/c/*.h pc/3rd/lakesnes/*.h)
-PC_COMMON  := bus ppu timing apu_glue profile savestate run native $(notdir $(basename $(wildcard $(PCB)/s/pc/src/video*.c)))
+PC_COMMON  := bus ppu timing early apu_glue profile savestate run native $(notdir $(basename $(wildcard $(PCB)/s/pc/src/video*.c $(PCB)/s/pc/src/assets*.c $(PCB)/s/pc/src/game_*.c)))
 PC_INC     := -I$(PCB)/s/pc/src -I$(PCB)/s/c -Ipc/3rd/lakesnes
 
 build/pc/gen/stamp: build/disasm.json tools/recomp.py
@@ -87,3 +88,7 @@ cover:
 	$(MAKE) pc PCB=build/pc-cover PC_DEFS=-DPC_COVER AREA=kernel    # published files only: others may be half finished
 	$(PY) tools/cover.py
 .PHONY: cover
+
+.PHONY: test-runner
+test-runner:
+	$(PY) tools/selftest.py

@@ -9,7 +9,8 @@ enum { PALE = 0x838C, ITS_COLOURS = 0x836E };   /* palettes of a flying boss tha
 
 /* c/enemies2_boss.c */
 void camera_to_kong(void);                      /* $B6FBBA: it leads away from CurObject when the Kong is far */
-bool blink_ends(void);                          /* $B6DA5B: OBJ_OWN7 frames; true in the last one */
+bool blink_ends(u16 o);                         /* $B6DA5B: OBJ_OWN7 frames; true in the last one */
+u16 after_animation(void);                      /* X as $BE80E1 leaves it: the object, as a rule */
 bool stay_in_arena(void);                       /* $B6E194: a step, then back to the nearer border if it is outside; true: it was */
 /* the states */
 void bee_boss(u16 o);                           /* c/enemies2_fly.c */

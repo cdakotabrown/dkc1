@@ -160,7 +160,9 @@ static void upload_samples(void)
     for (u16 i = 0; mem16(list + i) != 0xFFFF; i += 2) {
         u16 sample = mem16(list + i);
         W8(SAMPLE_NUMBERS + sample) = SampleCount++;
-        u32 at = rom24(SAMPLES + (u16)(3 * sample));
+        u32 entry = SAMPLES + (u16)(3 * sample);  /* the table has 70 entries and the lists' largest number is 69. From 86 on the place lies behind the bank's end, in bank $8A's
+                                                   * low half, which is memory and registers and not the ROM: read as the processor does */
+        u32 at = mem16(entry) | (u32)(mem16(entry + 2) & 0xFF) << 16;
         SampleLoop = mem16(at);
         SampleBytes = mem16(at + 2);
         send_block_from(at, SampleBytes, SamplesEnd);

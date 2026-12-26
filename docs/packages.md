@@ -1,39 +1,58 @@
 # Packages: what can be passed on, and how a player gets a program
-State: 2026-12-25. Nothing was uploaded or released. Files: `packaging/`, `.github/workflows/compile.yml`, `licences/`.
+State: 2026-12-25. **Nothing was uploaded or released.** Files: `packaging/`, `.github/workflows/compile.yml`, `licences/`.
 
 ## The rule
-**No part of the game may be in anything that is passed on.** The repository holds none (README.md). A built program does.
+**None of the game's data may be in anything that is passed on**: no pictures, colours, maps, sound, songs, texts, tables. The repository holds none, and neither does a program: it takes them out of the
+player's own ROM at the first start (docs/assets.md, "The asset files") and needs no ROM after that.
+**A program does hold the game's code**, translated to C and compiled. The user has decided that such a program may be packaged (docs/DECISIONS.md 10, 2026-12-25). Whether and where one is uploaded is the user's
+word each time.
 
-## What a built program holds that comes from the ROM
-Looked at in a build from a fresh clone (`packaging/build.sh`, 2026-12-25):
-
+## What a program holds that comes from the ROM
 | part | made from | what it is |
 |---|---|---|
-| `build/pc/gen/game_00.c` to `game_23.c`, `game_table.c`, `interp.c` (8 MB of C, never in git) | the player's ROM, by `tools/disasm.py` and `tools/recomp.py` | **the game's program**: each of its 51936 instructions (123553 bytes of the ROM, all of its code for the main CPU) as one C statement with its address and operand; `game_table.c` the list of where the pieces begin; `interp.c` holds no instruction of the game (an interpreter for addresses never decoded) |
-| `build/disasm.json`, `build/game.cdl`, `src/bank*.s`, `src/labels.inc`, `src/ram.inc` (never in git) | the ROM | the listing the translation is made from; not compiled in |
-| `c/*.c` (in git) | written by this project | the same routines in readable C: what the game does, in our words and names. No bytes, text, pictures, sound or tables of the game: tables are read from the ROM at run time by address. Of the 51936 instructions `tools/left.py` counts 2432 that are in no readable C yet |
-| `pc/src`, `pc/3rd/lakesnes` (in git) | written by this project and LakeSnes | the console: nothing of the game |
+| `build/pc/gen/game_00.c` to `game_23.c` (never in git) | the player's ROM or ours, by `tools/disasm.py` and `tools/recomp.py` | **the game's program**: each of its instructions as one C statement with its address and operand |
+| `game_table.c` in the same place | the listing | `chunk_start`: the addresses of the 170 pieces the translation is cut into. No bytes of the ROM |
+| `interp.c` | nothing of the game | an interpreter for addresses never decoded |
+| `c/*.c` (in git) | written by this project | the same routines in readable C. Operands of the original's instructions stand in it as numbers, some of them in small arrays (15 places of colours in `c/ground_colours.c`, starts of scripts in `c/enemies2_bonus.c`) |
+| `pc/src/assets_table.h` (in git) | cfg/assets.txt and the ROM, by `tools/asset_files.py` | where each asset file's bytes lie, their number, and 8 bytes of the SHA-1 of the 571 files with 32 bytes and more. No contents |
+| `pc/3rd/lakesnes/apu.c` (in git) | LakeSnes | the 64 bytes of the console's own start program for the sound CPU (`bootRom`): not of this game, and not our work either |
 
-No data of the game is compiled in: graphics, maps, sound, text and the sound CPU's program are read at run time from the player's ROM, of which the
-window program keeps a copy in the player's folder (docs/frontend.md).
-`packaging/rom_check.py` (32 bytes in a row that are also in the ROM) therefore finds next to nothing in the programs: 7 places in 4 of the 5 programs looked at (gcc window and headless, clang window, both exes), each 33 to 40
-bytes of numbers that count (zeros and then the words 0 1 2 ... 8; 88 twelve times, then 89 8A ...; 0 1 1 ... 2 2 ...; addresses in steps of 4), as any
-program's own tables have them and the ROM has them too. That says only that no table of the game was linked in.
-**It cannot see translated code**, so it is no proof that a program may be passed on. Over all files git would take it says "no ROM data found".
+**Tables that the recompiler copied: none.** Looked for in three ways (2026-12-25): the generated files hold no array but `chunk_start`; the packages have no 32 bytes in a row in common with the ROM; and of the 55 arrays of
+4 and more numbers in `c/`, `pc/src/` and `pc/3rd/` none stands in the ROM, neither as bytes nor as words. The game reads its tables at run time, by address, from the asset files.
 
-## What can be passed on
-- **(a) The source, built on the player's computer from the player's ROM.** That is the repository itself; `git archive` of it is the whole package.
-  This is what exists and is tested (below).
-- **(b) A program without anything of the game: not possible today.** Every program that plays contains the translated code. A program of the
-  readable C and the console alone does not exist: 2432 instructions are in no C, the C is checked without the console's timing only (`--enhanced`),
-  and the window program runs the translated code by default. Whether such a program, once it exists, may be passed on is the user's decision as well:
-  the readable C is ours, yet it says step by step what the game's program does.
-- **A program with the translated code** (what `packaging/build.sh` makes) **is not built for passing on**, on no system. It would be an archive of
-  `dkc1` or `dkc1.exe`, a README and the licence texts of licences/README.md; the player would still need the ROM for all data. Nothing here makes
-  such an archive. Left to the user.
+## The packages
+    packaging/make_packages.py                # build/dist/dkc1-linux.tar.gz, dkc1-windows.zip; or: make packages
+
+| | Linux | Windows |
+|---|---|---|
+| holds | `dkc1`, `README.txt`, `licences/` | `dkc1.exe`, `README.txt`, `licences/` |
+| SDL2 2.32.10 | built from its source, linked statically (`packaging/linux/build_sdl2.sh`, into `build/sdl2-linux`) | its MinGW release, linked statically |
+| needs | glibc 2.34 or later, nothing else (`packaging/linux/old_glibc.c` keeps newer names out) | Windows 10 (1903) or later; only DLLs of Windows |
+| built with | gcc, `-s`, `-ffile-prefix-map` | MinGW-w64 in `build/mingw-root` (below) |
+
+`packaging/README-players.txt` is the player's page. A block `[GAME_X ... ]` in it goes in only if `pc/src/game_port.h` has that feature, so the page does not promise what the program does not have.
+What the script checks before a package stays in `build/dist` stands at its top; a package that fails one is deleted.
+
+## The leak check
+`packaging/leak_check.py <package>`: every file inside is looked at
+- as it is, every 2nd and 4th byte, every 2nd word, with the bytes of each word changed over;
+- with what is packed in it (zlib, gzip, zip, PNG; three deep) or written out in it (rows of numbers, hex digits, dumps, `\x` strings, base64);
+- against the ROM (32 bytes in a row) and against what the readers make of it: 6.9 MB of unpacked blocks, tiles and sprites with one byte a dot, samples as sound of 16 bits, colours as RGB, BGR, RGBA, BGRA;
+- for 1326 lines of the game's texts of 12 letters and more, whatever stands between the letters, also with 16 bits a letter;
+- for pictures, sound, saved states and asset lists by their heads; for paths, names, addresses of this computer and its user; for files that are not on the list of what a package holds.
+
+Its own test, `--plant`, puts one leak of each kind into a copy: **37 cases, 37 as they should be** (`leak_check --plant: PASS: 37 of 37 as they should be`). In that test a plant stands in 2 MiB of the program; the unchanged program is read whole.
+**It does not find** (both are among the 37, as "not found"): fewer than 32 bytes in a row, and data that was changed in a way it does not know (4 KiB xored with $5A). **And it cannot see translated code**: it says in a NOTE that the program holds it.
+**Allowed, with the reason:** runs that are blank, repeat a short pattern, or count in even steps, since every program has them. New on 2026-12-25: a blank stretch followed by such a count (`after_blank`, from DKC3). The Linux
+program has 33 bytes in common with $E193D2: zeros and the words 1 to 8, in the program the beginning of a table that goes on to 16 and further. That exception covers 1543 of the ROM's 4194273 runs of 32 bytes, at 202 places,
+the longest of them 52 bytes.
+
+`packaging/audit.py` looks the same way at every file git would take, `pc/src/assets_table.h` included, and for short tables, licences and names of repositories. Planted: a copy of `assets_table.h` with 40 bytes of a table
+or 48 bytes of a song in base64, a table of 16 bytes, one in nested braces, 64 bytes over several lines, a path, a picture, a `.dat` file: all named.
+What it says about the tree as it is: `findings: EMAIL 1, NAME 7, ORIGIN 10, REPO 28`. NAME are phrases that also stand in the game's texts ("Cranky's cabin", "a single banana" in comments); ORIGIN are lines with the word "copyright"; EMAIL is in SDL2's licence.
 
 ## What must never be in git or in an archive
-The ROM or a copy (`baserom/*.sfc`, the player's `dkc1.sfc`), `build/` (listing, translated code, objects, programs, recordings, dumps), `src/bank*.s`,
+The ROM or a copy (`baserom/*.sfc`, a player's `dkc1.sfc`), a folder `assets/`, `build/` (listing, translated code, objects, programs, recordings, dumps), `src/bank*.s`,
 `src/labels.inc`, `src/ram.inc`, battery memory, saved states, pictures, sound. `.gitignore` keeps them out; `make rom-check` (packaging/packages.mk)
 or `python3 packaging/rom_check.py baserom/game.sfc $(git ls-files)` looks at what git takes.
 
@@ -57,7 +76,22 @@ plain `make pc window` does the same from a fresh clone (it makes the listing if
 MinGW-w64 without root on Debian or Ubuntu: `apt-get download gcc-mingw-w64-x86-64-posix gcc-mingw-w64-x86-64-posix-runtime gcc-mingw-w64-base
 binutils-mingw-w64-x86-64 mingw-w64-x86-64-dev mingw-w64-common`, then `dpkg -x` each into `build/mingw-root`; build.sh finds it there.
 
-## How it was tested (2026-12-25, a fresh `git clone` of the last commit in build/packages/, the ROM linked into baserom/)
+## How the packages were tested (2026-12-25)
+In a full copy of the tree (state of 22:25) that had nothing but the source and a ROM handed over:
+
+| what | command | last line |
+|---|---|---|
+| the player's build, Linux | `packaging/build.sh <ROM>` | `build.sh: built build/pc/dkc1. Start: ...` |
+| the player's build for Windows | `packaging/build.sh --windows` | `build.sh: built build/win/dkc1.exe and build/win/dkc1_headless.exe. Start: ...` |
+| that exe on Windows 11 itself against the Linux program | `packaging/compare_builds.py build/pc/dkc1_headless build/win/dkc1_headless.exe` | `8 of 8 plays identical in both builds` |
+| both packages, unpacked into a folder with a space and an accent, started with the ROM, then in another folder without it | `packaging/make_packages.py` | `packaged: 2 packages, played on: Linux, Windows itself` (614 files each, the same; memory 12E9CD0B on both) |
+| packages spoiled on purpose | `packaging/make_packages.py --no-build --plant` leak, path, no-licence, old-program, library, new-glibc | `NOT PACKAGED: ...` six times out of six |
+
+Not planned but seen: a source file was changed while the packages were being built; the check of freshness refused them.
+**Not tested:** a real window, sound by ear, a controller, the file dialog, dropping the ROM on the window (the exe ran on Windows with SDL's dummy drivers); another Linux than this Ubuntu; an older Windows than 11; what
+Windows' SmartScreen or a virus scanner says; macOS.
+
+## How the player's build was tested before that (2026-12-25, a fresh `git clone` of the last commit in build/packages/, the ROM linked into baserom/)
 | what | command | last line |
 |---|---|---|
 | Linux, one command, gcc 15.2 | `packaging/build.sh` | `build.sh: built build/pc/dkc1. Start: ...` (40 s with 4 jobs) |
@@ -91,9 +125,11 @@ is the only look at macOS there is. With the native.c of before 2026-12-25 its M
 | file | does |
 |---|---|
 | `packaging/build.sh`, `take_rom.py` | the player's command; the check of the ROM |
-| `packaging/packages.mk` | `build/disasm.json` when missing, `windows`, `compile-check`, `rom-check` for the Makefile |
+| `packaging/packages.mk` | `build/disasm.json` when missing, `windows`, `compile-check`, `rom-check`, `packages`, `leak-check`, `leak-check-plants`, `audit` for the Makefile |
 | `packaging/compare_builds.py` | two builds of the headless program over the same recordings, every fingerprint |
 | `packaging/compile_check.sh` | every C file in git through one compiler, without a ROM |
+| `packaging/make_packages.py`, `README-players.txt`, `linux/` | the packages for players |
+| `packaging/leak_check.py`, `audit.py`, `public_names.txt` | what must not be in a package, in git; the name the user publishes under |
 | `packaging/rom_check.py` | 32 bytes in a row of a file that are also in the ROM |
 | `packaging/windows/` | SDL2's flags for MinGW; what Windows shows about the exe (manifest: UTF-8, sharp on dense screens) |
 

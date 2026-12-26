@@ -20,7 +20,9 @@ def main():
     ap.add_argument("--every", type=int, default=5, help="a fingerprint every so many logic frames (default 5; 1 = every frame)")
     a = ap.parse_args()
     os.chdir(game.DIR)
-    files = ["build/lockstep/%s.replay" % n for n in a.names] or [f for f in glob.glob("build/lockstep/*.replay") if not re.match(r"(room|level|random)", os.path.basename(f))]
+    files = ["build/lockstep/%s.replay" % n for n in a.names] or [f for f in glob.glob("build/lockstep/*.replay") if not re.match(r"(room|level|random|bus_)", os.path.basename(f))]
+    # bus_*: no play of the game but the code of our own that tools/check_bus.py puts into memory. It reads the beam ($213C, $213F), and C is charged less time than the original's code, so 3 of its results
+    # differ here (seen 2026-12-25: $180D, $186F, $1870, else only the dead stack). Its comparison is the one with Mesen2, with console timing.
     missing = [f for f in files if not os.path.exists(f)]
     if missing or not files: sys.exit("no such recording: %s" % (" ".join(missing) or "build/lockstep is empty"))
     files.sort(key=os.path.getsize, reverse=True)                       # the longest first

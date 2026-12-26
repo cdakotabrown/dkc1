@@ -27,3 +27,8 @@
 1B04 1 HdmaChannels ; for $420C
 1B15 1 RegisterSet ; the last one asked for
 1E15 2 LevelFlags ; $81D102 for the level
+1E3D 2 ChosenSong ; the makers' player of songs ($B9916D): 0-26
+1E45 2 MoveStep ; the makers' step ($BCB4B6): pixels a frame, 1 or 8
+1B3D 2 TestEffect ; the makers' tester ($BCACE9): 0-$76
+1B3F 2 TestSong ; the same: 0-$1A
+1E4B 2 ChosenThing ; the slot that the makers' second pad moves ($BCACA2); it blinks (type 3) and gets corners ($80A1CE)

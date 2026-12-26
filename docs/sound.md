@@ -449,9 +449,36 @@ memory, since the writes to them are compared.
 Not tested: a message that arrives in the middle of a round (the ports stay as they are during a round; the driver reads port 0 only once in it). How long the original takes for a round is not part of the C.
 `tools/spcdis.py --check`: 0 findings; each of 7 spoiled lines of cfg/spc.d/ gives one. `tools/spcsong.py`: 216 channels and 119 effects, 0 faults.
 
+## Two volumes
+Settings "Music" and "Effects" (Sound; `music_volume`, `effects_volume`, 0 to 100, normally 100; the square goes to the chip, so that 50 sounds like half). Made by the chip's part `split` (pc/3rd/lakesnes/dsp.c, from DKC2),
+which knows of the game only the address `GAME_SPC_EFFECT_FLAGS` = $01A0 (pc/src/game_port.h).
+
+**Whose note is it?** A voice is shared by a song's channel n and an effect's channel n + 8. `Taken` ($01A0 + voice) is not 0 from the moment an effect takes the voice (`start_effect`) until it gives it back (`end`, behind its key-off),
+and while it is, a song's note goes away before the write to KON (`play_note`, c/spc_channel.c). So at each write to KON: flag not 0 = an effect's note. The driver has one place that keys on, $08DB-$08E1, for one voice at a time.
+Measured there, with the channel in X as the witness: ten recordings (levels 1, 22, 191, 224, 43, water, Cranky, the ending, a contest, the last boss), 29559 notes, 24485 of songs and 5074 of effects, 0 where flag and channel disagree.
+The voice stays the effect's until its next note, so a sound that dies away keeps its volume.
+
+**What is scaled.** Beside the chip's own sums a second one runs with the effects' voices only, with an echo of its own of the same length and filter. The finished sample is (all - effects) x music + effects x effects' volume; at 100 and 100 the chip's
+sample goes out untouched, and with `--parity` always. The sums, the echo buffer in the sound memory and the registers stay the chip's: the sound CPU can read nothing of it.
+
+**What cannot be parted**
+- An effect takes a voice from the tune. With effects at 0 the tune lacks that voice for as long as the effect lasts, as on the console.
+- The echo buffer carries both; it is told apart only by the second echo, which starts empty after a state is loaded: what still sounds then counts as the tune's until it has died away (the effects' part was seen to need about two seconds).
+- The chip's rounding and clamping belong to the sum of both: the parts put together again are off by 0 of 17853 (measured), the second echo by at most 3 when every note is counted as an effect's.
+DKC2 has the same three limits (../dkc2/docs/frontend.md, "Music and effects apart"). No song or effect here uses pitch modulation, by which one voice could shape another.
+
+| check | result as printed |
+|---|---|
+| `check_window.py volumes --old <program before>` | 100 and 100 equal to the program before, sample for sample, in 3000 pictures; `1599291 samples; the two together off by at most 0 of 17853; 1541 pictures long after an effect: the effects' part at most 13; the echo is right to 3` |
+| 100 and 100 against the program before the merged chip, levels 1, 224, 38, 4000 pictures each | 0 of 4000 pieces of sound differ |
+| `pclockstep.py --apu 1` with volumes 0,0 50,50 100,100 0,100 100,0: rooms 1, 22, 104, water, plays of levels 1 and 191 | five times `6 of 6 runs identical` |
+
+Planted faults: the flags' address 8 further, the second echo without feedback, 1 changed at 100 and 100: `volumes` finds each. 2 added to the echo buffer while a volume is not 100: 0 of 6 runs identical at 50,50. Volumes that work with `--parity`: `parity_off` finds it.
+Not found by anything: a first form of the fourth, whose byte the chip writes over at once (harmless).
+
 ## Against Mesen2
 The sound CPU of the program (the original's code on LakeSnes, pc/3rd/lakesnes, driven by pc/src/apu_glue.c) with `tools/pclockstep.py --apu n`: every n video frames, when
-line 225 begins, a fingerprint of the 64 KiB of sound memory without the ports $F0-$FF and without the echo buffer, of all 128 registers of the sound chip, and of the echo buffer
+line 225 begins and again at line 0 behind it, a fingerprint of the 64 KiB of sound memory without the ports $F0-$FF and without the echo buffer, of all 128 registers of the sound chip, and of the echo buffer
 (which the chip writes by itself). Since 2026-12-25 a difference is a FAIL of the run, as is a run without a sample. Byte by byte: `tools/spcdiff.py`.
 
 State of 2026-12-25, every video frame (`--apu 1`), all samples identical in all three:
@@ -470,7 +497,24 @@ State of 2026-12-25, every video frame (`--apu 1`), all samples identical in all
 
 These are the lines `sound`, `sound-screens`, `sound-rooms` and `sound-play` of `tools/test.py`. Also every seventh frame of candy, funky, gameover, bonus, pause, rooms 1 and 104: identical.
 
+### The merged chip (2026-12-25, evening)
+pc/3rd/lakesnes is now the sound chip that the three projects share: dkc2's dsp.c, dsp.h, apu.c, apu.h, unchanged, with this project's exact start of line 225 as the first catch-up (`apu_sync_line`) and
+dkc2's second one at the end of the CPU's instruction (`unit_end` in pc/src/timing.c). With both, the program agrees with Mesen2 at both moments of a frame at which the two sound CPUs stand at a known
+clock, so the comparison looks at both (`APU` at line 225, `APU0` at line 0) and a difference at either is a FAIL. What this project's own chip did otherwise: BRR shifts 13-15 with a negative nibble, and the last
+tap of the echo's filter where it leaves 16 bits; no recording of this game shows either. The game's part of pc/src/apu_glue.c is one number, `GAME_SPC_EFFECT_FLAGS` in pc/src/game_port.h.
+
+`tools/pclockstep.py --apu 1`, video frames compared at each of the two moments, all identical in memory, registers and echo buffer: room:1 2353, room:22 2462, room:104 2347, water 7645, play:level1 5309,
+play:level191 9920, candy 3144, attract (logos and title) 3999, start 1442.
+
+Faults planted in a copy of dsp.c, against room:1, room:22, room:104, water, play:level1, candy: the decay's rate one step off: 0 of 6 identical; the lowest bit of the echo that is written kept: 0 of 6; the rate
+counter with 30721 states: 0 of 6; the wrong bit in the noise's feedback: 4 of 6 (room:1 and play:level1 find it: only there noise plays; `sound` of the short form, room 22, does not).
+
+A saved state has the new chip's fields and `apu_sync_due`: VERSION in pc/src/savestate.c is 4. States of version 3 are refused with "The state was made by another version of this program."; the battery
+memory is another file and stays.
+
 ### What was wrong until 2026-12-24, and why
+(Written about this project's own chip, which the merged one has replaced; the causes are the same.)
+
 Then: registers equal (without ENVX and OUTX, which were left out), memory equal but for one byte in one frame of some hundred, echo buffer different from video frame 159 on.
 Three causes, each shown by putting it back in a copy (`build/sound2/f1`, `f5`, `f3`):
 1. **The chip's rate counter.** Envelopes and noise step when a counter that runs down once a sample is a multiple of their rate. The hardware's counter has 30720 states; LakeSnes
@@ -492,9 +536,9 @@ Three causes, each shown by putting it back in a copy (`build/sound2/f1`, `f5`, 
 ENVX and OUTX, the two registers a voice writes by itself, are compared since: they were different only through 1 and 2.
 
 Not compared with Mesen2: the two numbers a sample that leave the chip (voices and echo with the main and the echo volume, the mute bit): nothing here reads them from Mesen2.
-BRR blocks with a shift of 13 to 15: LakeSnes's code for them is as it was; none of the 70 samples of the game has one (shifts 0 to 12 in 8191 blocks).
+BRR blocks with a shift of 13 to 15: the merged chip does with them what Mesen2 does (measured by dkc2 on its ROM); none of the 70 samples of the game has one (shifts 0 to 12 in 8191 blocks).
 A saved state keeps the chip's new fields: `STATE_TEST=500,200 APU_LOG=1` on the attract mode gives the same 200 fingerprints after the load as before it. States saved before
-this change are refused as damaged (the sound part has another size); `VERSION` in pc/src/savestate.c is the front end's to raise.
+this change are refused (the version, above).
 
 ### Song $1A
 The tune of a level finished for the first time is asked for by `$80E269` only when a level is left for the map for the first time (docs/assets.md); the rooms and screens never get

@@ -129,7 +129,8 @@ Both end at $80E9EA with their own text and never leave.
 
 ## Never used
 - Choice of the language $80FB8F: line 4 of the choice of game, but down stops at line 3. With 4 written into $0581 it works (seen): English, French, German; it is kept in the battery memory ($B892E2).
-- $80E9B5-$80E9D0: a third warning like the two others, nothing jumps there.
+- $80E9B5-$80E9D0: a third warning like the two others, nothing jumps there. It would send the tile map at $E5E8BB ($380 bytes, nearly empty; docs/assets.md). Proposed as an entry
+  (cfg/entries.d/screens.txt, `UnusedThirdWarningScreen`), in the listing since 2026-12-25; C: `unused_third_warning_screen` (c/frames_menu.c), 9 instructions, the shape of $80E999.
 - $80FE51-$80FFAF: the end of the bank holds a piece of an older version of the routines before it.
 - $80DABC: $7FFC, where nothing answers, is compared with $8000; the brightness is written twice.
 - $80F6F0: the choice of game sends one byte of its tiles and then all of them from the start; so do the maps with their tile map ($80E45C).

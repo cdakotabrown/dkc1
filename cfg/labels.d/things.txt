@@ -118,3 +118,10 @@ BFFD64 RunModel                       ; c/things_effect.c
 BFFD71 EffectAskedFor                 ; c/things_sound.c
 BFFD8C CheerLevelWon                  ; c/things_sound.c
 BFFDA6 CheerBossWon                   ; c/things_sound.c
+BFD108 CheerOnKeg                     ; c/things_barrel.c
+BFD198 BarrelHeldBefore               ; c/things_barrel.c
+BFD1DD BarrelHeldByEnemy              ; c/things_barrel.c
+BFD89C BeginToBlink                   ; c/things_pickup.c
+BFD8AD Blink                          ; c/things_pickup.c
+BFDE60 PushKongOut                    ; c/things_tyre.c
+BFE6A1 MakeSmoke                      ; c/things_cannon.c

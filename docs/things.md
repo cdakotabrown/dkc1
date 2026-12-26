@@ -219,3 +219,10 @@ Each routine: docs/coverage.md. State of 2026-12-24 22:35, on the files as publi
 - **Statements of this document looked up again in the listing**: the tables $BFE32E (8 pairs), $BFF85C (17 words, $8000 last), $BFE4DB (16 words), $BFE265 (22 words), $BFDD12 (4 records and the end), `and $07` at $BFDA27, $0600/$0900 of type $1C: as written.
 - **Never equal in a comparison, and without meaning there**: `cmp #$8000` before `ror` ($BFD376, $BFDC14, $BFE320) only fetches the sign.
 - `tools/results.py things`: 0 of 119, since move_by_number names the carry (22:16).
+- **2026-12-25, finished**: every instruction of the range belongs to a routine with a NATIVE line (`tools/left.py`: in no C 0, comment 0; before 3 and 10). Lines added on what was only inside another routine or behind a jump:
+  `cheer_on_keg` $BFD108 (a Kong lands on a steel keg: the sound, by which Kong), `barrel_held_before` $BFD198 and `barrel_held_by_enemy` $BFD1DD (states of a barrel), `begin_to_blink` $BFD89C and `blink` $BFD8AD
+  (a bunch that goes: hidden every eighth frame, N says that it is over), `push_kong_out` $BFDE60 (type $21 pushes the Kong off), `make_smoke` $BFE6A1 (smoke of a shot; assumes the Kong inside is 2 or 4: its only
+  caller $BFE68F comes from $BFE8F4, which leaves him in Y). Of the 15 read-only instructions above, 13 ran in comparisons now ($BFD110, $BFD1B2, $BFD206, $BFD8C6-CD, $BFDE84-8F, $BFE6AC); read only: $BFD93B-$BFD93C
+  (no small slot for a banana: the C answers "none", carry set). Short runs, 0 FAIL; `tools/results.py things`: 0 of 126; `tools/test.py --only c-things`: PASS. Planted faults: 7 of 8 found
+  (`push_kong_out` only with 2000 invented calls a frame); not found: `>` for `>=` at $78 in `blink` (49506 invented calls; shows only in the one frame when the picture is hidden). The series and the aimed check were not repeated (owed).
+  The wrapper $BFF2D7 has its assumption on the step (`begins()`, "Steps of a movement"); the gap of a rope, the shortened way and the shot Kong are those of c/enemies2.h, no copies.

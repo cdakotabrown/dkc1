@@ -14,9 +14,8 @@ void camera_to_kong(void)
 NATIVE(0xB6FBBA, camera_to_kong, RTS, X | Y) { u16 x = cpu.x, y = cpu.y; ASSUME(IS_OBJECT(CurObject)); camera_to_kong(); cpu.x = x; cpu.y = y; }
 
 /* $B6DA5B: hidden for one frame of four, probably: in the next one the picture comes back */
-bool blink_ends(void)
+bool blink_ends(u16 o)
 {
-    u16 o = CurObject;
     u16 left = BLINK(o)--;
     if (left == 0) { BLINK(o) = 0; return false; }
     if (left == 1) return true;
@@ -25,7 +24,10 @@ bool blink_ends(void)
     } else if (OBJ_PICTURE(o) == 0 && BLINK_PICTURE(o)) OBJ_PICTURE(o) = BLINK_PICTURE(o);
     return false;
 }
-NATIVE(0xB6DA5B, blink_ends, RTS, X | C) { ASSUME(IS_OBJECT(CurObject) && cpu.x == CurObject); cpu.c = !blink_ends(); }
+NATIVE(0xB6DA5B, blink_ends, RTS, X | C) { ASSUME(IS_OBJECT(cpu.x)); cpu.c = !blink_ends(cpu.x); }
+/* All its callers come straight from $BE80E1 (step_animation) and go on with X as that leaves it: the object, unless a routine that its animation runs in each frame
+ * has left another one there ($B6D99B, $B6DA4F, $B6E901, $B6F065). The thrower's animation $109 has such a routine, $BECFF1, which keeps X or starts animation $10B. */
+u16 after_animation(void) { ASSUME(IS_OBJECT(cpu.x)); return cpu.x; }
 
 /* $B6E194 */
 bool stay_in_arena(void)
@@ -92,7 +94,8 @@ static void thrower_walks(u16 o, u16 way_of)
 {
     move_by_number(OBJ_STAGE(way_of));
     step_animation();
-    if (blink_ends()) OBJ_CONTACT(o) = 1;
+    u16 x = after_animation();
+    if (blink_ends(x)) OBJ_CONTACT(x) = 1;
     if (take_defeat()) {
         BLINK(o) = 0x78;
         BLINK_PICTURE(o) = 0;
@@ -112,7 +115,8 @@ static void thrower_beaten(u16 o)
     move_by_number(OBJ_STAGE(o));
     if (!negative(OBJ_SPEED_Y(o))) OBJ_SPEED_Y(o) = before;
     step_animation();
-    if (blink_ends()) OBJ_CONTACT(o) = 1;
+    u16 x = after_animation();
+    if (blink_ends(x)) OBJ_CONTACT(x) = 1;
 }
 
 /* ---- states 4 to 6: the beaver ------------------------------------------------------------------------------------------------------- */
@@ -306,10 +310,28 @@ static void drum_boss(u16 o)
     }
 }
 
+/* $B6DA07: left from the makers, nothing calls or jumps to it (docs/enemies2.md, "Never reached"): the object falls out of the picture as a beaten enemy does, state 1 as in
+ * the types of docs/things.md, where 1 is "falls"; here 1 walks. A beginning of the thrower that was replaced, probably. */
+static void unused_fall_out(void)
+{
+    u16 o = CurObject;
+    OBJ_STATE(o) = 1;
+    OBJ_CONTACT(o) = 0;
+    OBJ_SPEED_Y(o) = 0x0600;
+    OBJ_LAYER(o) = 0xF4;
+    start_animation(0x10A);
+}
+NATIVE(0xB6DA07, unused_fall_out, RTL, 0) { ASSUME(IS_OBJECT(CurObject)); unused_fall_out(); }
+
 /* ---- the type ------------------------------------------------------------------------------------------------------------------------- */
 static void type_70(void)
 {
     u16 o = CurObject;
+    /* The state is below 15: $B6D95E jumps through the table $B6D961-$B6D97E by it without a check, and behind the table stands code. A state beyond it leads anywhere: an
+     * invented $FFCD went to $B6BD9D, a `plb` whose `phk` was never run, which took a byte of a return address as the data bank (build/handoff/faults.md, B1). So the
+     * original has no behaviour there that C could repeat: it depends on what lies on the stack. The states a type $70 gets (docs/enemies2.md, "Who writes the state of a
+     * type $70"): its 13 scripts give 0, 5, 7-$E; its own code 1, 3, 4 and one step down (6 to 5); its master 4; the steps of its animations 2, 4, 6. Every one of
+     * these writes is a constant, `inc` from 0 or `dec` from 6. */
     TYPE_ROUTINE(o, 15);
     switch (OBJ_STATE(o)) {
     case 0: {

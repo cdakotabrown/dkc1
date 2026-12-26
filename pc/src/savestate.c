@@ -7,16 +7,19 @@
 #include "snes.h"
 #include "profile.h"
 #include "savestate.h"
+#include "game_port.h"
+#include "video_wide.h"
 #include "apu.h"
+#include "dsp.h"
 #include "statehandler.h"
 
-#define MAGIC 0x31434B44u            /* "DKC1" */
-#define VERSION 3                    /* one more whenever the table below changes */
+#define MAGIC GAME_MAGIC             /* game_port.h */
+#define VERSION 5                    /* one more whenever the table below changes */
 
 /* what the runtime keeps outside cpu and snes */
 extern uint64_t frame_target, beam_event, irq_at;
 extern int ppu_mosaic_counter, ev_kind;
-extern uint8_t hdma_delay, irq_step;
+extern uint8_t hdma_delay, irq_step, apu_sync_due;
 void apu_glue_state(StateHandler *sh);
 void timing_resume(int saved_cycle_timing);
 
@@ -30,7 +33,7 @@ static const Field fields[] = {
     ONE(cpu.a), ONE(cpu.x), ONE(cpu.y), ONE(cpu.s), ONE(cpu.d), ONE(cpu.db), ONE(cpu.k),
     ONE(cpu.n), ONE(cpu.v), ONE(cpu.m), ONE(cpu.xf), ONE(cpu.dec), ONE(cpu.i), ONE(cpu.z), ONE(cpu.c), ONE(cpu.e),
     ONE(mclk), ONE(next_event), ONE(frame_target), ONE(beam_event), ONE(irq_at), ONE(fastrom), ONE(ppu_mosaic_counter), ONE(ev_kind),
-    ONE(nmi_count), ONE(nmi_lock), ONE(nmi_ready), ONE(hdma_pending), ONE(hdma_delay), ONE(irq_line), ONE(irq_ready), ONE(irq_step),
+    ONE(nmi_count), ONE(nmi_lock), ONE(nmi_ready), ONE(hdma_pending), ONE(hdma_delay), ONE(irq_line), ONE(irq_ready), ONE(irq_step), ONE(apu_sync_due),
     ROW(snes.wram), ROW(snes.vram), ROW(snes.cgram), ROW(snes.oam), ROW(snes.sram), ROW(snes.ppureg),
     ONE(snes.vram_addr), ONE(snes.vmain), ONE(snes.oam_addr), ONE(snes.oam_latch), ONE(snes.oam_reload), ONE(snes.vram_latch),
     ROW(snes.m7), ONE(snes.m7hofs), ONE(snes.m7vofs), ONE(snes.m7_latch),
@@ -39,7 +42,7 @@ static const Field fields[] = {
     ONE(snes.fixed_r), ONE(snes.fixed_g), ONE(snes.fixed_b),
     ROW(snes.hdma_addr), ROW(snes.hdma_ind), ROW(snes.hdma_line), ROW(snes.hdma_done), ROW(snes.hdma_do),
     ONE(snes.nmitimen), ONE(snes.hdmaen), ONE(snes.memsel), ONE(snes.wrmpya), ONE(snes.wrdivb), ONE(snes.wrdiv), ONE(snes.rddiv), ONE(snes.rdmpy),
-    BYTES(snes.dmareg), ROW(snes.joy),
+    BYTES(snes.dmareg), ROW(snes.joy), ONE(snes.open_bus), ONE(snes.ppu1_bus), ONE(snes.ppu2_bus), ONE(snes.next_op), ONE(snes.wrio),
     ONE(snes.line), ONE(snes.line_start), ONE(snes.autojoy_start), ONE(snes.autojoy_end), ONE(snes.nmi_flag), ONE(snes.irq_flag),
     ONE(snes.htime), ONE(snes.vtime), ONE(frame_number),
 };
@@ -135,14 +138,7 @@ static int sound_part_good(const uint8_t *b, size_t n)
     StateHandler *sh = sh_init(false, b, (int)n);
     apu_handleState(spare, sh);
     sh_free(sh);
-    const Dsp *d = spare->dsp;
-    int good = d->noiseRate < 32 && d->firBufferIndex < 8;
-    for (int i = 0; i < 8; i++) {
-        const DspChannel *c = &d->channel[i];
-        good &= c->bufferOffset < 12 && c->adsrState < 4 && c->startDelay <= 5;
-        for (int k = 0; k < 4; k++) good &= c->adsrRates[k] < 32;
-    }
-    return good;
+    return dsp_stateValid(spare->dsp);          /* the merged sound chip says what it can take (pc/3rd/lakesnes/dsp.c) */
 }
 
 const char *state_problem(const uint8_t *b, size_t n)
@@ -210,6 +206,7 @@ static int load(const uint8_t *b, size_t n, int keep_battery)
     StateHandler *sh = sh_init(false, p, (int)sound);
     apu_glue_state(sh);
     sh_free(sh);
+    wide_restart();                                     /* the wide view's notes about the time before do not hold (video_wide.h) */
     if (resume_kind == IN_WAI) timing_resume(timing);   /* the wai's own work is still to do */
     longjmp(top, 1);
 }

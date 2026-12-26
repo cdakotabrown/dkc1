@@ -166,7 +166,7 @@ void show_cast_name(void);                      /* $81D30C: once per frame */
 void show_false_credits(void);                  /* $81D311: once per frame in the last fight */
 #define NameShown       W16(0x136B5)    /* the parade: address of the name's text in bank $81, 0 = none. The last fight: its false credits, 1 = begin (set by its boss),
                                          * 2 = they run, 0 = over (show_false_credits clears it) */
-void start_cast_script(u16 script);             /* $81D8CB: CurObject */
+bool start_cast_script(u16 script);             /* $81D8CB: CurObject. True: a routine named by the script ended the step (never in the parade) */
 void start_script_of_new(u16 script);           /* $81D8BA: NewObject */
-void step_cast_script(void);                    /* $81D8E4 */
+bool step_cast_script(void);                    /* $81D8E4; true as above */
 #endif

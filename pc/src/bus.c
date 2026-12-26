@@ -7,6 +7,7 @@
 #include "native.h"
 #include "video.h"
 #include "profile.h"
+#include "early.h"
 
 Snes snes;
 Cpu cpu;
@@ -19,6 +20,8 @@ void snes_init(const uint8_t *rom, size_t size)
     memset(&cpu, 0, sizeof cpu);
     cpu.e = cpu.m = cpu.xf = cpu.i = 1;
     cpu.s = 0x1FF;
+    snes.wrio = 0xFF;                   /* as Mesen2 */
+    for (int ch = 0; ch < 8; ch++) memset(snes.dmareg[ch], 0xFF, 12);      /* $43x0-$43xB at power-on, as Mesen2 */
     mclk = 186;                         /* as Mesen2: the CPU leaves reset 186 master clocks after power-on */
     next_event = 1364; fastrom = 0;
     snes.htime = snes.vtime = 0x1FF;
@@ -71,6 +74,7 @@ static void ppu_write(uint8_t reg, uint8_t v)
 {
     if (!bus_watch) ppu_before_write(reg, v);           /* the picture so far, with the old registers; not in the rehearsals of native.c, which wind the clock back */
     if (!reg && snes.ppureg[0] & 0x80 && snes.line == 225) snes.oam_addr = snes.oam_reload;     /* forced blank was on in the first line of vblank */
+    if (!reg && early_running) early_screen(v);
     snes.ppureg[reg & 0x3F] = v;
     switch (reg) {
     case 0x02: snes.oam_reload = (snes.oam_reload & 0x200) | v << 1; snes.oam_addr = snes.oam_reload; break;
@@ -135,42 +139,58 @@ static void ppu_write(uint8_t reg, uint8_t v)
 static uint8_t echo[4], echoed;
 void rehearsal_begins(void) { echoed = 0; }
 static uint8_t port_in_rehearsal(int p) { return echoed >> p & 1 ? echo[p] : p == 0 ? snes.wram[0] : apu_port_peek(p); }
+/* $2000-$2FFF where no register is (from ../dkc3). Mesen2 hands every such read to its picture chip, which answers with its own last byte at $21x4-$21x6 and $21x8-$21xA
+ * and, since it looks at the address through the mask $210F only, at the same places of every odd page up to $2Fxx; everywhere else with the bus's byte. On the console only
+ * $21xx is decoded, so the odd pages $23xx-$2Fxx would give the bus's byte, probably; we follow Mesen2, the reference of every comparison (docs/runtime.md). */
+/* In a call with invented values (bus_watch 16, native.c) both sides read 0 where nothing answers, as before the bus's byte was modelled: readable C has no instruction whose last
+ * byte could lie on the bus, so it cannot know that byte, and invented pointers go there all the time. In a call of the game itself the true byte is read and compared.
+ * NATIVE_BUS=report: it is so in invented calls, too, and every C that uses such a byte shows as a difference. */
+static uint8_t nothing(void) { return bus_watch & 16 ? 0 : snes.open_bus; }
+static uint8_t ppu_nothing(uint16_t lo)
+{
+    uint16_t r = lo & 0x210F;
+    return (r >= 0x2104 && r <= 0x2106) || (r >= 0x2108 && r <= 0x210A) ? (bus_watch & 16 ? 0 : snes.ppu1_bus) : nothing();
+}
+
 uint8_t bbus_read(uint8_t reg)
 {
     if (reg >= 0x40 && reg < 0x80) {                    /* the real SPC700 (apu_glue.c) */
         uint8_t v;
         if (bus_port_read(&v, 0)) return v;
-        if (bus_watch & 4) v = port_in_rehearsal(reg & 3);      /* a rehearsal with invented values must not drive the sound CPU ahead of the clock, which is set back afterwards */
+        if (early_running) { early_port_reads++; v = apu_port_peek(reg & 3); }     /* early.c's copy: the sound CPU hears and says nothing new */
+        else if (bus_watch & 4) v = port_in_rehearsal(reg & 3);      /* a rehearsal with invented values must not drive the sound CPU ahead of the clock, which is set back afterwards */
         else v = apu_port_read(reg & 3);
         if (bus_watch & 1) bus_port_read(&v, 1);
         return v;
     }
+    /* The picture chips keep their own last bytes (Mesen2: Ppu1OpenBus, Ppu2OpenBus): bits that a register does not have come from there. */
     switch (reg) {
     case 0x38: { uint8_t v = snes.oam[snes.oam_addr < 0x200 ? snes.oam_addr : 0x200 | (snes.oam_addr & 0x1F)];
-                 snes.oam_addr = (snes.oam_addr + 1) & 0x3FF; return v; }
-    case 0x34: case 0x35: case 0x36: return ((int32_t)snes.m7[0] * (int8_t)(snes.m7[1] >> 8)) >> (8 * (reg - 0x34)) & 0xFF;
-    case 0x37: {                                        /* latch the beam position */
-        snes.hv_h = (uint16_t)((mclk - snes.line_start) >> 2); snes.hv_v = (uint16_t)snes.line; snes.hv_latched = 1;
-        return 0x21;
-    }
-    case 0x39: { uint8_t v = snes.vram_latch & 0xFF; if (!(snes.vmain & 0x80)) { vram_prefetch(); vram_step(); } return v; }
-    case 0x3A: { uint8_t v = snes.vram_latch >> 8; if (snes.vmain & 0x80) { vram_prefetch(); vram_step(); } return v; }
-    case 0x3C: { uint8_t v = snes.hv_hi_h ? snes.hv_h >> 8 : snes.hv_h & 0xFF; snes.hv_hi_h ^= 1; return v; }
-    case 0x3D: { uint8_t v = snes.hv_hi_v ? snes.hv_v >> 8 : snes.hv_v & 0xFF; snes.hv_hi_v ^= 1; return v; }
-    case 0x3E: return 0x01;
-    case 0x3F: { uint8_t v = (snes.frame & 1) << 7 | snes.hv_latched << 6 | 0x03;       /* bit 4 clear: NTSC */
-                 snes.hv_latched = snes.hv_hi_h = snes.hv_hi_v = 0; return v; }
-    case 0x3B: { uint8_t v = snes.cgram[snes.cg_addr]; snes.cg_addr = (snes.cg_addr + 1) & 0x1FF; return v; }
+                 snes.oam_addr = (snes.oam_addr + 1) & 0x3FF; return snes.ppu1_bus = v; }
+    case 0x34: case 0x35: case 0x36: return snes.ppu1_bus = ((int32_t)snes.m7[0] * (int8_t)(snes.m7[1] >> 8)) >> (8 * (reg - 0x34)) & 0xFF;
+    case 0x37:                                          /* latch the beam position; the value is whatever the bus holds */
+        { uint64_t h = mclk - snes.line_start; snes.hv_h = (uint16_t)((h <= 1292 ? h : h <= 1310 ? h - 2 : h - 4) >> 2); }      /* dots 323 and 327 are 6 clocks long, not 4 (Mesen2) */
+        snes.hv_v = (uint16_t)snes.line; snes.hv_latched = 1;
+        break;
+    case 0x39: { uint8_t v = snes.vram_latch & 0xFF; if (!(snes.vmain & 0x80)) { vram_prefetch(); vram_step(); } return snes.ppu1_bus = v; }
+    case 0x3A: { uint8_t v = snes.vram_latch >> 8; if (snes.vmain & 0x80) { vram_prefetch(); vram_step(); } return snes.ppu1_bus = v; }
+    case 0x3C: { uint8_t v = snes.hv_hi_h ? (snes.hv_h >> 8 & 1) | (snes.ppu2_bus & 0xFE) : snes.hv_h & 0xFF; snes.hv_hi_h ^= 1; return snes.ppu2_bus = v; }
+    case 0x3D: { uint8_t v = snes.hv_hi_v ? (snes.hv_v >> 8 & 1) | (snes.ppu2_bus & 0xFE) : snes.hv_v & 0xFF; snes.hv_hi_v ^= 1; return snes.ppu2_bus = v; }
+    case 0x3E: return snes.ppu1_bus = 0x01 | (snes.ppu1_bus & 0x10);
+    case 0x3F: { uint8_t v = (snes.frame & 1) << 7 | snes.hv_latched << 6 | (snes.ppu2_bus & 0x20) | 0x03;       /* bit 4 clear: NTSC */
+                 snes.hv_latched = snes.hv_hi_h = snes.hv_hi_v = 0; return snes.ppu2_bus = v; }
+    case 0x3B: { uint8_t v = snes.cgram[snes.cg_addr]; if (snes.cg_addr & 1) v = (v & 0x7F) | (snes.ppu2_bus & 0x80);
+                 snes.cg_addr = (snes.cg_addr + 1) & 0x1FF; return snes.ppu2_bus = v; }
     case 0x80: { uint8_t v = snes.wram[snes.wram_port]; snes.wram_port = (snes.wram_port + 1) & 0x1FFFF; return v; }
     }
-    return 0;
+    return ppu_nothing(0x2100 | reg);
 }
 
 void bbus_write(uint8_t reg, uint8_t v)
 {
     if (reg >= 0x40 && reg < 0x80 && (bus_watch & 4)) return;      /* a rehearsal (native.c): the sound CPU must not hear it; here for DMA, which invented values can send anywhere */
     if (reg < 0x40) { ppu_write(reg, v); return; }
-    if (reg < 0x80) { apu_port_write(reg & 3, v); return; }
+    if (reg < 0x80) { if (!early_running) apu_port_write(reg & 3, v); return; }
     switch (reg) {
     case 0x80: snes.wram[snes.wram_port] = v; snes.wram_port = (snes.wram_port + 1) & 0x1FFFF; break;
     case 0x81: snes.wram_port = (snes.wram_port & 0x1FF00) | v; break;
@@ -198,15 +218,34 @@ uint16_t dead_top; int dead_read;
 void dma_source(uint32_t ea)
 {
     uint16_t lo = ea; uint8_t bank = ea >> 16;
-    /* and a DMA that copies the latch or the beam's place out of the registers: that depends on time, and the C takes none */
-    if (stack_watch && !(bank & 0x40) && (lo == 0x2137 || lo == 0x213C || lo == 0x213D) && !stack_dead_read) { stack_dead_read = lo; stack_dead_pc = (uint32_t)cpu.k << 16 | g_pc; }
     if (dead_top && (bank == 0x7E || !(bank & 0x40)) && lo < 0x2000 && lo <= dead_top && lo + 0x100 > dead_top) dead_read = 1;
 }
+/* DMA and HDMA drive both buses themselves (from ../dkc3): over the A bus they reach neither the B bus's registers ($21xx) nor $420B, $420C and their own $43xx. Reading
+ * there, or where nothing answers, gives the byte that was on the bus last; writing does nothing. Every byte a transfer reads or writes is on the bus afterwards (Mesen2:
+ * ReadDma, WriteDma). When a transfer begins, the bus holds the opcode behind the instruction that wrote $420B: in parity mode by itself (the transfer begins a cycle after
+ * that fetch, timing.c), otherwise from snes.next_op (run_dma). */
+static int dma_own(uint32_t ea)
+{
+    uint16_t lo = ea & 0xFFFF;
+    if (ea >> 16 & 0x40) return 0;                     /* $40-$7F, $C0-$FF: memory only */
+    return (lo >= 0x2100 && lo < 0x2200) || lo == 0x420B || lo == 0x420C || (lo >= 0x4300 && lo < 0x4380);
+}
+uint8_t dma_bus_read(uint32_t ea) { if (dma_own(ea)) return nothing(); return snes.open_bus = bus_read(ea); }
+void dma_bus_write(uint32_t ea, uint8_t v) { if (!dma_own(ea)) bus_write(ea, v); snes.open_bus = v; }
+int dma_wram_port(uint32_t ea, uint8_t reg)        /* as Mesen2 (CopyDmaByte) */
+{
+    uint8_t bank = ea >> 16;
+    return reg == 0x80 && (bank == 0x7E || bank == 0x7F || (!(bank & 0x40) && (ea & 0xFFFF) < 0x2000));
+}
+uint8_t dma_bbus_read(uint8_t reg) { return snes.open_bus = bbus_read(reg); }
+void dma_bbus_write(uint8_t reg, uint8_t v) { bbus_write(reg, v); snes.open_bus = v; }
+
 static void run_dma(uint8_t channels)                  /* enhanced: at once */
 {
     uint64_t c = 24;
     if (sw[SW_CYCLE_TIMING]) { timing_dma_start(channels); return; }
     if (!channels) return;                             /* writing 0 starts nothing */
+    snes.open_bus = snes.next_op;
     static const uint8_t pattern[8][4] = {{0,0,0,0},{0,1,0,1},{0,0,0,0},{0,0,1,1},{0,1,2,3},{0,1,0,1},{0,0,0,0},{0,0,1,1}};
     for (int ch = 0; ch < 8; ch++) {
         if (!(channels & (1 << ch))) continue;
@@ -220,8 +259,8 @@ static void run_dma(uint8_t channels)                  /* enhanced: at once */
         for (uint32_t k = 0; k < n; k++) {
             uint8_t b = bbad + pattern[dmap & 7][k & 3];
             uint32_t ea = (uint32_t)bank << 16 | a;
-            if (dmap & 0x80) bus_write(ea, bbus_read(b));
-            else { if (dead_top || stack_watch) dma_source(ea); bbus_write(b, bus_read(ea)); }
+            if (dmap & 0x80) dma_bus_write(ea, dma_wram_port(ea, b) ? 0xFF : dma_bbus_read(b));
+            else if (!dma_wram_port(ea, b)) { if (dead_top || stack_watch) dma_source(ea); dma_bbus_write(b, dma_bus_read(ea)); }
             if (!(dmap & 0x08)) a += (dmap & 0x10) ? -1 : 1;
         }
         r[2] = a & 0xFF; r[3] = a >> 8; r[5] = r[6] = 0;
@@ -235,40 +274,54 @@ void (*joy_read_hook)(void);
 static uint8_t hvbjoy(void)
 {
     uint64_t h = mclk - snes.line_start;
-    return (snes.line >= 225) << 7 | (h > 1096 || h < 4) << 6 | (mclk >= snes.autojoy_start && mclk < snes.autojoy_end) | 0x02;
+    return (snes.line >= 225) << 7 | (h > 1096 || h < 4) << 6 | (mclk >= snes.autojoy_start && mclk < snes.autojoy_end) | (nothing() & 0x3E);
 }
 
+/* $4000-$4FFF. Bits that a register does not have, and every address without one, give the bus's byte (for an absolute operand the address's upper byte).
+ * A read here does not change that byte (Mesen2: "reading from the internal CPU bus does not update the external bus"). */
 static uint8_t cpureg_read(uint16_t a)
 {
-    if (a >= 0x4300 && a < 0x4380) return snes.dmareg[(a >> 4) & 7][a & 15];
+    uint8_t ob = nothing();
+    if (a >= 0x4300 && a < 0x4380) {                    /* $43xC-$43xE are nothing; $43xF is $43xB again */
+        int r = a & 15;
+        return r >= 12 && r < 15 ? ob : snes.dmareg[(a >> 4) & 7][r == 15 ? 11 : r];
+    }
     switch (a) {
-    /* a pad in port 1, none in port 2, after the automatic read has taken the 16 bits: ones, and open bus ($40: the high address byte) */
-    case 0x4016: return 0x41;
-    case 0x4017: return snes_pad2 ? 0x5D : 0x5C;
-    /* 4210-4212: open bus is $42, the operand's upper byte; only the NMI handler reads $4210 with a long address, and drops the value */
-    case 0x4210: { uint8_t v = snes.nmi_flag << 7 | 0x42;                            /* CPU version 2 */
+    /* a pad in port 1, none in port 2, after the automatic read has taken the 16 bits: ones */
+    case 0x4016: return (ob & 0xFC) | 0x01;
+    case 0x4017: return (ob & 0xE0) | 0x1C | (snes_pad2 ? 1 : 0);
+    case 0x4210: { uint8_t v = snes.nmi_flag << 7 | 0x02 | (ob & 0x70);                 /* CPU version 2 */
                    if (!sw[SW_CYCLE_TIMING] || snes.line != 225 || mclk - snes.line_start >= 6) snes.nmi_flag = 0;     /* it stays for 4 clocks */
                    return v; }
-    case 0x4211: { uint8_t v = snes.irq_flag << 7 | 0x42; timing_irq_ack(); return v; }
+    case 0x4211: { uint8_t v = snes.irq_flag << 7 | (ob & 0x7F); timing_irq_ack(); return v; }
     case 0x4212: return hvbjoy();
+    case 0x4213: return snes.wrio;
     case 0x4214: return snes.rddiv & 0xFF;
     case 0x4215: return snes.rddiv >> 8;
     case 0x4216: return snes.rdmpy & 0xFF;
     case 0x4217: return snes.rdmpy >> 8;
-    case 0x4218: if (joy_read_hook && joy_read_now()) joy_read_hook(); return snes.joy[0] & 0xFF;
+    case 0x4218: if (early_running) early_pads(); else if (joy_read_hook && joy_read_now()) joy_read_hook(); return snes.joy[0] & 0xFF;
     case 0x4219: return snes.joy[0] >> 8;
     case 0x421A: return snes.joy[1] & 0xFF;
     case 0x421B: return snes.joy[1] >> 8;
+    case 0x421C: case 0x421D: case 0x421E: case 0x421F: return 0;       /* pads 3 and 4 */
     }
-    return 0;
+    return ob;                                          /* nothing answers: see bus_read() */
 }
 
 static void cpureg_write(uint16_t a, uint8_t v)
 {
-    if (a >= 0x4300 && a < 0x4380) { snes.dmareg[(a >> 4) & 7][a & 15] = v; return; }
+    if (a >= 0x4300 && a < 0x4380) {
+        int r = a & 15;
+        if (r < 12 || r == 15) snes.dmareg[(a >> 4) & 7][r == 15 ? 11 : r] = v;
+        return;
+    }
     switch (a) {
+    case 0x4201: snes.wrio = v; break;
     case 0x4200:
-        if (snes.nmi_flag && (v & 0x80) && !(snes.nmitimen & 0x80)) nmi_count = 2;     /* switched on inside vblank: at once */
+        /* switched on inside vblank: at once. Without console timing the flag stays set until the next picture, so there the time since the blank began decides
+         * (37 lines); found in ../dkc2 with a replay of its credits */
+        if (snes.nmi_flag && (sw[SW_CYCLE_TIMING] || mclk - snes.line_start < 37 * 1364) && (v & 0x80) && !(snes.nmitimen & 0x80)) nmi_count = 2;
         snes.nmitimen = v;
         if (!(v & 0x30)) timing_irq_ack();
         break;
@@ -310,6 +363,11 @@ static inline unsigned mem_speed(uint32_t addr)
     return 8;
 }
 
+/* The CPU's own registers, $4000-$4FFF of banks $00-$3F and $80-$BF: what is read there does not get onto the bus outside of the CPU (Mesen2). */
+static inline int cpu_own(uint32_t addr) { return (addr & 0x40F000) == 0x004000; }
+unsigned code_speed_at(uint32_t pc) { return mem_speed(pc); }
+uint8_t fetch_at(uint32_t a) { uint8_t v = bus_read(a); if (!cpu_own(a)) snes.open_bus = v; return v; }
+
 /* as Mesen2: a read samples the bus 4 master clocks before the end of the access, a write at its end */
 uint8_t rd8(uint32_t addr)
 {
@@ -318,6 +376,7 @@ uint8_t rd8(uint32_t addr)
     tick_s(sp - 4, sp);
     timing_in_read = 0;
     uint8_t v = bus_read(addr);
+    if (!cpu_own(addr)) snes.open_bus = v;
     mclk += 4;                                         /* the rest of the same cycle */
     if (mclk >= next_event) timing_mid();
     return v;
@@ -341,8 +400,11 @@ uint8_t bus_read(uint32_t addr)
     if (lo >= 0x8000) return *rom_at(bank, lo);
     if (lo >= 0x6000 && (bank & 0x20)) return snes.sram[lo & 0x7FF];
     if (lo >= 0x2100 && lo < 0x2200) return bbus_read(lo & 0xFF);
-    if (lo >= 0x4000 && lo < 0x4400) return cpureg_read(lo);
-    return 0;
+    if (lo >= 0x2000 && lo < 0x3000) return ppu_nothing(lo);
+    if (lo >= 0x4000 && lo < 0x5000) return cpureg_read(lo);
+    /* Nothing answers: the last byte on the bus is read (snes.h, open_bus). For an absolute operand that is the address's upper byte: the game does it in one place, `lda $7FFC` at
+     * $80DAB6 (the title over water; $7F7F, not $8000, the same way as with 0). For a pointer it is the pointer's last byte, or what a DMA, an HDMA or the next fetch put there since. */
+    return nothing();
 }
 
 void bus_write(uint32_t addr, uint8_t v)
@@ -365,7 +427,8 @@ void bus_write(uint32_t addr, uint8_t v)
 /* ---- interrupts -------------------------------------------------------------------------------------- */
 void snes_interrupt(uint32_t pc, uint16_t vector)
 {
-    tick(code_speed()); tick(6);   /* as Mesen2: a wasted opcode read and an internal cycle */
+    uint32_t at = (uint32_t)cpu.k << 16 | (pc & 0xFFFF);            /* the live bank: the translated code names bank $80 also while it runs in $00 */
+    tick(code_speed_at(at)); fetch_at(at); tick(6);   /* as Mesen2: a wasted opcode read and an internal cycle */
     push8(pc >> 16);
     push16(pc & 0xFFFF);
     push8(get_p());

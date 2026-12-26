@@ -211,3 +211,5 @@ B8BD6F TakeUpperBananas
 B8BD94 TakeBanana
 B8BDC0 SendBananaToCounter
 B8C20D BananaLists                 ; words: offset of the list from here; the word before: the pictures
+81D981 CastCommandWait             ; c/ground_cast.c: command $83 of the parade's scripts
+81D992 CastCommandVoice4           ; c/ground_cast.c: command $84; no script has it

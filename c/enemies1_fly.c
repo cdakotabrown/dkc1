@@ -334,6 +334,19 @@ static void sink(u16 o)
     if (below(x, 0xA9B0) || (!below(x, 0xAD80) && below(x, 0xC400)) || (!below(x, 0xC520) && below(x, 0xC5C0))) LevelEnd = 2;
 }
 
+/* $B6AD9D: no fuel: it shakes, OBJ_LAST_X = how far to both sides, 1/256 pixel, growing. Without a price for the way (OBJ_OWN6 = 0) it sinks at once */
+static void shake(u16 o)
+{
+    if (OBJ_OWN6(o) == 0) { sink(o); return; }
+    if (!may_go_on()) return;
+    go_on(o);
+    u16 far = OBJ_LAST_X(o) >> 8;
+    OBJ_X(o) += FrameCount & 2 ? -far : far;
+    u16 next = OBJ_LAST_X(o) + 0x10;
+    if (!below(next, 0x0480)) { OBJ_STATE(o)++; return; }
+    OBJ_LAST_X(o) = next;
+    if (burn_fuel(o)) OBJ_STATE(o)--;                   /* fuel again */
+}
 /* $B6AC21 */
 static void type_58(void)
 {
@@ -358,23 +371,14 @@ static void type_58(void)
         if (burn_fuel(o) == 0 && !cpu.c) { OBJ_LAST_X(o) = 0x0100; OBJ_STATE(o)++; return; }
         go_on(o);
         return;
-    case SHAKES: {                                      /* no fuel: OBJ_LAST_X = how far to both sides, 1/256 pixel, growing */
-        if (OBJ_OWN6(o) == 0) break;
-        if (!may_go_on()) return;
-        go_on(o);
-        u16 far = OBJ_LAST_X(o) >> 8;
-        OBJ_X(o) += FrameCount & 2 ? -far : far;
-        u16 next = OBJ_LAST_X(o) + 0x10;
-        if (!below(next, 0x0480)) { OBJ_STATE(o)++; return; }
-        OBJ_LAST_X(o) = next;
-        if (burn_fuel(o)) OBJ_STATE(o)--;               /* fuel again */
-        return;
+    case SHAKES: shake(o); return;
+    case SINKS: sink(o); return;
     }
-    case SINKS: break;
-    }
-    sink(o);
 }
 NATIVE(0xB6AC21, type_58, RTL, 0) { type_58(); }
+/* $B6AD9D, $B6ADFD: the last two entries of the table $B6AC2B, also compared by themselves, entered as the table does it */
+NATIVE(0xB6AD9D, platform_shakes, RTL, 0) { u16 o = CurObject; ASSUME(IS_OBJECT(o) && o != 0); shake(o); }
+NATIVE(0xB6ADFD, platform_sinks, RTL, 0) { u16 o = CurObject; ASSUME(IS_OBJECT(o) && o != 0); sink(o); }
 
 /* $B6B06E: type $5C, fuel: OBJ_OWN1 = how much */
 static void type_5c(void)

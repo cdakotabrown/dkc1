@@ -30,7 +30,7 @@ Donkey Kong Country is a trademark of Nintendo.
 The program, from a fresh clone and your ROM, in one command:
 ```
 packaging/build.sh <your ROM>      # checks the ROM, translates its code to C, compiles: build/pc/dkc1
-build/pc/dkc1 baserom/game.sfc     # the ROM once; the program keeps a copy in your folder
+build/pc/dkc1 baserom/game.sfc     # the ROM once: the program takes the game's data into a folder assets beside it
 ```
 | system | needs | state |
 |---|---|---|
@@ -48,9 +48,9 @@ make pc window         # the PC program: build/pc/dkc1 (window), build/pc/dkc1_h
 ```
 
 ## Packages
-There are none: a built program contains the game's code, translated from your ROM, so it is
-yours to play and not ours to pass on. What is passed on is this source; the program is made on your computer by the command above.
-What a built program holds, what must never be in an archive, and how each system was tested: [docs/packages.md](docs/packages.md).
+`packaging/make_packages.py` makes `dkc1-linux.tar.gz` and `dkc1-windows.zip`: the program, a README for players, the licences. The game's pictures, sound, levels and texts
+are not in them; the program takes them out of the player's own ROM at the first start and needs no ROM after that. The program does hold the game's code, translated for the PC.
+What is checked before a package is made, and what the checks cannot see: [docs/packages.md](docs/packages.md).
 
 ## Tests
 ```

@@ -532,6 +532,42 @@ static void cart_breaks(u16 o)
     SECOND(o) = 0;
 }
 
+/* $B69D7E: a cart with somebody else in it comes along: its first frame. Without a slot for the stranger it tries again in the next frame */
+static void stranger_runs_begins(u16 o)
+{
+    begin_cart(STRANGER_RUNS);
+    effect_voice_4(0x23);
+    effect_voice_5(0x23);
+    StrangerComes = 0xFF;
+    fall_and_walk();
+    look_right();
+    put_back_if_long_out();
+    if (!make_stranger()) { OBJ_STATE(o)--; return; }
+    OBJ_CONTACT(RIDER(o)) = 0;
+    OBJ_OWN5(o) = OBJ_OWN6(o) = 8;
+}
+/* $B69D08, $B69ECD: in the air with the Kong: it has jumped, or he has fallen into it once more after a crash */
+static void in_the_air(u16 o, bool caught_again)
+{
+    second_gets_in();
+    cart_moves();
+    if (!caught_again) rolling_sound();
+    look_right();
+    show_riders();
+    place_riders();
+    put_back_if_long_out();
+    if (negative(OBJ_SPEED_Y(o)) && lands(0xFFFF)) {
+        if (caught_again) OBJ_CONTACT(o) = TOUCHED_BY_CARTS;
+        OBJ_STATE(o) = RIDDEN;
+    }
+}
+/* $B69E73: the end of the level: it rolls on while the picture gets dark, then on to the map */
+static void level_gets_dark(void)
+{
+    rolls_away();
+    if ((Brightness & 0x0F) == 0) original(0xB884B6, RTL);      /* ground: on to the map; does not come back */
+}
+
 static void type_51(void)
 {
     u16 o = CurObject;
@@ -571,20 +607,8 @@ static void type_51(void)
         if (OBJ_STATE(kong_now()) == ST_IN_CART) { remove_object(); return; }
         free_cart(o, 1);
         return;
-    case JUMPS:
-    case CAUGHT_AGAIN:
-        second_gets_in();
-        cart_moves();
-        if (OBJ_STATE(o) == JUMPS) rolling_sound();
-        look_right();
-        show_riders();
-        place_riders();
-        put_back_if_long_out();
-        if (negative(OBJ_SPEED_Y(o)) && lands(0xFFFF)) {
-            if (OBJ_STATE(o) == CAUGHT_AGAIN) OBJ_CONTACT(o) = TOUCHED_BY_CARTS;
-            OBJ_STATE(o) = RIDDEN;
-        }
-        return;
+    case JUMPS: in_the_air(o, false); return;
+    case CAUGHT_AGAIN: in_the_air(o, true); return;
     case STRANGER_BEGINS:
         begin_cart(STRANGER_STANDS);
         fall_and_walk();
@@ -608,18 +632,7 @@ static void type_51(void)
         breaks_cart();
         put_back_if_long_out();
         return;
-    case STRANGER_RUNS_BEGINS:
-        begin_cart(STRANGER_RUNS);
-        effect_voice_4(0x23);
-        effect_voice_5(0x23);
-        StrangerComes = 0xFF;
-        fall_and_walk();
-        look_right();
-        put_back_if_long_out();
-        if (!make_stranger()) { OBJ_STATE(o)--; return; }
-        OBJ_CONTACT(RIDER(o)) = 0;
-        OBJ_OWN5(o) = OBJ_OWN6(o) = 8;
-        return;
+    case STRANGER_RUNS_BEGINS: stranger_runs_begins(o); return;
     case STRANGER_RUNS:
         cart_moves();
         look_right();
@@ -645,10 +658,7 @@ static void type_51(void)
         W16(0x051A) = 0x820F;                           /* Brightness and FadeStep: darker every second frame */
         OBJ_STATE(o) = LEVEL_GETS_DARK;
         return;
-    case LEVEL_GETS_DARK:
-        rolls_away();
-        if ((Brightness & 0x0F) == 0) original(0xB884B6, RTL);  /* ground: on to the map */
-        return;
+    case LEVEL_GETS_DARK: level_gets_dark(); return;
     case HAS_CRASHED:                                   /* he may fall in again */
         if (!may_get_in()) { OBJ_STATE(o) = RUNS_ON; return; }
         if (!kong_falls_in()) return;
@@ -667,3 +677,8 @@ static void type_51(void)
     }
 }
 NATIVE(0xB69C0E, type_51, RTL, 0) { assume_level_map(); type_51(); }       /* the ground is looked at through $D3: the map is one of the table $818B94 (c/ground.c) */
+/* $B69D7E, $B69E73, $B69ECD: three entries of the table $B69C24 (states $A, $E, $10), also compared by themselves, entered as the table does it */
+static u16 cart_here(void) { u16 o = CurObject; ASSUME(IS_OBJECT(o) && o != 0); assume_level_map(); return o; }
+NATIVE(0xB69D7E, cart_stranger_runs_begins, RTL, 0) { stranger_runs_begins(cart_here()); }
+NATIVE(0xB69E73, cart_level_gets_dark, RTL, 0) { cart_here(); level_gets_dark(); }
+NATIVE(0xB69ECD, cart_caught_again, RTL, 0) { in_the_air(cart_here(), true); }

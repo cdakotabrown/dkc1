@@ -126,3 +126,10 @@ B6BFB6 LampFlicker                   ; c/enemies1_thing.c
 B6BFF2 RunLampSwitch                 ; c/enemies1_thing.c
 B6C06F LampPicture                   ; c/enemies1_thing.c
 B6C128 PutOnPicture                  ; c/enemies1_shown.c
+B69D7E CartStrangerRunsBegins         ; c/enemies1_cart.c
+B69E73 CartLevelGetsDark              ; c/enemies1_cart.c
+B69ECD CartCaughtAgain                ; c/enemies1_cart.c
+B6A80B BalloonOfThree                 ; c/enemies1_shown.c
+B6AD9D PlatformShakes                 ; c/enemies1_fly.c
+B6ADFD PlatformSinks                  ; c/enemies1_fly.c
+B6BE29 ShooterCommand5                ; c/enemies1_thing.c

@@ -121,3 +121,11 @@ B6FCE4 InRange                      ; c/enemies2_help.c
 B6FCFA PutBarrelAhead               ; c/enemies2_help.c
 B6FD5B InsideGround                 ; c/enemies2_help.c
 B6FD8A ShortenWay                   ; c/enemies2_help.c
+B6C5B8 UnusedSetWayBack               ; c/enemies2_ways.c
+B6C5C1 UnusedNoteWayBack              ; c/enemies2_ways.c
+B6CE43 RowGivesPrize                  ; c/enemies2_bonus.c
+B6CFF1 NextMasterComes                ; c/enemies2_bonus.c
+B6DA07 UnusedFallOut                  ; c/enemies2_boss.c
+B6DEA8 BeeBeginsRound                 ; c/enemies2_fly.c
+B6E08C BeeHunts                       ; c/enemies2_fly.c
+B6E711 NutFlies                       ; c/enemies2_fly.c

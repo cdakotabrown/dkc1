@@ -39,7 +39,6 @@ static void begin_record(u16 object, u16 place)
 /* $BCEFCA: one frame */
 void run_animation(u16 object)
 {
-    u8 bank = cpu.db;
     check_object(object);
     cpu.db = 0xBC;                              /* the routines of the scripts run with it */
     for (;;) {                                  /* once more after each GO_TO */
@@ -82,7 +81,7 @@ void run_animation(u16 object)
         OBJ_ANIMATION(object) = script_word(place, 3);
     }
     cpu.x = object;
-    cpu.db = bank;
+    cpu.db = 0x80;                              /* not the caller's: the original pushes $80 for its last `plb` (all callers come with $80) */
 }
 NATIVE(0xBCEFCA, run_animation, RTL, X) { run_animation(cpu.x); }
 

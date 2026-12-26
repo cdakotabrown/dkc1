@@ -53,7 +53,7 @@ void apu_reset(Apu* apu) {
   }
 }
 
-void apu_handleState(Apu* apu, StateHandler* sh) {
+static void apu_handleStateAs(Apu* apu, StateHandler* sh, bool oldDsp) {
   sh_handleBools(sh, &apu->romReadable, NULL);
   sh_handleBytes(sh,
     &apu->dspAdr, &apu->inPorts[0], &apu->inPorts[1], &apu->inPorts[2], &apu->inPorts[3], &apu->inPorts[4],
@@ -67,7 +67,16 @@ void apu_handleState(Apu* apu, StateHandler* sh) {
   sh_handleByteArray(sh, apu->ram, 0x10000);
   // components
   spc_handleState(apu->spc, sh);
-  dsp_handleState(apu->dsp, sh);
+  if(oldDsp) dsp_loadOldState(apu->dsp, sh); else dsp_handleState(apu->dsp, sh);
+}
+
+void apu_handleState(Apu* apu, StateHandler* sh) {
+  apu_handleStateAs(apu, sh, false);
+}
+
+// libble: loads a state whose DSP part has LakeSnes's layout (dsp_loadOldState); everything else is the same
+void apu_loadOldState(Apu* apu, StateHandler* sh) {
+  apu_handleStateAs(apu, sh, true);
 }
 
 int apu_runCycles(Apu* apu, int wantedCycles) {
@@ -85,7 +94,7 @@ void (*apu_cycle_hook)(Apu* apu);  // libble: called before every SPC cycle (pc/
 
 static void apu_cycle(Apu* apu) {
   if(apu_cycle_hook) apu_cycle_hook(apu);
-  dsp_cycle(apu->dsp);   // libble: one of the chip's 32 steps a sample in every cycle (dsp.c)
+  dsp_cycle(apu->dsp);   // libble: the DSP does one of its 32 steps per SPC cycle
 
   // handle timers
   for(int i = 0; i < 3; i++) {

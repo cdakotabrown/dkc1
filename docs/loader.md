@@ -1,5 +1,5 @@
 # Loader: banks $B9, $BB, $BC
-C: c/loader.c (copies, unpacking, sets, music), loader_level.c (what depends on the level), loader_sprite.c, loader_box.c, loader_map.c, loader_show.c. Names: cfg/labels.d/loader.txt, cfg/ram.d/loader.txt.
+C: c/loader.c (copies, unpacking, sets, music), loader_level.c (what depends on the level), loader_sprite.c, loader_box.c, loader_map.c, loader_show.c, loader_makers.c (what the makers left). Names: cfg/labels.d/loader.txt, cfg/ram.d/loader.txt.
 Sound: docs/sound.md. "Seen" = watched in the program or in Mesen2, "read" = from the code only. Numbers with $ are hexadecimal, others decimal.
 
 ## Loading a level
@@ -192,15 +192,72 @@ frames, picture. Frames $FFFE: from the beginning; $FFFF: go on with the animati
   at once; whether any object has that nobody looked at.
 - $BCB922 turns a bit into its place with `rol` without clearing the carry: with a carry the bit below is set, too. The caller $B88657 comes with the carry that $BCB9A9 leaves, 0 in all known cases.
 - $B98D9A writes a word to $4334 and so clears the byte behind.
+- $BCEFCA leaves the data bank at $80 whatever its caller had (`pea $80BC; plb ... plb`). All callers come with $80. (The C gave back the caller's bank until 2026-12-25; found by an invented call.)
+- $8AB44F takes the place of a sample's entry as $89FF00 + 3 * number with 16 bits: from number 86 on that is behind the end of bank $89, in the low half of bank $8A, which is memory and registers. The table has 70 entries and the lists name 0-69.
 
-## Dead code
-$BCACA2-$BCB790 (camera, object and box by pad, numbers on the picture), $B9916D-$B991BB (songs and effects by pad), $B9930A (as $B992B2 for another map), $B9870A (song 4), $BBA623, $BBA6EF-$BBA771. Nothing calls them (docs/dispatch.md
-came to the same). $BCACA2-$BCB04F is still data in src/: nothing reaches it, so it has no line in cfg/entries.d.
+## The makers' leftovers
+Code for the people who made the game. **Nothing reaches any of it**: no `jsr`, `jsl`, `jmp` or `jml` of the listing names one of these addresses from outside, no table of
+cfg/jump_tables.txt and no list of steps holds one, and no play, recording or run of the emulator has run an instruction of them (`?` in src/). docs/dispatch.md came to the same.
+They are in C all the same, each with a NATIVE line, and were compared with the original's code in invented calls (below, "Read, not run").
+
+| routine | C | does |
+|---|---|---|
+| $B9870A | unused_song_4 | an entry for the table of songs by level, song 4; the table does not name it |
+| $B986FC | song_of_level_0 | the table's entry for song $11. Only level 0 has it, and $8082B3 turns level 0 into 22 before anything is loaded |
+| $B9916D, $B991A2 | unused_sound_player, unused_play_chosen_song | a player of songs by the first pad: L and R choose one of 27 (`$1E3D`, round), B plays it. Song 10 is refused |
+| $B9930A | unused_draw_far_layer | as $B992B2 (look 9), for a map that is not wide, and to VRAM $5800 |
+| $BBA623 | touches_played_kong_boxes | as $BBA64A with two boxes, one for each Kong |
+| $BBA6EF-$BBA771 | box_address, pictures_with_same_box, tiles_of_picture, box_to_scratch | only the displays below use them |
+| $BCB14A | unused_show_object | numbers about the first Kong as sprites: its picture; four words of the sound's memory ($16, $04, $18, $06: directory and samples, kept and now); the direction from the first Kong to the second; camera x, y and level; the box of the picture as a blinking frame of four corners and as four numbers; the tiles the picture loads; the name of the box and a number of two digits |
+| $BCB27C | unused_show_zones | the zones of the level's camera as two marks each (lowest and highest y at the zone's left edge), the current one blinking; camera, level, the distance from the level's upper edge, and x, lowest and highest y of the current zone as numbers. The rest of the buffer of sprites is put below the picture |
+| $BCB4B6 | unused_edit_boxes | probably a step of a level: the directions move the first Kong (8 pixels with Y); with B or X held they change the box of its picture (corner, with B the size); L and R go through the pictures (Y: in every frame, A: four at a time), Select turns the Kong round. Start loads the level whose number Up and Down have counted ($BFBF77), or without a change goes on to the next step |
+| $BCB050, $BCB112, $BCB268, $BCB30C, $BCB331, $BCB5B3-$BCB790 | unused_nothing ... unused_draw_corner (c/loader_makers.c) | their parts: an empty routine for Start held, the start of a display (the 32 bytes of high bits cleared, first sprite), a letter's tile (font from tile $18F + the letter, small letters as capitals), camera and level, a zone's marks, the moves, the changes of a box, the frame and its corners |
+
+What they show about the makers' data:
+- **The boxes had names.** A box's eight bytes were followed by a name (letters, the last one with bit 7 set) and a byte with a number. In the cartridge only the first box, $BB9800, still has
+  them: `blank` and 0, six bytes; all others follow each other at 8 bytes, so unused_show_object would show the next box's bytes as letters. $BCB3EE-$BCB4B5 (200 bytes) is the table of
+  the numbers 0-99 as one or two letters for the same display (the last letter with bit 7; a single digit is followed by 0).
+- **The boxes were changed in place.** $BCB5C8-$BCB643 add or take 1 from a word of the box in bank $BB. On the cartridge that is ROM and the store does nothing; the makers' machine
+  probably had memory there. The C makes the same store; the check does not see such stores (below).
+- Slips in them, kept: unused_show_zones loads the number of the current zone and never shows it ($BCB2D3-$BCB2D9: X and A are loaded again at once); unused_show_camera loads the
+  place $0C04 and forgets it ($BCB318); a zone's mark whose x is in the picture and whose y is not leaves its x in the next free sprite; the corners' places are stored as words one
+  byte apart, so one byte more than the eight is written ($5C).
+- unused_show_zones would not end if the display used more than the 128 sprites: it fills from the next free sprite to $0400 in steps of 4 and passes all of the memory otherwise.
+
+**$BCACA2-$BCB04F** (942 bytes, 411 instructions with the two routines of bank $BD that they call) is code of the same kind. Until 2026-12-25 it was data in src/ (nothing reaches it, so no table and
+no play gave an entry); cfg/entries.d/loader.txt has five entries for it now, which take effect with the next `make disasm`. In C since then (c/loader_makers.c, 29 routines):
+
+| routine | C | does |
+|---|---|---|
+| $BCACA2 | unused_place_things | the **second** pad moves a thing of type 3 by a pixel a frame and has its place written into the level's list of objects ($BDF69F x, $BDF6AA y: stores into bank $BD, the ROM); L and R choose the slot before or behind that has the type (`$1E4B`, slots 0-$32, round). Type 3 is the makers' test object (c/things_effect.c): the chosen one blinks, and $80A1CE draws four corners round it |
+| $BCACE9 | unused_sound_tester | the second pad: A held plays song `$1B3F` (0-$1A; not song 10; after it, how far the samples reach is noted in a table by song at $0110, the lower end of the stack's page, and NMI and pads are switched on), B plays effect `$1B3D` (0-$76) twice on voice 5; L and R change the effect, Up and Down the song |
+| $BCAD3D, $BCAD4F | unused_clear_times, unused_note_time | a list of times at $7E7A00 (in the buffer of unpacked tiles): emptied; the frames since the last entry added and FrameCount set to 0. Not even the tester calls them: it calls the two empty routines in front of them ($BCAD3C, $BCAD4E), so they were probably taken out |
+| $BCAE72 | unused_edit_zones | probably a step of a level, as unused_edit_boxes: the first pad moves the camera (8 pixels with Y); with A held, Left and Right change the current zone's x by 2; with B, Up and Down its third word, with X its second word, by 1 (stores into the table in bank $BC: the ROM); L and R go to the zone before and the next. Start loads the level again (list of steps $81E3, or $81E7 when Up or Down changed the level's number) |
+| $BCADCF-$BCAE71, $BCAF49-$BCB04F | unused_choose_before ... unused_zone_next | their parts |
+
+Slips in them, kept: the tester's choice is made the wrong way round and comes out right (in every frame the number goes one up unless L was pressed and one down unless R was, so both cancel
+while nothing is pressed); the camera stops at the upper and the left edge without noting a direction, at the others it does not stop.
+
+**How they were checked.** tools/ccheck.py refuses invented calls that leave the listing's instructions, so for these routines a wrapper (build/scratch/fin_loader/cc2.py) adds the 411 to the
+listing's; after the lead's `make disasm` plain `tools/ccheck.py loader_makers` does the same. Level 104, seed 2, forced calls: 0 FAIL, 951 of 976 instructions of the file run in compared calls.
+**Stores into the ROM are not seen by the check** (the bus drops them on both sides). So the routines whose only effect is such a store (the zones' three, the boxes' four, the movers' note in
+the list) were also run in a copy of the program in which a store into the ROM leaves a trace in memory: 14 routines, 0 FAIL, 361 of 361 instructions; faults planted in that copy (a zone's
+word, a box's step, the check for 0) all gave FAIL.
+
+## Read, not run (2026-12-25)
+Instructions inside NATIVE routines that no compared call has run, after all runs (15 + 16):
+- $B986FC-$B986FF (2), $B9870A-$B9870D (2), $B99175 (1), $B991AA-$B991B7 (5), $BCACFC (1), $BCAD63-$BCAD85 (15): they start a song. No real call exists (nothing reaches them), and an invented
+  call ends in the talk with the sound CPU, which the check holds back ("no return" at $8AB52A, $8AB209). Read against the listing; play_song itself is compared in real calls.
+- $BCF09D-$BCF0A3 (5): a picture list's entry with "when" 2. No place 0-$1FF of the two lists that scripts $3E and $40 use has it (computed over the ROM), so no state reaches it.
+Planted faults: 55 in copies (build/scratch/fin_loader/plant.txt), 46 found by the short check of the routine. Of the other 9, five were found with more: two in the display's clearing of
+the 32 high bytes (they are 0 in every state) once a hook filled them, the slot chooser's wrap once a hook put the only thing of type 3 into the last slot, two in the zones' stores with the
+trace. **Never found: 4**: three in the song starters above (never compared), and the old line of upload_samples (an invented list with sample 90 is refused by send_block's ASSUME with the old
+line, and compared and equal with the new one: the fix is shown right, the old line not shown wrong; the faults' hunt of the lead saw it FAIL with its own state).
+Until the listing has the new code, `tools/test.py --only c-loader` gives NODATA for the 29 routines of $BCACA2-$BCB04F (45 NODATA of 173; 0 FAIL).
 
 ## Not in C
-- The makers' leftovers above, except $BBA623 and $BBA6EF-$BBA771: never called, nobody could see a difference, and they work on objects that a person moves by pad.
 - Inside of a larger C function, without a line of their own, compared as part of it: the 73 routines that the three level tables name and what they share ($B9859E ... $B993BA), $BBA845, $BBA918 and the
-  six drawing routines $BBAAC4-$BBAFAD (on a full table these throw away the return address of their caller, so they cannot be entered alone), $BCB9F4-$BCBA24, $BCBC73, $BCBC87, $BCBCCF, $BCF0D9, $BCF236.
+  six drawing routines $BBAAC4-$BBAFAD (on a full table these throw away the return address of their caller, so they cannot be entered alone), $BCB9F4-$BCBA24, $BCBC73, $BCBC87, $BCBCCF, $BCF0D9.
 
 ## Open
 - What the flag $0400 of `$1E15` means for sure (bonus room?), and the names of the places.

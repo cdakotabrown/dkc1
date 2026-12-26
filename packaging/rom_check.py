@@ -4,7 +4,7 @@
 Fails if 32 bytes in a row of any file inside the archives (or of the plain files) also occur in the ROM. Files are also
 looked at as if their bytes were spread out to 16 or 32 bits (a table of the ROM as C ints). Runs that are blank but for
 fewer than 8 bytes, a few repeated bytes or patterns, or count up or down in even steps (with at most two places where the
-step breaks: see BREAKS) are nobody's data and are allowed.
+step breaks: see BREAKS), or are a blank stretch followed by such a count (after_blank), are nobody's data and are allowed.
 Compressed or converted data would not be recognised by this, so docs/packages.md says what a file of this
 project may hold at all.
 
@@ -25,6 +25,8 @@ BREAKS = 2           # a ramp may break its step this often: 0 2 4 ... 252 255, 
                      # SDL2's lookup_7 (0, 2 ... 252, 255; the ROM has the same table at offset $E1F4), the exe's relocation table (AD60 AD70 ...
                      # AED0: the ROM has pointers in such steps at $3AAD30), gcc's constant 1, 2 ... 31, 0 for a loop in video_beam.c
 PIECE = 4 << 20
+SIEVE = 26           # bits
+MOST = 20            # findings named in one look at a file
 
 
 @functools.lru_cache(maxsize=1 << 18)                 # programs are full of the same few runs: zeros, padding
@@ -39,6 +41,19 @@ def trivial(run):
             breaks += len(steps) - max(map(steps.count, set(steps)))
         if breaks <= BREAKS:
             return True
+    return after_blank(run) or after_blank(run[::-1])
+
+
+def after_blank(run):
+    """4 or more equal bytes, and all that follows counts in even steps without any break: a blank stretch that runs into a ramp, or a ramp that ends in one. Met in the
+    Linux programs (gcc and clang) and the sisters': zeros, then the numbers 0 1 2 ... of a table that the compiler or SDL2 counts with; the ROM has zeros and then the words
+    0001 0002 ... 0008 with the high byte first at $2193D2 (2026-12-25: 33 bytes in common, looked at byte by byte). From ../dkc3/tools/package_check.py (same author)"""
+    same = len(run) - len(run.lstrip(run[:1]))
+    for cut in range(4, same + 1):
+        rest = run[cut:]
+        for k in (1, 2, 4):
+            if len(rest) >= 4 * k and all(len({(b - a) & 0xFF for a, b in zip(rest[i::k], rest[i + k::k])}) == 1 for i in range(k)):
+                return True
     return False
 
 
@@ -64,6 +79,8 @@ class Rom:
             self.runs = {data[i:i + RUN] for i in range(len(data) - RUN + 1)}
         else:
             self.sums = np.unique(np.concatenate([sums(data[i:i + PIECE + RUN - 1]) for i in range(0, len(data) - RUN + 1, PIECE)]))
+            self.maybe = np.zeros(1 << SIEVE, dtype=bool)       # a sieve before the search: which beginnings of a checksum there are at all
+            self.maybe[self.sums >> np.uint64(64 - SIEVE)] = True
 
     def places(self, data):
         """where a run of data may be one of the ROM, in rising order"""
@@ -73,11 +90,22 @@ class Rom:
         def some():
             for start in range(0, len(data) - RUN + 1, PIECE):
                 h = sums(data[start:start + PIECE + RUN - 1])
+                left = np.nonzero(self.maybe[h >> np.uint64(64 - SIEVE)])[0]
+                h = h[left]
                 at = np.searchsorted(self.sums, h)
                 at[at == len(self.sums)] = 0
-                for i in np.nonzero(self.sums[at] == h)[0]:
+                for i in left[self.sums[at] == h]:
                     yield start + int(i)
         return some()
+
+    def same(self, data, a, b):
+        """how many bytes from data[a] and from the ROM's byte b on are equal: in pieces, not from the beginning again for each byte (with a whole ROM in a file that never ended)"""
+        n = 0
+        while data[a + n:a + n + 65536] == self.data[b + n:b + n + 65536] and a + n < len(data) and b + n < len(self.data):
+            n += min(65536, len(data) - a - n)
+        while a + n < len(data) and b + n < len(self.data) and data[a + n] == self.data[b + n]:
+            n += 1
+        return n
 
     def find(self, data, spread=False):
         """offsets (in data, in the ROM, length) of common runs that count"""
@@ -93,10 +121,10 @@ class Rom:
             at = self.data.find(run)
             if at < 0:                                # two runs with one checksum
                 continue
-            end = i + RUN
-            while end < len(data) and data[i:end + 1] == self.data[at:at + end + 1 - i]:
-                end += 1
+            end = i + RUN + self.same(data, i + RUN, at + RUN)
             found.append((i, at, end - i))
+            if len(found) == MOST:                    # the answer is given; a whole ROM in a file is a hit at four million places
+                break
         return found
 
 

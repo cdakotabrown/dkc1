@@ -348,3 +348,8 @@ BF808C CallRoutineOfType2             ; c/objects_run.c
 BF814D MakeRoomForTilesFar            ; c/objects_run.c
 BF8151 MakeRoomForTiles               ; c/objects_run.c
 BF815E RunSmallObjects                ; c/objects_run.c
+B581A3 UnusedCommandKongAnimation     ; c/objects_make.c: command $8D of the scripts of things; no script has it
+BDF8F4 UnusedKind0                    ; c/objects_list.c: the table's entry for kind 0, which ends the list before the table is asked
+BDF8F6 UnusedKind12                   ; c/objects_list.c: kind 12 stands in groups only
+BDFD5E UnusedEventBit0On              ; c/objects_list.c: no entry of kind 8 names it (needs cfg/entries.d/objects.txt)
+BDFDC3 UnusedEventBit2On              ; c/objects_list.c: the same

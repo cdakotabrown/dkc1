@@ -70,7 +70,7 @@ Code that runs but is not decoded, or a table the disassembler missed: cfg/entri
 | ground | ground, slopes, camera, layers ($81, probably), and what $B8 does | $81, $B8 | accepted 2026-12-24 (checks), spot-checked by the lead |
 | sound | the sound CPU's program and data: c/spc_*, tools/spc*, cfg/spc.d/ | loader $8AA342, driver $8AA372, effects $C92D95, songs, samples | accepted 2026-12-24: beside the original, not used by the program (DECISIONS) |
 | frontend (with video) | window, sound out, pads, menu, saved states, rewind; the picture | pc/src/sdl_*.c, ui_*.c, settings.*, savestate.*, rewind.*, video*.*, ppu.c | done and published 2026-12-25; a person has to try window, pad and sound (docs/frontend.md) |
-| assets | formats of all data, an account of every byte of the cartridge | tools/find_assets.py, check_assets.py, unpack.py, data_*.py, cfg/assets.txt, docs/assets.md, formats.md | done 2026-12-25: every byte is in the account, 4731 bytes of it without an explanation (docs/assets.md); open: TODO.md |
+| assets | formats of all data, an account of every byte of the cartridge | tools/find_assets.py, check_assets.py, unpack.py, data_*.py, cfg/assets.txt, docs/assets.md, formats.md | done 2026-12-25: every byte is in the account, 0 bytes without an explanation since the evening of 2026-12-25 (4731 before); before that, of it without an explanation (docs/assets.md); open: TODO.md |
 | frames | what waits, never returns or throws its return address away: set-ups and frames of all screens, start, NMI; the list of all code not in C | c/frames*, c/screens*, tools/left.py | accepted 2026-12-25 02:20; last change published 03:45 |
 
 ## Interfaces of the runtime

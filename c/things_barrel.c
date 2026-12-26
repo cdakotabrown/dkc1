@@ -287,6 +287,10 @@ static void carry_rider(void)
     OBJ_SPEED_X(kong) = OBJ_SPEED_X(o);
 }
 
+/* $BFD108: the voice of the Kong who has got onto the keg: slot 2 is the first Kong's */
+static void cheer_on_keg(u16 kong) { effect_voice_6(kong == 2 ? 0x3F : 0x3E); }
+NATIVE(0xBFD108, cheer_on_keg, RTS, 0) { cheer_on_keg(cpu.y); }
+
 static bool kong_comes_from_above(void)
 {
     place_numbered_box(TOP);
@@ -304,7 +308,7 @@ static void let_kong_jump_on(void)
     OBJ_X(kong) = OBJ_ATTR(o) & FLIP_X ? OBJ_X(o) + 8 : OBJ_X(o) - 8;
     carry_rider();
     OBJ_STATE(o) = RIDDEN;
-    effect_voice_6(kong == 2 ? 0x3F : 0x3E);
+    cheer_on_keg(kong);
 }
 
 /* ---- the states ------------------------------------------------------------------------------------------------------------------ */
@@ -396,6 +400,10 @@ static void held_by_enemy(void)
     place_picture_box();
     if (touches_played_kong(1)) strike_kong();
 }
+
+/* $BFD198, $BFD1DD: two entries of the table $BFCF17 that are also compared by themselves, entered as the table does it */
+NATIVE(0xBFD198, barrel_held_before, RTL, 0) { check_barrel(); held(JUST_THROWN); }
+NATIVE(0xBFD1DD, barrel_held_by_enemy, RTL, 0) { check_barrel(); held_by_enemy(); }
 
 /* $BFCF0C */
 static void run_barrel(void)

@@ -15,3 +15,5 @@
 80D011 m16 x16
 80D353 m16 x16
 80D46B m16 x16
+# code that nothing reaches (tools/find_assets.py, kind `unused: code`; docs/assets.md, "Code that nothing reaches")
+80E9B5 m16 x16 ; unused: a third screen of warning (tile map $E5E8BB, $380 bytes), built like the two before it; ends with jmp $80E9EA

@@ -58,8 +58,13 @@ bool touches_played_kong(u16 who);                      /* $BBA574 */
 bool touches_played_kong_box(u16 who, u16 box);         /* $BBA64A: with this box (address in bank $BB) instead of the Kong's own */
 bool touches_object(u16 who);                           /* $BBA58D: any object 2-$1C; which one is in $88 */
 bool touches_object_box(u16 who, u16 box);              /* $BBA663 */
+u16  box_address(void);                                 /* $BBA6EF: of CurObject's picture, in bank $BB, which is the data bank afterwards */
+u16  pictures_with_same_box(void);                      /* $BBA6FE */
+u16  tiles_of_picture(void);                            /* $BBA71D: of the first Kong's */
+void box_to_scratch(void);                              /* $BBA74D: the four words of CurObject's box to $4C-$53 */
 
 /* c/loader_map.c */
+u16  current_zone(void);                                /* $BCB051: the address in bank $BC of the zone the camera is in */
 u16  limit_camera_y(u16 y);                             /* $BCB079 */
 void make_way(void);                                    /* $BCB882: a straight way for the Kong behind */
 void make_way_state_2(void);                            /* $BCB874 */
@@ -76,6 +81,11 @@ void mark_collected(void);                              /* $BCBC47 */
 u16  sine(u8 angle);                                    /* $BCBD00: -255 * sin, 256 to a full circle */
 u16  cosine(u8 angle);                                  /* $BCBD04: -255 * cos */
 void draw_ways(void);                                   /* $BCF15C */
+
+/* c/loader_makers.c: the makers' own, which nothing calls */
+void unused_show_zones(void);                           /* $BCB27C */
+void unused_show_object(void);                          /* $BCB14A */
+void unused_edit_boxes(void);                           /* $BCB4B6 */
 
 /* c/loader_show.c */
 void run_animation(u16 object);                         /* $BCEFCA */

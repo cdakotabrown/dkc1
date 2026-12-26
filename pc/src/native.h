@@ -10,7 +10,7 @@ void native_init(void);                     /* NATIVE=0|1|check, NATIVE_ONLY=fil
 void native_report(void);
 void native_force(void);                    /* NATIVE_FORCE=n: at a frame's end; invented calls of routines met less than n times */
 /* the bus tells the check what the original read and what either side wrote to the hardware */
-extern int bus_watch;                       /* 1 = note reads of WRAM, 2 = note writes to registers, 4 = no write reaches the sound CPU, 8 = its answers are repeated */
+extern int bus_watch;                       /* 1 = note reads of WRAM, 2 = note writes to registers, 4 = no write reaches the sound CPU, 8 = its answers are repeated, 16 = invented values: 0 where nothing answers (bus.c) */
 void bus_note_read(uint32_t addr);
 void bus_note_write(uint32_t addr, uint8_t v);
 int bus_port_read(uint8_t *v, int have);    /* have: note an answer of the sound CPU; else 1 = here is the one to repeat */

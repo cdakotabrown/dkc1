@@ -43,6 +43,12 @@ typedef struct {
     uint16_t wrdiv, rddiv, rdmpy;
     uint8_t dmareg[8][16];
     uint16_t joy[2];               /* auto-read joypad values ($4218/$421A) */
+    /* What a read gets where nothing answers (docs/runtime.md): the byte that was last on the bus, as Mesen2 keeps it. From ../dkc3. */
+    uint8_t open_bus;              /* set by each read of the CPU (code, too) except those of $4000-$4FFF, and by each byte a DMA or HDMA reads or writes; not by the CPU's writes */
+    uint8_t ppu1_bus, ppu2_bus;    /* the picture chips' own last bytes: $2134-$2136, $2138-$213A, $213E / $213B-$213D, $213F */
+    uint8_t next_op;               /* the opcode behind the instruction that writes: on the bus when a transfer started by that write begins. C that starts a DMA whose source
+                                    * may be a place where nothing answers sets it first: snes.next_op = code_byte(<address of the instruction behind the write to $420B>) */
+    uint8_t wrio;                  /* $4201 as written; read back at $4213 */
 
     /* video timing (pc/src/timing.c) */
     int line;                      /* scanline 0-261; 225-261 is vblank */
@@ -64,6 +70,16 @@ void bbus_write(uint8_t reg, uint8_t v);
 uint8_t bus_read(uint32_t addr);   /* untimed (DMA, HDMA, tools) */
 void bus_write(uint32_t addr, uint8_t v);
 static inline uint8_t code_byte(uint32_t a) { return bus_read(a); }
+uint8_t dma_bus_read(uint32_t ea);          /* a transfer's side of the A bus: not everything the CPU reaches */
+void dma_bus_write(uint32_t ea, uint8_t v);
+uint8_t dma_bbus_read(uint8_t reg);         /* a transfer's side of the B bus */
+void dma_bbus_write(uint8_t reg, uint8_t v);
+int dma_wram_port(uint32_t ea, uint8_t reg);   /* a transfer between the work RAM and its own port $2180: nothing is read; into the RAM $FF is written, into the port nothing */
+unsigned code_speed_at(uint32_t pc);        /* master clocks of a fetch at pc, wherever that is (the interpreter; an interrupt's wasted fetch) */
+uint8_t fetch_at(uint32_t a);               /* a code byte, wherever it lies, put on the bus as a read of the CPU puts it there: not from $4000-$4FFF */
+/* The fetches of an instruction: n bytes, w holds them (the first one lowest). Each is on the bus after its cycle. */
+#define FETCHB(n, w) do { unsigned sp_ = code_speed(); uint32_t w_ = (w); for (int f_ = 0; f_ < (n); f_++) { tick(sp_); snes.open_bus = (uint8_t)w_; w_ >>= 8; } } while (0)
+#define NEXT_OP(b) (snes.next_op = (b))
 extern uint8_t snes_pad2;             /* a pad is in port 2: set by the front end; 0 = none, as in the comparisons with Mesen2 */
 int joy_read_now(void);      /* native.c: 1 = call the hook; in a comparison a recording gives its line once, and both sides see it */
 extern void (*joy_read_hook)(void);   /* called when the game reads JOY1L (replay mode) */

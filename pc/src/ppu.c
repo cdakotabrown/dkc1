@@ -12,7 +12,7 @@ static const uint8_t HDMA_OFS[8][4] = {{0,0,0,0},{0,1,0,0},{0,0,0,0},{0,0,1,1},{
 
 static uint8_t hdma_byte(int ch, uint32_t *src)
 {
-    uint8_t v = bus_read(*src);
+    uint8_t v = dma_bus_read(*src);
     *src = (*src & 0xFF0000) | ((*src + 1) & 0xFFFF);
     return v;
 }
@@ -71,7 +71,7 @@ static unsigned hdma_line(void)
             c += 8;
             if (reg < 0x40) { beam_catch_up(mclk + hdma_cost + c); if (video_stats_on) video_stats_write(snes.line, beam_dot(mclk + hdma_cost + c), reg, v, 1); }
             in_hdma = 1;
-            bbus_write(reg, v);
+            dma_bbus_write(reg, v);
             in_hdma = 0;
         }
         moved += HDMA_LEN[mode];
@@ -83,7 +83,7 @@ static unsigned hdma_line(void)
         snes.hdma_line[ch]--;                           /* the whole byte, repeat flag included */
         snes.hdma_do[ch] = snes.hdma_line[ch] & 0x80;
         uint32_t a = (uint32_t)r[4] << 16 | snes.hdma_addr[ch];
-        uint8_t next = bus_read(a);
+        uint8_t next = dma_bus_read(a);
         c += 8;
         if (!(snes.hdma_line[ch] & 0x7F)) {
             snes.hdma_line[ch] = next;

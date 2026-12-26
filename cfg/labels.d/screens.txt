@@ -86,3 +86,4 @@
 80C456 CameraGoalXAhead
 80C47C CameraGoalYLow
 80C4B3 StartVerticalCamera    ; and draws the first picture
+80E9B5 UnusedThirdWarningScreen    ; nothing reaches it (docs/screens.md)

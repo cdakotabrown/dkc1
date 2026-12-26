@@ -2,6 +2,7 @@
  * One object (type of $BF8364, state 0-3) is the director: it goes through a list of records and sends the others in. These walk through the picture in one of the states 4-16, animated
  * by scripts like those in bank $BE, with an interpreter of their own, and their name brightens and darkens in the middle. */
 #include "ground.h"
+#include "frames.h"
 #include "levelrun.h"
 #include "things.h"
 
@@ -98,6 +99,8 @@ static void scroll_credits(void)
     }
 }
 
+NATIVE(0x81EEEE, scroll_credits, RTL, 0) { scroll_credits(); }      /* entered by jumps only ($81D398, $81EEC6, $81EEEB); it keeps the caller's data bank */
+
 /* $81D3B7: one line in the middle of the picture. The bytes for a space are written, too; the next letter overwrites them */
 static void show_line(u16 text)
 {
@@ -185,13 +188,25 @@ static void call_from_script(u32 routine)
     ASSUME(!"a routine that no script of the parade names");
 }
 
-/* $81D8F9: from this step on, until one lasts. A step: how long (1-$7F frames), picture (2 bytes); or a command from $80 on */
-static void run_steps(u16 place)
+/* $81D937: the routine for each frame that the objects' animations have, too. Nothing in the parade sets one: $81D8CB clears the bank, these scripts have no command for it, and the states 4-16
+ * call nothing that writes the two fields (see the comment in run_steps). The original jumps there with the step's registers and that routine's `rtl` ends the step. */
+static bool each_frame(u16 object)
+{
+    if (!OBJ_EACH_FRAME_BANK(object)) return false;
+    W16(0x7C) = OBJ_EACH_FRAME_BANK(object);
+    W16(0x7A) = OBJ_EACH_FRAME(object);
+    lda(W16(0x7A)); cpu.x = object;                                /* carry and overflow are those of the step's last sum, set by the callers */
+    original((u32)W8(0x7C) << 16 | W16(0x7A), RTL);                /* jml [$007A] */
+    return true;
+}
+
+/* $81D8F9: from this step on, until one lasts. A step: how long (1-$7F frames), picture (2 bytes); or a command from $80 on. `op` is the first one (the table's entries $81D981 and $81D992 are entered
+ * with theirs). True: a routine that the script or the object names has ended the step, and the registers are what it left. */
+static bool run_steps_with(u16 place, u8 op)
 {
     u16 object = CurObject;
-    for (;;) {
+    for (;; op = script8(place)) {
         ASSUME(is_script(place));                       /* every way through the scripts stays in them: walked from all their starts, all commands $82 and $88 followed */
-        u8 op = script8(place);
         switch (op) {
         case 0x80: case 0x89:                           /* from the start */
             /* An object of the parade has the start of one of these scripts there. $81D8CF writes it, from the table of records or a constant. The other writers of the field ($80CF5C, and in
@@ -207,28 +222,39 @@ static void run_steps(u16 place)
             place += 4;
             AnimReturn = OBJ_ANIM_PLACE(object) = place;
             call_from_script((u32)script8(place - 1) << 16 | W16(0x7A));
-            if (OBJ_ANIM_PLACE(object) != AnimReturn) return;
+            if (OBJ_ANIM_PLACE(object) != AnimReturn) return false;
             continue;
         case 0x82: place = script16(place + 1); continue;
-        case 0x84: effect_voice_4(script8(place + 1)); place += 2; continue;
+        case 0x83:                                      /* $81D981, wait: the script stays at this command, and a routine of this bank decides in each frame. No script has it. */
+            OBJ_ANIM_PLACE(object) = place;
+            W16(0x7A) = script16(place + 1);
+            cpu.a = W16(0x7A); cpu.x = object; cpu.y = place + 3;
+            original(BANK | W16(0x7A), RTL);            /* jmp ($007A): its `rtl` ends the step; to go on it would jump to $81D8F9 with Y, which then is the original's to finish */
+            return true;
+        case 0x84: effect_voice_4(script8(place + 1)); place += 2; continue;                                /* $81D992; no script has it */
         case 0x85: effect_voice_5(script8(place + 1)); place += 2; continue;
         case 0x86: effect_voice_6(script8(place + 1)); place += 2; continue;
         case 0x87: OBJ_OWN6(object) = script8(place + 1); place += 2; continue;                             /* a counter ... */
         case 0x88: place = --OBJ_OWN6(object) ? script16(place + 1) : place + 3; continue;                 /* ... and back until it is 0 */
         }
-        ASSUME(op < 0x80);                              /* $83, wait, exists ($81D981), but no script has it */
-        OBJ_ANIM_TIME(object) += op << 8;
+        ASSUME(op < 0x80);                              /* $8A-$FF would jump through what lies behind the table of ten commands */
+        cpu.c = 0;
+        OBJ_ANIM_TIME(object) = adc(OBJ_ANIM_TIME(object), op << 8);
         place += 3;
         if (OBJ_ANIM_TIME(object) & 0x8000) continue;   /* already over */
         OBJ_PICTURE(object) = script16(place - 2);
         OBJ_ANIM_PLACE(object) = place;
-        ASSUME(OBJ_EACH_FRAME_BANK(object) == 0);       /* $81D8CB clears it, and there is no command for it here */
-        return;
+        cpu.y = place;
+        return each_frame(object);
     }
 }
+static bool run_steps(u16 place) { ASSUME(is_script(place)); return run_steps_with(place, script8(place)); }
+/* the two commands that no script has, as the table $81D9E6 enters them: Y = the command's place */
+NATIVE(0x81D981, cast_command_wait, RTL, X) { ASSUME(A_SLOT(CurObject)); if (!run_steps_with(cpu.y, 0x83)) cpu.x = CurObject; }
+NATIVE(0x81D992, cast_command_voice_4, RTL, X) { ASSUME(A_SLOT(CurObject)); if (!run_steps_with(cpu.y, 0x84)) cpu.x = CurObject; }
 
 /* $81D8CB */
-void start_cast_script(u16 script)
+bool start_cast_script(u16 script)
 {
     u16 object = CurObject;
     cpu.db = 0x81;
@@ -237,9 +263,9 @@ void start_cast_script(u16 script)
     OBJ_ANIM_SPEED(object) = 0x100;
     OBJ_ANIM_TIME(object) = 0;
     OBJ_EACH_FRAME_BANK(object) = 0;
-    run_steps(script);
+    return run_steps(script);
 }
-NATIVE(0x81D8CB, start_cast_script, RTL, X) { ASSUME(A_SLOT(CurObject) && is_script(cpu.a)); start_cast_script(cpu.a); cpu.x = CurObject; }
+NATIVE(0x81D8CB, start_cast_script, RTL, X) { ASSUME(A_SLOT(CurObject) && is_script(cpu.a)); if (!start_cast_script(cpu.a)) cpu.x = CurObject; }
 
 /* $81D8BA: for NewObject */
 void start_script_of_new(u16 script)
@@ -251,17 +277,18 @@ void start_script_of_new(u16 script)
 }
 NATIVE(0x81D8BA, start_script_of_new, RTL, 0) { ASSUME(A_SLOT(NewObject) && is_script(cpu.a)); start_script_of_new(cpu.a); }
 
-/* $81D8E4: one frame further */
-void step_cast_script(void)
+/* $81D8E4: one frame further. True: as run_steps_with() */
+bool step_cast_script(void)
 {
     u16 object = CurObject;
-    OBJ_ANIM_TIME(object) -= OBJ_ANIM_SPEED(object);
-    if ((s16)OBJ_ANIM_TIME(object) > 0) { ASSUME(OBJ_EACH_FRAME_BANK(object) == 0); return; }           /* as in run_steps() */
+    cpu.c = 1;
+    OBJ_ANIM_TIME(object) = sbc(OBJ_ANIM_TIME(object), OBJ_ANIM_SPEED(object));
+    if ((s16)OBJ_ANIM_TIME(object) > 0) return each_frame(object);
     cpu.db = 0x81;
     ASSUME(is_script(OBJ_ANIM_PLACE(object)));
-    run_steps(OBJ_ANIM_PLACE(object));
+    return run_steps(OBJ_ANIM_PLACE(object));
 }
-NATIVE(0x81D8E4, step_cast_script, RTL, X) { ASSUME(A_SLOT(CurObject)); step_cast_script(); cpu.x = CurObject; }
+NATIVE(0x81D8E4, step_cast_script, RTL, X) { ASSUME(A_SLOT(CurObject)); if (!step_cast_script()) cpu.x = CurObject; }
 
 /* ---- the director: states 0-3 ---- */
 #define Record          W16(0xBE)
@@ -344,9 +371,9 @@ static void wait_for_end_of_credits(void)       /* $81D5EA */
     if (NameShown) return;
     LevelOnMap = LevelNumber = W16(0x0565) = 0;
     W16(0x0563) = 0x16;                         /* LevelOnWay */
-    restart_game();                             /* does not come back */
+    lda(0x16); leave_to(0xB8974B);
 }
-NATIVE(0x81D5EA, wait_for_end_of_credits, RTL, 0) { THE_CAST; wait_for_end_of_credits(); }
+NATIVE(0x81D5EA, wait_for_end_of_credits, RTL_OR_JMP, 0) { THE_CAST; wait_for_end_of_credits(); }
 
 /* ---- the others ---- */
 enum { WALK = 0x6D /* movement, $BFF1E9 */, OUT_LEFT = 0xC8, NAME_ON = 0x120, NAME_OFF = 0x1E0, OUT_RIGHT = 0x238 };

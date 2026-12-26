@@ -98,6 +98,8 @@ static bool blink(void)
     }
     return true;
 }
+NATIVE(0xBFD89C, begin_to_blink, RTL, 0) { here(); begin_to_blink(); blink(); }        /* it runs on into $BFD8AD */
+NATIVE(0xBFD8AD, blink, RTL, N) { here(); cpu.n = !blink(); }
 static void run_bunch(void)
 {
     u16 o = here(), group;

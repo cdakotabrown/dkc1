@@ -138,6 +138,17 @@ static bool share_tiles(u16 type, u16 picture, u16 size_and_bank)
     return true;
 }
 
+/* $8D ($B581A3): the new object is a Kong: the animation for the first or the second one. No script has it. */
+static void kong_animation_of_new(u16 object, u16 animation)
+{
+    u16 maker = CurObject, kong = CurKong;
+    CurObject = object;
+    CurKong = object - 2;
+    start_animation_of_kong(animation);
+    CurKong = kong;
+    CurObject = maker;
+}
+
 /* ---- the interpreter ----------------------------------------------------------------------------------------- */
 /* $B5806E: a word below $8000 is a field, and its value follows; from there on the high byte is a command. False: given up. */
 static bool run_object_script(u16 place)
@@ -166,15 +177,7 @@ static bool run_object_script(u16 place)
         case 0x8A: set_attr(PRIORITY, 0x1000);  place -= 2; break;
         case 0x8B: set_attr(PRIORITY, 0x2000);  place -= 2; break;
         case 0x8C: set_attr(PRIORITY, 0x3000);  place -= 2; break;
-        case 0x8D: {                                                    /* a Kong: the animation for the first or the second */
-            u16 maker = CurObject, kong = CurKong;
-            CurObject = object;
-            CurKong = object - 2;
-            start_animation_of_kong(operand);
-            CurKong = kong;
-            CurObject = maker;
-            break;
-        }
+        case 0x8D: kong_animation_of_new(object, operand); break;
         case 0x8E: set_attr(FLIPS | PRIORITY, operand); break;
         case 0x8F: put_beside_maker(operand, script16(place + 4)); place += 2; break;
         case 0x90: W16(operand + object) = mirrored(script16(place + 4), FLIP_X); place += 2; break;
@@ -204,6 +207,16 @@ static bool run_object_script(u16 place)
     }
 }
 NATIVE(0xB5806E, run_object_script, RTL, X | Y | C) { ASSUME(cpu.x == NewObject && A_SLOT(NewObject)); cpu.d = 0; cpu.c = !run_object_script(cpu.y); }
+/* The command $8D as the table $B58080 enters it, Y = its place: nothing reaches it (no script of the ROM has the byte: all scripts that the lists, the makers and other scripts name were walked,
+ * docs/objects.md), so it has a line of its own to be compared at all. It goes on with the script behind it. */
+NATIVE(0xB581A3, unused_command_kong_animation, RTL, X | Y | C)
+{
+    ASSUME(cpu.db == 0xB5 && A_SLOT(NewObject));        /* the interpreter runs with its own bank ($B58060) */
+    u16 place = cpu.y;
+    cpu.d = 0;
+    kong_animation_of_new(NewObject, script16(place + 2));
+    cpu.c = !run_object_script(place + 4);
+}
 
 /* ---- the ways in: Y = script. False: there was no room, or the script gave up. --------------------------------------- */
 /* $B58052: NewObject exists already */

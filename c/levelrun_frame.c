@@ -208,6 +208,10 @@ static bool begin_frame(void)
 static void assume_objects(void)
 {
     for (u16 o = 2; o < 0x74; o += 2) ASSUME(OBJ_TYPE(o) < 121);
+    /* Type $70 (the bosses and what they throw, $B6D957) jumps through a table of 15 states, $B6D961-$B6D97E; behind it stands code. An invented state $FFCD led to
+     * $B6BD9D, a `plb` whose push was never made: a byte of a return address became the data bank, and those bytes differ under C (logic_boss, recording
+     * playlevel227, seed 17). The type's own C says the same, but it is not in force when this file is checked alone. */
+    for (u16 o = 2; o < 0x74; o += 2) ASSUME(OBJ_TYPE(o) != 0x70 || OBJ_STATE(o) < 15);
     /* whose turn: 0 or 1. Its writers clear it ($80BA43), turn its lowest bit over ($B89376, $B89380, $B893C3, $B8960F) or store bit 1 of ActiveKong shifted down ($BFB2D5).
      * RunButtons ($BFB310) takes the pad's words at $0504 + 2 * turn: an invented $FE72 made it read the stack's page, which holds other return addresses under C
      * (logic_forest forced in level 150: the Kong's buttons differed) */
@@ -221,6 +225,10 @@ static void assume_objects(void)
 /* all objects: a call that may not come back */
 static void run_all_objects(void)
 {
+    /* The map of blocks is one of the 14 of $818C66: that routine is the only one in the listing that stores MapBank ($D5), the addresses of blocks and shapes, their
+     * count and the terrain's routine; MapAddress is also moved to the second layer and back by $818B6B. An invented bank $26 made the look at the ground
+     * ($818103, `lda [MapAddress],y`) read $26:01EE, the stack in use, which holds other return addresses under C (logic_cave, recording playlevel1, seed 13). */
+    assume_level_map();
     make_objects();
     assume_objects();
     run_objects();

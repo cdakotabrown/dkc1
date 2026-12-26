@@ -198,7 +198,7 @@ static void stand_on_circle(u16 o)
 }
 
 /* ---- the movements: OBJ_OWN3 = the full speed, by which it turns round --------------------------------------------------- */
-/* 1: walks between two places */
+/* 1, $BFF2D7: walks between two places. It jumps through the table $BFF2DF (2 words) by OBJ_STEP without a check: begins() says why 2 is never reached */
 static void walk_between(u16 o)
 {
     if (begins(o, 2)) { OBJ_OWN1(o) = OBJ_X(o); OBJ_STEP(o)++; OBJ_OWN3(o) = OBJ_WANTED_X(o); return; }

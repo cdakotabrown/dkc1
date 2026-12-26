@@ -293,6 +293,15 @@ static void wrong_cartridge_screen(void)
     show_warning();
 }
 NATIVE(0x80E9D1, wrong_cartridge_screen, GO, 0) { wrong_cartridge_screen(); }
+/* $80E9B5: a third warning of the same form. Nothing leads here (no call, jump or table names it), and its map of tiles at $E5E8BB is nearly empty */
+static void unused_third_warning_screen(void)
+{
+    clear_tile_map(0x2000);
+    reg16(0x2116, 0x20C0);
+    copy_far(0xE8BB, 0xE5, 0x0380);
+    show_warning();
+}
+NATIVE(0x80E9B5, unused_third_warning_screen, GO, 0) { unused_third_warning_screen(); }
 
 /* $80EA43: it gets bright and stays */
 static void warning_frame(void)
